@@ -1,23 +1,19 @@
 package com.example.demo.model;
 
-   
-    import jakarta.persistence.*;
+import jakarta.persistence.*;
 
-    @Entity
-    @Table(name = "users")
-    public class User {
+@Entity
+@Table(name = "users")
+public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    
-    
-
-    @Column(unique = true, nullable = false)
+    @Column(nullable=false,unique=true)
     private String username;
 
-    @Column(nullable = false)
+    @Column(nullable=false)
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -25,8 +21,20 @@ package com.example.demo.model;
 
     private String fullName;
 
-    @Column(unique=true, nullable=false)
+    @Column(nullable=false,unique=true)
     private String email;
+
+    public User() {
+    }
+
+    public User(Long id, String username, String password, Role role, String fullName, String email) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.role = role;
+        this.fullName = fullName;
+        this.email = email;
+    }
 
     public Long getId() {
         return id;
@@ -75,6 +83,4 @@ package com.example.demo.model;
     public void setEmail(String email) {
         this.email = email;
     }
-
-
 }
