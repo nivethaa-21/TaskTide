@@ -20,6 +20,7 @@ public class User {
     private Role role;
 
     private String fullName;
+    
 
     @Column(nullable=false,unique=true)
     private String email;
