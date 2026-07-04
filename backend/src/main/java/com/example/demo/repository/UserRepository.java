@@ -1,5 +1,6 @@
 package com.example.demo.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,7 +15,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
-    @Query("SELECT u FROM User u WHERE u.username = :username")
-    Optional<User> findUserByUsername(@Param("username") String username);
+    @Query(value = "SELECT * FROM users WHERE username = :username", nativeQuery = true)
+    List<User> findByUsernameUsingQuery(@Param("username") String username);
 
 }
