@@ -1,13 +1,9 @@
 import React from "react";
-import { Layout, Button, Space } from "antd";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../store/authSlice";
 
-const { Header } = Layout;
-
 export default function Navbar() {
-
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
@@ -17,24 +13,22 @@ export default function Navbar() {
     };
 
     return (
-        <Header
+        <div
             style={{
-                background: "#fff",
+                height: "60px",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                padding: "0 20px"
+                padding: "0 20px",
+                background: "#1976d2",
+                color: "white"
             }}
         >
-            <h2 style={{ margin: 0 }}>
-                TaskTide Project Management
-            </h2>
+            <h2>TaskTide Project Management</h2>
 
-            <Space>
-                <Button danger onClick={handleLogout}>
-                    Logout
-                </Button>
-            </Space>
-        </Header>
+            <button onClick={handleLogout}>
+                Logout
+            </button>
+        </div>
     );
 }

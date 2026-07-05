@@ -1,45 +1,21 @@
 import React from "react";
-import { Layout } from "antd";
 import { Outlet } from "react-router-dom";
 
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 
-const { Content } = Layout;
-
 export default function MainLayout() {
-
     return (
-
-        <Layout
-            style={{
-                minHeight: "100vh"
-            }}
-        >
-
+        <div style={{ display: "flex", minHeight: "100vh" }}>
             <Sidebar />
 
-            <Layout>
-
+            <div style={{ flex: 1 }}>
                 <Navbar />
 
-                <Content
-                    style={{
-                        margin: "20px",
-                        padding: "20px",
-                        background: "#ffffff",
-                        borderRadius: "8px"
-                    }}
-                >
-
+                <div style={{ padding: 20 }}>
                     <Outlet />
-
-                </Content>
-
-            </Layout>
-
-        </Layout>
-
+                </div>
+            </div>
+        </div>
     );
-
 }

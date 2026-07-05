@@ -1,106 +1,83 @@
 import React, { useState } from "react";
-import { Card, Form, Input, Button, Typography, message } from "antd";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
 import api from "../services/api";
 import { login } from "../store/authSlice";
 
-const { Title } = Typography;
-
 export default function Login() {
+
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
-    const [loading, setLoading] = useState(false);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
 
-    const onFinish = async (values) => {
+    const onSubmit = async (e) => {
+
+        e.preventDefault();
+
         try {
-            setLoading(true);
 
-            const response = await api.post("/auth/login", values);
+            const response = await api.post("/auth/login", {
+                username: email,
+                password
+            });
 
             dispatch(
                 login.fulfilled({
                     user: response.data.user,
-                    token: response.data.token,
+                    token: response.data.token
                 })
             );
 
             localStorage.setItem("token", response.data.token);
 
-            message.success("Login Successful");
-
             navigate("/dashboard");
-        } catch (error) {
-            message.error("Invalid Username or Password");
-        } finally {
-            setLoading(false);
+
+        } catch (err) {
+            alert("Invalid Username or Password");
         }
     };
 
     return (
         <div
             style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                minHeight: "100vh",
-                background: "#f5f5f5",
+                width: 400,
+                margin: "100px auto"
             }}
         >
-            <Card style={{ width: 400 }}>
-                <Title level={2} style={{ textAlign: "center" }}>
+            <h2>Login</h2>
+
+            <form onSubmit={onSubmit}>
+
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e)=>setEmail(e.target.value)}
+                    style={{width:"100%",marginBottom:10}}
+                />
+
+                <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e)=>setPassword(e.target.value)}
+                    style={{width:"100%",marginBottom:10}}
+                />
+
+                <button type="submit">
                     Login
-                </Title>
+                </button>
 
-                <Form layout="vertical" onFinish={onFinish}>
-                    <Form.Item
-                        label="Email"
-                        name="username"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter email",
-                            },
-                        ]}
-                    >
-                        <Input placeholder="Email" />
-                    </Form.Item>
+            </form>
 
-                    <Form.Item
-                        label="Password"
-                        name="password"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter password",
-                            },
-                        ]}
-                    >
-                        <Input.Password placeholder="Password" />
-                    </Form.Item>
+            <p>
+                Don't have an account?
+                <Link to="/register"> Register</Link>
+            </p>
 
-                    <Button
-                        type="primary"
-                        htmlType="submit"
-                        block
-                        loading={loading}
-                    >
-                        Login
-                    </Button>
-                </Form>
-
-                <div
-                    style={{
-                        marginTop: 20,
-                        textAlign: "center",
-                    }}
-                >
-                    Don't have an account?{" "}
-                    <Link to="/register">Register</Link>
-                </div>
-            </Card>
         </div>
     );
 }
