@@ -27,19 +27,23 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
 
-        User user = userRepository.findByEmail(request.getUsername())
+        // Find the user using the email entered in the Login page
+        User user = userRepository.findByEmail(request.getEmail())
                 .orElse(null);
 
+        // Check whether user exists and password is correct
         if (user == null ||
             !user.getPassword().equals(request.getPassword())) {
 
             return ResponseEntity
                     .status(401)
-                    .body(Map.of("message", "Invalid Username or Password"));
+                    .body(Map.of("message", "Invalid Email or Password"));
         }
 
+        // Generate JWT using the user's username
         String token = jwtUtils.generateToken(user.getUsername());
 
+        // Create response
         Map<String, Object> response = new HashMap<>();
 
         response.put("token", token);
@@ -48,17 +52,18 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    // Request object for login
     public static class LoginRequest {
 
-        private String username;
+        private String email;
         private String password;
 
-        public String getUsername() {
-            return username;
+        public String getEmail() {
+            return email;
         }
 
-        public void setUsername(String username) {
-            this.username = username;
+        public void setEmail(String email) {
+            this.email = email;
         }
 
         public String getPassword() {

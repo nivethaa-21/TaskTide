@@ -20,8 +20,8 @@ export default function Login() {
         try {
 
             const response = await api.post("/auth/login", {
-                username: email,
-                password
+                email: email,
+                password: password
             });
 
             dispatch(
@@ -36,7 +36,10 @@ export default function Login() {
             navigate("/dashboard");
 
         } catch (err) {
-            alert("Invalid Username or Password");
+
+            console.error("Login error:", err);
+
+            alert("Invalid Email or Password");
         }
     };
 
@@ -47,6 +50,7 @@ export default function Login() {
                 margin: "100px auto"
             }}
         >
+
             <h2>Login</h2>
 
             <form onSubmit={onSubmit}>
@@ -55,16 +59,22 @@ export default function Login() {
                     type="email"
                     placeholder="Email"
                     value={email}
-                    onChange={(e)=>setEmail(e.target.value)}
-                    style={{width:"100%",marginBottom:10}}
+                    onChange={(e) => setEmail(e.target.value)}
+                    style={{
+                        width: "100%",
+                        marginBottom: 10
+                    }}
                 />
 
                 <input
                     type="password"
                     placeholder="Password"
                     value={password}
-                    onChange={(e)=>setPassword(e.target.value)}
-                    style={{width:"100%",marginBottom:10}}
+                    onChange={(e) => setPassword(e.target.value)}
+                    style={{
+                        width: "100%",
+                        marginBottom: 10
+                    }}
                 />
 
                 <button type="submit">
