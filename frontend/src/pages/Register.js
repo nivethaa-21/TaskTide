@@ -1,53 +1,65 @@
 import React, { useState } from "react";
-import { Card, Typography, Form, Input, Button, Select, message } from "antd";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
-
-const { Title } = Typography;
+import { Link, useNavigate } from "react-router-dom";
+import api from "../services/api";
 
 export default function Register() {
 
     const navigate = useNavigate();
 
+    const [username, setUsername] = useState("");
+    const [fullName, setFullName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
     const [loading, setLoading] = useState(false);
 
-    const handleRegister = async (values) => {
+    const onSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!username || !fullName || !email || !password) {
+            alert("Please fill all fields");
+            return;
+        }
 
         try {
+
             setLoading(true);
 
-            const response = await axios.post(
-                "http://localhost:8081/api/users",
-                {
-                    username: values.username,
-                    password: values.password,
-                    fullName: values.fullName,
-                    email: values.email,
-                    role: values.role
-                }
-            );
+            const response = await api.post("/api/users", {
+                username: username,
+                fullName: fullName,
+                email: email,
+                password: password
+            });
 
             console.log("Registration successful:", response.data);
 
-            message.success("Registration successful!");
+            alert("Registration successful! Please login.");
 
             navigate("/login");
 
-        } catch (error) {
+        } catch (err) {
 
-            console.error(error);
+            console.error("Registration error:", err);
 
-            if (error.response) {
-                message.error(
-                    error.response.data?.message ||
-                    "Registration failed"
-                );
+            if (err.response && err.response.data) {
+
+                const message =
+                    err.response.data.message ||
+                    "Registration failed";
+
+                alert(message);
+
             } else {
-                message.error("Unable to connect to backend");
+
+                alert("Unable to connect to the server");
+
             }
 
         } finally {
+
             setLoading(false);
+
         }
     };
 
@@ -55,140 +67,80 @@ export default function Register() {
 
         <div
             style={{
-                minHeight: "100vh",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center"
+                width: "400px",
+                margin: "80px auto"
             }}
         >
 
-            <Card
-                style={{
-                    width: 420
-                }}
-            >
+            <h2>Register</h2>
 
-                <Title level={3}>
-                    Register
-                </Title>
+            <form onSubmit={onSubmit}>
 
-                <Form
-                    layout="vertical"
-                    onFinish={handleRegister}
+                <input
+                    type="text"
+                    placeholder="Username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    style={{
+                        width: "100%",
+                        marginBottom: "10px",
+                        padding: "10px"
+                    }}
+                />
+
+                <input
+                    type="text"
+                    placeholder="Full Name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    style={{
+                        width: "100%",
+                        marginBottom: "10px",
+                        padding: "10px"
+                    }}
+                />
+
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    style={{
+                        width: "100%",
+                        marginBottom: "10px",
+                        padding: "10px"
+                    }}
+                />
+
+                <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    style={{
+                        width: "100%",
+                        marginBottom: "10px",
+                        padding: "10px"
+                    }}
+                />
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                    style={{
+                        width: "100%",
+                        padding: "10px"
+                    }}
                 >
+                    {loading ? "Registering..." : "Register"}
+                </button>
 
-                    <Form.Item
-                        label="Username"
-                        name="username"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter username"
-                            }
-                        ]}
-                    >
-                        <Input placeholder="Enter username" />
-                    </Form.Item>
+            </form>
 
-
-                    <Form.Item
-                        label="Full Name"
-                        name="fullName"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter full name"
-                            }
-                        ]}
-                    >
-                        <Input placeholder="Enter full name" />
-                    </Form.Item>
-
-
-                    <Form.Item
-                        label="Email"
-                        name="email"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter email"
-                            },
-                            {
-                                type: "email",
-                                message: "Enter a valid email"
-                            }
-                        ]}
-                    >
-                        <Input placeholder="Enter email" />
-                    </Form.Item>
-
-
-                    <Form.Item
-                        label="Password"
-                        name="password"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter password"
-                            }
-                        ]}
-                    >
-                        <Input.Password placeholder="Enter password" />
-                    </Form.Item>
-
-
-                    <Form.Item
-                        label="Role"
-                        name="role"
-                        initialValue="MEMBER"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please select role"
-                            }
-                        ]}
-                    >
-                        <Select>
-                            <Select.Option value="MEMBER">
-                                Member
-                            </Select.Option>
-
-                            <Select.Option value="MANAGER">
-                                Manager
-                            </Select.Option>
-
-                            <Select.Option value="ADMIN">
-                                Admin
-                            </Select.Option>
-                        </Select>
-                    </Form.Item>
-
-
-                    <Form.Item>
-
-                        <Button
-                            type="primary"
-                            htmlType="submit"
-                            loading={loading}
-                            block
-                        >
-                            Register
-                        </Button>
-
-                    </Form.Item>
-
-
-                    <Button
-                        type="link"
-                        block
-                        onClick={() => navigate("/login")}
-                    >
-                        Already have an account? Login
-                    </Button>
-
-                </Form>
-
-            </Card>
+            <p>
+                Already have an account?{" "}
+                <Link to="/login">Login</Link>
+            </p>
 
         </div>
     );
