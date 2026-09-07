@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import axios from "axios";
 
+import api from "../services/api";
 import { login } from "../store/authSlice";
 
 export default function Login() {
@@ -20,32 +20,19 @@ export default function Login() {
 
         try {
 
-            /*
-             * Direct login request.
-             * Backend expects "username", but the value is the email.
-             */
-            const response = await axios.post(
-                "http://localhost:8081/api/auth/login",
-                {
-                    username: email.trim(),
-                    password: password
-                },
-                {
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
-                }
-            );
+            // Backend expects "email" and "password"
+            const response = await api.post("/auth/login", {
+                email: email,
+                password: password
+            });
 
             console.log("LOGIN SUCCESS:", response.data);
 
             const token = response.data.token;
             const user = response.data.user;
 
-            // Save token
             localStorage.setItem("token", token);
 
-            // Update Redux
             dispatch(
                 login.fulfilled({
                     user: user,
@@ -53,7 +40,6 @@ export default function Login() {
                 })
             );
 
-            // Go to dashboard
             navigate("/dashboard");
 
         } catch (err) {
@@ -61,34 +47,25 @@ export default function Login() {
             console.error("LOGIN ERROR:", err);
 
             if (err.response) {
-
                 console.error("STATUS:", err.response.status);
                 console.error("DATA:", err.response.data);
 
                 alert(
                     err.response.data?.message ||
-                    "Login failed"
+                    "Invalid Email or Password"
                 );
-
             } else {
-
-                console.error("NETWORK ERROR:", err);
-
-                alert(
-                    "Unable to connect to backend. " +
-                    "Make sure Spring Boot is running."
-                );
+                alert("Unable to connect to backend");
             }
         }
     };
 
     return (
-
         <div className="auth-page">
 
             <div className="auth-container">
 
-                {/* ================= LEFT SIDE ================= */}
+                {/* LEFT SIDE */}
 
                 <div className="auth-form-section">
 
@@ -212,7 +189,7 @@ export default function Login() {
 
                 </div>
 
-                {/* ================= RIGHT SIDE ================= */}
+                {/* RIGHT SIDE */}
 
                 <div className="auth-visual-section">
 
