@@ -39,7 +39,7 @@ export default function Login() {
                     token: token
                 })
             );
-
+            alert("Login successful!");
             navigate("/dashboard");
 
         } catch (err) {
