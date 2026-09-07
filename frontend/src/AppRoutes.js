@@ -19,25 +19,28 @@ export default function AppRoutes() {
 
         <Routes>
 
-            {/* Public Routes */}
+            {/* ================= PUBLIC ROUTES ================= */}
 
+            {/* Default page */}
             <Route
                 path="/"
                 element={<Login />}
             />
 
+            {/* Login page */}
             <Route
                 path="/login"
                 element={<Login />}
             />
 
+            {/* Registration page */}
             <Route
                 path="/register"
                 element={<Register />}
             />
 
 
-            {/* Protected Routes */}
+            {/* ================= PROTECTED ROUTES ================= */}
 
             <Route
                 element={
@@ -47,36 +50,43 @@ export default function AppRoutes() {
                 }
             >
 
+                {/* Dashboard */}
                 <Route
                     path="/dashboard"
                     element={<Dashboard />}
                 />
 
+                {/* Projects */}
                 <Route
                     path="/projects"
                     element={<ProjectList />}
                 />
 
+                {/* Sprint Board */}
                 <Route
                     path="/board/:id"
                     element={<SprintBoard />}
                 />
 
+                {/* Task Details */}
                 <Route
                     path="/task/:id"
                     element={<TaskDetails />}
                 />
 
+                {/* Reports */}
                 <Route
                     path="/reports"
                     element={<Reports />}
                 />
 
+                {/* Team Management */}
                 <Route
                     path="/teams"
                     element={<TeamManagement />}
                 />
 
+                {/* Admin Dashboard */}
                 <Route
                     path="/admin"
                     element={<AdminDashboard />}
@@ -85,7 +95,5 @@ export default function AppRoutes() {
             </Route>
 
         </Routes>
-
     );
-
 }
