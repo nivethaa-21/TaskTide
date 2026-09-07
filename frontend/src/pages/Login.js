@@ -14,6 +14,7 @@ export default function Login() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
 
     const onSubmit = async (e) => {
 
@@ -76,6 +77,8 @@ export default function Login() {
                         onSubmit={onSubmit}
                     >
 
+                        {/* ================= EMAIL ================= */}
+
                         <div className="auth-input-group">
 
                             <input
@@ -90,19 +93,43 @@ export default function Login() {
 
                         </div>
 
-                        <div className="auth-input-group">
+                        {/* ================= PASSWORD ================= */}
+
+                        <div className="auth-input-group password-input-group">
 
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 placeholder="Password"
                                 value={password}
                                 onChange={(e) =>
                                     setPassword(e.target.value)
                                 }
-                                className="auth-input"
+                                className="auth-input password-input"
                             />
 
+                            <button
+                                type="button"
+                                className="password-toggle"
+                                onClick={() =>
+                                    setShowPassword(!showPassword)
+                                }
+                                aria-label={
+                                    showPassword
+                                        ? "Hide password"
+                                        : "Show password"
+                                }
+                                title={
+                                    showPassword
+                                        ? "Hide password"
+                                        : "Show password"
+                                }
+                            >
+                                {showPassword ? "🙈" : "👁"}
+                            </button>
+
                         </div>
+
+                        {/* ================= LOGIN BUTTON ================= */}
 
                         <button
                             type="submit"
@@ -112,6 +139,8 @@ export default function Login() {
                         </button>
 
                     </form>
+
+                    {/* ================= REGISTER LINK ================= */}
 
                     <p className="auth-footer">
 
