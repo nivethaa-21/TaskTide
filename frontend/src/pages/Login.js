@@ -5,8 +5,6 @@ import { useDispatch } from "react-redux";
 import api from "../services/api";
 import { login } from "../store/authSlice";
 
-import "../styles/Auth.css";
-
 export default function Login() {
 
     const navigate = useNavigate();
@@ -22,14 +20,12 @@ export default function Login() {
 
         try {
 
-            /*
-             * Backend LoginRequest contains "username".
-             * Backend uses this value to find the user by email.
-             */
             const response = await api.post("/auth/login", {
                 username: email,
                 password: password
             });
+
+            console.log("LOGIN SUCCESS:", response.data);
 
             dispatch(
                 login.fulfilled({
@@ -44,7 +40,12 @@ export default function Login() {
 
         } catch (err) {
 
-            console.error("Login error:", err);
+            console.error("LOGIN ERROR:", err);
+
+            if (err.response) {
+                console.error("STATUS:", err.response.status);
+                console.error("RESPONSE:", err.response.data);
+            }
 
             alert("Invalid Email or Password");
         }
@@ -56,7 +57,7 @@ export default function Login() {
 
             <div className="auth-container">
 
-                {/* ================= LEFT SIDE ================= */}
+                {/* LEFT SIDE */}
 
                 <div className="auth-form-section">
 
@@ -77,7 +78,7 @@ export default function Login() {
                         onSubmit={onSubmit}
                     >
 
-                        {/* ================= EMAIL ================= */}
+                        {/* EMAIL */}
 
                         <div className="auth-input-group">
 
@@ -93,23 +94,34 @@ export default function Login() {
 
                         </div>
 
-                        {/* ================= PASSWORD ================= */}
+                        {/* PASSWORD */}
 
-                        <div className="auth-input-group password-input-group">
+                        <div
+                            className="auth-input-group"
+                            style={{
+                                position: "relative"
+                            }}
+                        >
 
                             <input
-                                type={showPassword ? "text" : "password"}
+                                type={
+                                    showPassword
+                                        ? "text"
+                                        : "password"
+                                }
                                 placeholder="Password"
                                 value={password}
                                 onChange={(e) =>
                                     setPassword(e.target.value)
                                 }
-                                className="auth-input password-input"
+                                className="auth-input"
+                                style={{
+                                    paddingRight: "50px"
+                                }}
                             />
 
                             <button
                                 type="button"
-                                className="password-toggle"
                                 onClick={() =>
                                     setShowPassword(!showPassword)
                                 }
@@ -118,18 +130,25 @@ export default function Login() {
                                         ? "Hide password"
                                         : "Show password"
                                 }
-                                title={
-                                    showPassword
-                                        ? "Hide password"
-                                        : "Show password"
-                                }
+                                style={{
+                                    position: "absolute",
+                                    right: "12px",
+                                    top: "50%",
+                                    transform: "translateY(-50%)",
+                                    border: "none",
+                                    background: "transparent",
+                                    cursor: "pointer",
+                                    fontSize: "18px",
+                                    padding: "5px",
+                                    lineHeight: "1"
+                                }}
                             >
                                 {showPassword ? "🙈" : "👁"}
                             </button>
 
                         </div>
 
-                        {/* ================= LOGIN BUTTON ================= */}
+                        {/* LOGIN */}
 
                         <button
                             type="submit"
@@ -140,7 +159,7 @@ export default function Login() {
 
                     </form>
 
-                    {/* ================= REGISTER LINK ================= */}
+                    {/* REGISTER */}
 
                     <p className="auth-footer">
 
@@ -157,7 +176,7 @@ export default function Login() {
 
                 </div>
 
-                {/* ================= RIGHT SIDE ================= */}
+                {/* RIGHT SIDE */}
 
                 <div className="auth-visual-section">
 
