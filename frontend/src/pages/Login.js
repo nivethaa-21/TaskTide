@@ -5,6 +5,8 @@ import { useDispatch } from "react-redux";
 import api from "../services/api";
 import { login } from "../store/authSlice";
 
+import "../styles/Auth.css";
+
 export default function Login() {
 
     const navigate = useNavigate();
@@ -19,8 +21,12 @@ export default function Login() {
 
         try {
 
+            /*
+             * Backend LoginRequest contains "username".
+             * Backend uses this value to find the user by email.
+             */
             const response = await api.post("/auth/login", {
-                email: email,
+                username: email,
                 password: password
             });
 
@@ -44,49 +50,121 @@ export default function Login() {
     };
 
     return (
-        <div
-            style={{
-                width: 400,
-                margin: "100px auto"
-            }}
-        >
 
-            <h2>Login</h2>
+        <div className="auth-page">
 
-            <form onSubmit={onSubmit}>
+            <div className="auth-container">
 
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={{
-                        width: "100%",
-                        marginBottom: 10
-                    }}
-                />
+                {/* ================= LEFT SIDE ================= */}
 
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    style={{
-                        width: "100%",
-                        marginBottom: 10
-                    }}
-                />
+                <div className="auth-form-section">
 
-                <button type="submit">
-                    Login
-                </button>
+                    <div className="auth-logo">
+                        TaskTide
+                    </div>
 
-            </form>
+                    <h1 className="auth-title">
+                        Welcome back!
+                    </h1>
 
-            <p>
-                Don't have an account?
-                <Link to="/register"> Register</Link>
-            </p>
+                    <p className="auth-subtitle">
+                        Sign in to manage your projects, tasks and teams.
+                    </p>
+
+                    <form
+                        className="auth-form"
+                        onSubmit={onSubmit}
+                    >
+
+                        <div className="auth-input-group">
+
+                            <input
+                                type="email"
+                                placeholder="Email"
+                                value={email}
+                                onChange={(e) =>
+                                    setEmail(e.target.value)
+                                }
+                                className="auth-input"
+                            />
+
+                        </div>
+
+                        <div className="auth-input-group">
+
+                            <input
+                                type="password"
+                                placeholder="Password"
+                                value={password}
+                                onChange={(e) =>
+                                    setPassword(e.target.value)
+                                }
+                                className="auth-input"
+                            />
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="auth-button"
+                        >
+                            Login
+                        </button>
+
+                    </form>
+
+                    <p className="auth-footer">
+
+                        Don't have an account?{" "}
+
+                        <Link
+                            to="/register"
+                            className="auth-link"
+                        >
+                            Register
+                        </Link>
+
+                    </p>
+
+                </div>
+
+                {/* ================= RIGHT SIDE ================= */}
+
+                <div className="auth-visual-section">
+
+                    <div className="visual-content">
+
+                        <div className="visual-icon">
+                            ✓
+                        </div>
+
+                        <div className="visual-title">
+                            Work smarter.
+                        </div>
+
+                        <div className="visual-text">
+                            Organize your projects, collaborate
+                            with your team and keep every task
+                            on track with TaskTide.
+                        </div>
+
+                        <div className="visual-card">
+
+                            <div className="visual-card-title">
+                                Project Management
+                            </div>
+
+                            <div className="visual-card-text">
+                                Plan • Track • Collaborate • Complete
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
     );

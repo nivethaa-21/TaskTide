@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import api from "../services/api";
+
+import "../styles/Auth.css";
 
 export default function Register() {
 
@@ -18,47 +21,69 @@ export default function Register() {
 
         const newErrors = {};
 
-        // Username validation
+        // Username
         if (!username.trim()) {
+
             newErrors.username = "Username is required";
+
         } else if (!/^[A-Za-z]+$/.test(username)) {
+
             newErrors.username =
                 "Username should contain only alphabets";
         }
 
-        // Full name validation
+        // Full Name
         if (!fullName.trim()) {
+
             newErrors.fullName = "Full name is required";
+
         } else if (!/^[A-Za-z ]+$/.test(fullName)) {
+
             newErrors.fullName =
                 "Full name should contain only alphabets and spaces";
         }
 
-        // Email validation
+        // Email
         if (!email.trim()) {
+
             newErrors.email = "Email is required";
+
         } else if (
             !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)
         ) {
-            newErrors.email = "Enter a valid email address";
+
+            newErrors.email =
+                "Enter a valid email address";
         }
 
-        // Password validation
+        // Password
         if (!password) {
-            newErrors.password = "Password is required";
+
+            newErrors.password =
+                "Password is required";
+
         } else if (password.length < 6) {
+
             newErrors.password =
                 "Password must contain at least 6 characters";
+
         } else if (!/[A-Z]/.test(password)) {
+
             newErrors.password =
                 "Password must contain at least one uppercase letter";
+
         } else if (!/[a-z]/.test(password)) {
+
             newErrors.password =
                 "Password must contain at least one lowercase letter";
+
         } else if (!/[0-9]/.test(password)) {
+
             newErrors.password =
                 "Password must contain at least one number";
+
         } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+
             newErrors.password =
                 "Password must contain at least one special character";
         }
@@ -72,7 +97,6 @@ export default function Register() {
 
         e.preventDefault();
 
-        // Stop submission if validation fails
         if (!validateForm()) {
             return;
         }
@@ -82,22 +106,32 @@ export default function Register() {
             setLoading(true);
 
             const response = await api.post("/users", {
+
                 username: username,
                 fullName: fullName,
                 email: email,
                 password: password,
                 role: "ROLE_MEMBER"
+
             });
 
-            console.log("Registration successful:", response.data);
+            console.log(
+                "Registration successful:",
+                response.data
+            );
 
-            alert("Registration successful! Please login.");
+            alert(
+                "Registration successful! Please login."
+            );
 
             navigate("/login");
 
         } catch (err) {
 
-            console.error("Registration error:", err);
+            console.error(
+                "Registration error:",
+                err
+            );
 
             if (err.response) {
 
@@ -109,7 +143,9 @@ export default function Register() {
 
             } else {
 
-                alert("Unable to connect to the server");
+                alert(
+                    "Unable to connect to the server"
+                );
             }
 
         } finally {
@@ -119,115 +155,196 @@ export default function Register() {
     };
 
     return (
-        <div
-            style={{
-                width: "400px",
-                margin: "80px auto"
-            }}
-        >
 
-            <h2>Register</h2>
+        <div className="auth-page">
 
-            <form onSubmit={onSubmit}>
+            <div className="auth-container">
 
-                {/* Username */}
-                <input
-                    type="text"
-                    placeholder="Username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    style={{
-                        width: "100%",
-                        marginBottom: 5,
-                        padding: 10,
-                        boxSizing: "border-box"
-                    }}
-                />
+                {/* ================= LEFT SIDE ================= */}
 
-                {errors.username && (
-                    <p style={{ color: "red", marginTop: 0 }}>
-                        {errors.username}
+                <div className="auth-form-section">
+
+                    <div className="auth-logo">
+                        TaskTide
+                    </div>
+
+                    <h1 className="auth-title">
+                        Create account
+                    </h1>
+
+                    <p className="auth-subtitle">
+                        Join TaskTide and start managing your work.
                     </p>
-                )}
 
-                {/* Full Name */}
-                <input
-                    type="text"
-                    placeholder="Full Name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    style={{
-                        width: "100%",
-                        marginBottom: 5,
-                        padding: 10,
-                        boxSizing: "border-box"
-                    }}
-                />
+                    <form
+                        className="auth-form"
+                        onSubmit={onSubmit}
+                    >
 
-                {errors.fullName && (
-                    <p style={{ color: "red", marginTop: 0 }}>
-                        {errors.fullName}
+                        {/* Username */}
+
+                        <div className="auth-input-group">
+
+                            <input
+                                type="text"
+                                placeholder="Username"
+                                value={username}
+                                onChange={(e) =>
+                                    setUsername(e.target.value)
+                                }
+                                className="auth-input"
+                            />
+
+                        </div>
+
+                        {errors.username && (
+
+                            <p className="auth-error">
+                                {errors.username}
+                            </p>
+
+                        )}
+
+                        {/* Full Name */}
+
+                        <div className="auth-input-group">
+
+                            <input
+                                type="text"
+                                placeholder="Full Name"
+                                value={fullName}
+                                onChange={(e) =>
+                                    setFullName(e.target.value)
+                                }
+                                className="auth-input"
+                            />
+
+                        </div>
+
+                        {errors.fullName && (
+
+                            <p className="auth-error">
+                                {errors.fullName}
+                            </p>
+
+                        )}
+
+                        {/* Email */}
+
+                        <div className="auth-input-group">
+
+                            <input
+                                type="email"
+                                placeholder="Email"
+                                value={email}
+                                onChange={(e) =>
+                                    setEmail(e.target.value)
+                                }
+                                className="auth-input"
+                            />
+
+                        </div>
+
+                        {errors.email && (
+
+                            <p className="auth-error">
+                                {errors.email}
+                            </p>
+
+                        )}
+
+                        {/* Password */}
+
+                        <div className="auth-input-group">
+
+                            <input
+                                type="password"
+                                placeholder="Password"
+                                value={password}
+                                onChange={(e) =>
+                                    setPassword(e.target.value)
+                                }
+                                className="auth-input"
+                            />
+
+                        </div>
+
+                        {errors.password && (
+
+                            <p className="auth-error">
+                                {errors.password}
+                            </p>
+
+                        )}
+
+                        {/* Register */}
+
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="auth-button"
+                        >
+
+                            {loading
+                                ? "Registering..."
+                                : "Create Account"}
+
+                        </button>
+
+                    </form>
+
+                    <p className="auth-footer">
+
+                        Already have an account?{" "}
+
+                        <Link
+                            to="/login"
+                            className="auth-link"
+                        >
+                            Login
+                        </Link>
+
                     </p>
-                )}
 
-                {/* Email */}
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={{
-                        width: "100%",
-                        marginBottom: 5,
-                        padding: 10,
-                        boxSizing: "border-box"
-                    }}
-                />
+                </div>
 
-                {errors.email && (
-                    <p style={{ color: "red", marginTop: 0 }}>
-                        {errors.email}
-                    </p>
-                )}
+                {/* ================= RIGHT SIDE ================= */}
 
-                {/* Password */}
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    style={{
-                        width: "100%",
-                        marginBottom: 5,
-                        padding: 10,
-                        boxSizing: "border-box"
-                    }}
-                />
+                <div className="auth-visual-section">
 
-                {errors.password && (
-                    <p style={{ color: "red", marginTop: 0 }}>
-                        {errors.password}
-                    </p>
-                )}
+                    <div className="visual-content">
 
-                <button
-                    type="submit"
-                    disabled={loading}
-                    style={{
-                        width: "100%",
-                        padding: 10,
-                        marginTop: 10
-                    }}
-                >
-                    {loading ? "Registering..." : "Register"}
-                </button>
+                        <div className="visual-icon">
+                            +
+                        </div>
 
-            </form>
+                        <div className="visual-title">
+                            Build something great.
+                        </div>
 
-            <p>
-                Already have an account?{" "}
-                <Link to="/login">Login</Link>
-            </p>
+                        <div className="visual-text">
+                            Create projects, organize tasks,
+                            manage teams and collaborate
+                            efficiently from one place.
+                        </div>
+
+                        <div className="visual-card">
+
+                            <div className="visual-card-title">
+                                Everything in one place
+                            </div>
+
+                            <div className="visual-card-text">
+                                Projects • Teams • Sprints • Tasks
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
     );
