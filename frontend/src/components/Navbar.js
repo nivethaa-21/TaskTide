@@ -2,6 +2,7 @@ import React from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { logout } from "../store/authSlice";
+import { LogoutOutlined } from "@ant-design/icons";
 
 export default function Navbar() {
     const dispatch = useDispatch();
@@ -13,22 +14,23 @@ export default function Navbar() {
     };
 
     return (
-        <div
-            style={{
-                height: "60px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "0 20px",
-                background: "#1976d2",
-                color: "white"
-            }}
-        >
-            <h2>TaskTide Project Management</h2>
+        <header className="tasktide-navbar">
+            <div className="navbar-brand">
+                <span className="navbar-brand-mark">T</span>
 
-            <button onClick={handleLogout}>
-                Logout
+                <div>
+                    <strong>TaskTide</strong>
+                    <span>Project Management</span>
+                </div>
+            </div>
+
+            <button
+                className="navbar-logout"
+                onClick={handleLogout}
+            >
+                <LogoutOutlined />
+                <span>Logout</span>
             </button>
-        </div>
+        </header>
     );
 }
