@@ -1,66 +1,46 @@
-import React, { useCallback, useEffect, useState } from "react";
-import {
-    Alert,
-    Button,
-    DatePicker,
-    Form,
-    Input,
-    Modal,
-    Select,
-    Spin,
-    Tag,
-    message
-} from "antd";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import {
     ArrowLeftOutlined,
-    DeleteOutlined,
-    EditOutlined,
     CalendarOutlined,
-    UserOutlined,
-    ProjectOutlined,
-    FlagOutlined
+    CheckCircleOutlined,
+    EditOutlined,
+    FlagOutlined,
+    UserOutlined
 } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { Button, DatePicker, Form, Input, Modal, Select, Spin, Tag, message } from "antd";
 import dayjs from "dayjs";
 
 import api from "../services/api";
 import "../styles/TaskDetails.css";
 
-const { TextArea } = Input;
-
 const STATUS_OPTIONS = [
-    {
-        value: "TODO",
-        label: "To Do"
-    },
-    {
-        value: "IN_PROGRESS",
-        label: "In Progress"
-    },
-    {
-        value: "REVIEW",
-        label: "Review"
-    },
-    {
-        value: "DONE",
-        label: "Done"
-    }
+    { value: "TODO", label: "To Do" },
+    { value: "IN_PROGRESS", label: "In Progress" },
+    { value: "REVIEW", label: "Review" },
+    { value: "DONE", label: "Done" }
 ];
 
 const PRIORITY_OPTIONS = [
-    {
-        value: "LOW",
-        label: "Low"
-    },
-    {
-        value: "MEDIUM",
-        label: "Medium"
-    },
-    {
-        value: "HIGH",
-        label: "High"
-    }
+    { value: "LOW", label: "Low" },
+    { value: "MEDIUM", label: "Medium" },
+    { value: "HIGH", label: "High" }
 ];
+
+function formatStatus(status) {
+    if (!status) return "Unknown";
+
+    return status
+        .replace(/_/g, " ")
+        .toLowerCase()
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function formatPriority(priority) {
+    if (!priority) return "Unknown";
+
+    return priority.charAt(0) + priority.slice(1).toLowerCase();
+}
 
 export default function TaskDetails() {
     const { id } = useParams();
@@ -68,26 +48,20 @@ export default function TaskDetails() {
 
     const [task, setTask] = useState(null);
     const [users, setUsers] = useState([]);
-
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-
-    const [editModalOpen, setEditModalOpen] = useState(false);
+    const [editOpen, setEditOpen] = useState(false);
 
     const [form] = Form.useForm();
 
-    /*
-     * Load task details
-     */
-    const loadTask = useCallback(async () => {
-        setLoading(true);
-
+    const loadTask = async () => {
         try {
-            const [taskResponse, usersResponse] =
-                await Promise.all([
-                    api.get(`/tasks/${id}`),
-                    api.get("/users")
-                ]);
+            setLoading(true);
+
+            const [taskResponse, usersResponse] = await Promise.all([
+                api.get(`/tasks/${id}`),
+                api.get("/users")
+            ]);
 
             setTask(taskResponse.data);
 
@@ -97,73 +71,52 @@ export default function TaskDetails() {
                     : []
             );
         } catch (error) {
-            console.error(
-                "Failed to load task:",
-                error
-            );
+            console.error("Task loading error:", error);
 
-            if (error.response?.status === 404) {
+            if (error?.response?.status === 404) {
                 message.error("Task not found.");
-            } else if (error.response?.status === 403) {
-                message.error(
-                    "You do not have permission to view this task."
-                );
+            } else if (error?.response?.status === 403) {
+                message.error("You do not have permission to view this task.");
             } else {
                 message.error(
-                    "Unable to load task details."
+                    error?.response?.data?.message ||
+                    "Unable to load task."
                 );
             }
         } finally {
             setLoading(false);
         }
-    }, [id]);
+    };
 
     useEffect(() => {
         loadTask();
-    }, [loadTask]);
+    }, [id]);
 
-    /*
-     * Open edit modal
-     */
     const openEditModal = () => {
-        if (!task) {
-            return;
-        }
+        if (!task) return;
 
         form.setFieldsValue({
-            title: task.title,
+            title: task.title || "",
             description: task.description || "",
-            status: task.status,
-            priority: task.priority,
-            dueDate: task.dueDate
-                ? dayjs(task.dueDate)
-                : null,
+            status: task.status || "TODO",
+            priority: task.priority || "MEDIUM",
+            dueDate: task.dueDate ? dayjs(task.dueDate) : null,
             assignedTo: task.assignedTo?.id
-                ? Number(task.assignedTo.id)
-                : undefined
         });
 
-        setEditModalOpen(true);
+        setEditOpen(true);
     };
 
-    /*
-     * Save task
-     */
     const handleUpdate = async (values) => {
-        if (!task) {
-            return;
-        }
-
-        setSaving(true);
-
         try {
+            setSaving(true);
+
             const payload = {
                 title: values.title,
                 description: values.description || "",
                 status: values.status,
                 priority: values.priority,
-                dueDate:
-                    values.dueDate.format("YYYY-MM-DD"),
+                dueDate: values.dueDate.format("YYYY-MM-DD"),
                 sprint: {
                     id: Number(task.sprint?.id)
                 },
@@ -172,123 +125,28 @@ export default function TaskDetails() {
                 }
             };
 
-            await api.put(`/tasks/${id}`, payload);
+            const response = await api.put(`/tasks/${id}`, payload);
 
-            message.success(
-                "Task updated successfully."
-            );
+            setTask(response.data);
 
-            setEditModalOpen(false);
+            message.success("Task updated successfully.");
 
-            await loadTask();
+            setEditOpen(false);
         } catch (error) {
-            console.error(
-                "Task update error:",
-                error
-            );
+            console.error("Task update error:", error);
 
-            if (error.response?.status === 403) {
+            if (error?.response?.status === 403) {
                 message.error(
-                    "You do not have permission to update this task."
+                    "Only an administrator can update tasks."
                 );
             } else {
                 message.error(
-                    "Unable to update the task."
+                    error?.response?.data?.message ||
+                    "Unable to update task."
                 );
             }
         } finally {
             setSaving(false);
-        }
-    };
-
-    /*
-     * Delete task
-     */
-    const handleDelete = () => {
-        Modal.confirm({
-            title: "Delete this task?",
-            content:
-                "This task will be permanently removed.",
-            okText: "Delete",
-            okType: "danger",
-            cancelText: "Cancel",
-
-            async onOk() {
-                try {
-                    await api.delete(`/tasks/${id}`);
-
-                    message.success(
-                        "Task deleted successfully."
-                    );
-
-                    navigate(
-                        task?.sprint?.project?.id
-                            ? `/board/${task.sprint.project.id}`
-                            : "/projects"
-                    );
-                } catch (error) {
-                    console.error(
-                        "Task delete error:",
-                        error
-                    );
-
-                    if (
-                        error.response?.status === 403
-                    ) {
-                        message.error(
-                            "You do not have permission to delete this task."
-                        );
-                    } else {
-                        message.error(
-                            "Unable to delete the task."
-                        );
-                    }
-                }
-            }
-        });
-    };
-
-    /*
-     * Get user display name
-     */
-    const getUserName = (user) => {
-        if (!user) {
-            return "Unassigned";
-        }
-
-        return (
-            user.fullName ||
-            user.username ||
-            user.name ||
-            user.email ||
-            "User"
-        );
-    };
-
-    /*
-     * Status label
-     */
-    const getStatusLabel = (status) => {
-        const item = STATUS_OPTIONS.find(
-            (option) => option.value === status
-        );
-
-        return item ? item.label : status;
-    };
-
-    /*
-     * Priority class
-     */
-    const getPriorityClass = (priority) => {
-        switch (priority) {
-            case "HIGH":
-                return "task-detail-priority-high";
-
-            case "LOW":
-                return "task-detail-priority-low";
-
-            default:
-                return "task-detail-priority-medium";
         }
     };
 
@@ -303,216 +161,97 @@ export default function TaskDetails() {
 
     if (!task) {
         return (
-            <div className="task-details-not-found">
-                <Alert
-                    type="error"
-                    showIcon
-                    message="Task not found"
-                    description="The requested task could not be loaded."
-                />
+            <div className="task-details-empty">
+                <div>
+                    <h2>Task not found</h2>
+                    <p>The task may have been removed or is unavailable.</p>
 
-                <Button
-                    icon={<ArrowLeftOutlined />}
-                    onClick={() =>
-                        navigate("/projects")
-                    }
-                >
-                    Back to Projects
-                </Button>
+                    <Button
+                        type="primary"
+                        onClick={() => navigate(-1)}
+                    >
+                        Go Back
+                    </Button>
+                </div>
             </div>
         );
     }
 
+    const assignedUser =
+        task.assignedTo?.fullName ||
+        task.assignedTo?.username ||
+        task.assignedTo?.email ||
+        "Unassigned";
+
     return (
         <div className="task-details-page">
-
-            {/* Top navigation */}
-            <div className="task-details-topbar">
-                <Button
-                    type="text"
-                    icon={<ArrowLeftOutlined />}
+            <div className="task-details-top">
+                <button
                     className="task-back-button"
-                    onClick={() => {
-                        if (
-                            task.sprint?.project?.id
-                        ) {
-                            navigate(
-                                `/board/${task.sprint.project.id}`
-                            );
-                        } else {
-                            navigate("/projects");
-                        }
-                    }}
+                    onClick={() => navigate(-1)}
                 >
-                    Back to Board
+                    <ArrowLeftOutlined />
+                    Back
+                </button>
+
+                <Button
+                    icon={<EditOutlined />}
+                    onClick={openEditModal}
+                >
+                    Edit Task
                 </Button>
-
-                <div className="task-detail-actions">
-                    <Button
-                        icon={<EditOutlined />}
-                        onClick={openEditModal}
-                    >
-                        Edit Task
-                    </Button>
-
-                    <Button
-                        danger
-                        icon={<DeleteOutlined />}
-                        onClick={handleDelete}
-                    >
-                        Delete
-                    </Button>
-                </div>
             </div>
 
-            {/* Main content */}
-            <div className="task-details-layout">
-
-                {/* Main task information */}
-                <section className="task-main-card">
-
-                    <div className="task-detail-heading">
-
-                        <div className="task-detail-label">
-                            TASK DETAILS
+            <section className="task-details-card">
+                <div className="task-details-heading">
+                    <div className="task-details-title-area">
+                        <div className="task-details-check">
+                            <CheckCircleOutlined />
                         </div>
 
-                        <h1>{task.title}</h1>
-
-                        <div className="task-detail-tags">
-                            <Tag
-                                className={`task-detail-priority ${getPriorityClass(
-                                    task.priority
-                                )}`}
-                            >
-                                <FlagOutlined />
-                                {task.priority}
-                            </Tag>
-
-                            <Tag className="task-detail-status">
-                                {getStatusLabel(
-                                    task.status
-                                )}
-                            </Tag>
-                        </div>
-                    </div>
-
-                    <div className="task-description-section">
-
-                        <h2>Description</h2>
-
-                        {task.description ? (
-                            <p>
-                                {task.description}
-                            </p>
-                        ) : (
-                            <div className="empty-description">
-                                No description has been
-                                added for this task.
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Task progress */}
-                    <div className="task-status-section">
-
-                        <div className="section-title-row">
-                            <h2>Current status</h2>
-
-                            <span>
-                                {getStatusLabel(
-                                    task.status
-                                )}
+                        <div>
+                            <span className="task-details-label">
+                                TASK #{task.id}
                             </span>
+
+                            <h1>{task.title}</h1>
                         </div>
+                    </div>
 
-                        <div className="status-progress">
+                    <div className="task-status-area">
+                        <Tag className={`task-status ${String(task.status).toLowerCase()}`}>
+                            {formatStatus(task.status)}
+                        </Tag>
+                    </div>
+                </div>
 
-                            {STATUS_OPTIONS.map(
-                                (status, index) => {
-                                    const currentIndex =
-                                        STATUS_OPTIONS.findIndex(
-                                            (item) =>
-                                                item.value ===
-                                                task.status
-                                        );
+                <div className="task-details-main">
+                    <div className="task-description-section">
+                        <span className="section-label">
+                            DESCRIPTION
+                        </span>
 
-                                    const active =
-                                        index <=
-                                        currentIndex;
-
-                                    return (
-                                        <React.Fragment
-                                            key={
-                                                status.value
-                                            }
-                                        >
-                                            <div
-                                                className={`status-step ${
-                                                    active
-                                                        ? "active"
-                                                        : ""
-                                                }`}
-                                            >
-                                                <span>
-                                                    {index +
-                                                        1}
-                                                </span>
-
-                                                <label>
-                                                    {
-                                                        status.label
-                                                    }
-                                                </label>
-                                            </div>
-
-                                            {index <
-                                                STATUS_OPTIONS.length -
-                                                    1 && (
-                                                <div
-                                                    className={`status-line ${
-                                                        index <
-                                                        currentIndex
-                                                            ? "active"
-                                                            : ""
-                                                    }`}
-                                                />
-                                            )}
-                                        </React.Fragment>
-                                    );
-                                }
+                        <div className="task-description">
+                            {task.description ? (
+                                <p>{task.description}</p>
+                            ) : (
+                                <p className="empty-description">
+                                    No description has been added for this task.
+                                </p>
                             )}
-
                         </div>
                     </div>
-                </section>
 
-                {/* Side information */}
-                <aside className="task-info-card">
-
-                    <div className="task-info-header">
-                        <span>WORK ITEM</span>
-                        <strong>
-                            #{task.id}
-                        </strong>
-                    </div>
-
-                    <div className="task-info-list">
-
+                    <div className="task-info-grid">
                         <div className="task-info-item">
                             <div className="task-info-icon">
-                                <UserOutlined />
+                                <FlagOutlined />
                             </div>
 
                             <div>
-                                <span>
-                                    ASSIGNED TO
-                                </span>
-
-                                <strong>
-                                    {getUserName(
-                                        task.assignedTo
-                                    )}
+                                <span>Priority</span>
+                                <strong className={`priority-${String(task.priority).toLowerCase()}`}>
+                                    {formatPriority(task.priority)}
                                 </strong>
                             </div>
                         </div>
@@ -523,220 +262,172 @@ export default function TaskDetails() {
                             </div>
 
                             <div>
-                                <span>
-                                    DUE DATE
-                                </span>
-
+                                <span>Due date</span>
                                 <strong>
                                     {task.dueDate
-                                        ? dayjs(
-                                              task.dueDate
-                                          ).format(
-                                              "DD MMM YYYY"
-                                          )
-                                        : "No due date"}
+                                        ? dayjs(task.dueDate).format("DD MMM YYYY")
+                                        : "Not set"}
                                 </strong>
                             </div>
                         </div>
 
                         <div className="task-info-item">
                             <div className="task-info-icon">
-                                <ProjectOutlined />
+                                <UserOutlined />
                             </div>
 
                             <div>
-                                <span>
-                                    PROJECT
-                                </span>
-
-                                <strong>
-                                    {task.sprint
-                                        ?.project
-                                        ?.name ||
-                                        "Project"}
-                                </strong>
+                                <span>Assigned to</span>
+                                <strong>{assignedUser}</strong>
                             </div>
                         </div>
 
                         <div className="task-info-item">
                             <div className="task-info-icon">
-                                <FlagOutlined />
+                                <CheckCircleOutlined />
                             </div>
 
                             <div>
-                                <span>
-                                    SPRINT
-                                </span>
-
+                                <span>Sprint</span>
                                 <strong>
-                                    {task.sprint
-                                        ?.name ||
-                                        "Sprint"}
+                                    {task.sprint?.name || "Not assigned"}
                                 </strong>
                             </div>
                         </div>
-
                     </div>
+                </div>
+            </section>
 
-                    <div className="task-info-footer">
+            <section className="task-details-footer-card">
+                <div>
+                    <span>Current status</span>
+                    <strong>{formatStatus(task.status)}</strong>
+                </div>
 
-                        <span>
-                            TASK STATUS
-                        </span>
+                <div className="task-progress-line">
+                    <div
+                        className={`task-progress-fill ${String(task.status).toLowerCase()}`}
+                    />
+                </div>
 
-                        <div className="detail-status-badge">
-                            {getStatusLabel(
-                                task.status
-                            )}
-                        </div>
+                <div>
+                    <span>Project</span>
+                    <strong>
+                        {task.sprint?.project?.name || "Project workspace"}
+                    </strong>
+                </div>
+            </section>
 
-                    </div>
-
-                </aside>
-
-            </div>
-
-            {/* Edit modal */}
             <Modal
                 title="Edit Task"
-                open={editModalOpen}
-                onCancel={() =>
-                    setEditModalOpen(false)
-                }
+                open={editOpen}
+                onCancel={() => !saving && setEditOpen(false)}
                 footer={null}
                 destroyOnClose
-                width={620}
             >
                 <Form
                     form={form}
                     layout="vertical"
                     onFinish={handleUpdate}
                 >
-
                     <Form.Item
-                        name="title"
                         label="Task title"
+                        name="title"
                         rules={[
                             {
                                 required: true,
-                                message:
-                                    "Please enter a task title."
+                                message: "Please enter a task title"
                             }
                         ]}
                     >
-                        <Input
-                            placeholder="Task title"
-                            maxLength={150}
+                        <Input placeholder="Enter task title" />
+                    </Form.Item>
+
+                    <Form.Item
+                        label="Description"
+                        name="description"
+                    >
+                        <Input.TextArea
+                            rows={4}
+                            placeholder="Describe the task"
+                        />
+                    </Form.Item>
+
+                    <div className="task-form-row">
+                        <Form.Item
+                            label="Status"
+                            name="status"
+                            className="task-form-half"
+                            rules={[
+                                {
+                                    required: true,
+                                    message: "Select status"
+                                }
+                            ]}
+                        >
+                            <Select options={STATUS_OPTIONS} />
+                        </Form.Item>
+
+                        <Form.Item
+                            label="Priority"
+                            name="priority"
+                            className="task-form-half"
+                            rules={[
+                                {
+                                    required: true,
+                                    message: "Select priority"
+                                }
+                            ]}
+                        >
+                            <Select options={PRIORITY_OPTIONS} />
+                        </Form.Item>
+                    </div>
+
+                    <Form.Item
+                        label="Due date"
+                        name="dueDate"
+                        rules={[
+                            {
+                                required: true,
+                                message: "Select a due date"
+                            }
+                        ]}
+                    >
+                        <DatePicker
+                            style={{ width: "100%" }}
+                            format="DD MMM YYYY"
                         />
                     </Form.Item>
 
                     <Form.Item
-                        name="description"
-                        label="Description"
+                        label="Assigned to"
+                        name="assignedTo"
+                        rules={[
+                            {
+                                required: true,
+                                message: "Select a user"
+                            }
+                        ]}
                     >
-                        <TextArea
-                            rows={4}
-                            placeholder="Describe the task..."
-                            maxLength={1000}
+                        <Select
+                            showSearch
+                            optionFilterProp="label"
+                            placeholder="Select team member"
+                            options={users.map((user) => ({
+                                value: user.id,
+                                label:
+                                    user.fullName ||
+                                    user.username ||
+                                    user.email ||
+                                    `User ${user.id}`
+                            }))}
                         />
                     </Form.Item>
 
-                    <div className="task-edit-grid">
-
-                        <Form.Item
-                            name="status"
-                            label="Status"
-                            rules={[
-                                {
-                                    required: true,
-                                    message:
-                                        "Please select a status."
-                                }
-                            ]}
-                        >
-                            <Select
-                                options={
-                                    STATUS_OPTIONS
-                                }
-                            />
-                        </Form.Item>
-
-                        <Form.Item
-                            name="priority"
-                            label="Priority"
-                            rules={[
-                                {
-                                    required: true,
-                                    message:
-                                        "Please select a priority."
-                                }
-                            ]}
-                        >
-                            <Select
-                                options={
-                                    PRIORITY_OPTIONS
-                                }
-                            />
-                        </Form.Item>
-
-                    </div>
-
-                    <div className="task-edit-grid">
-
-                        <Form.Item
-                            name="dueDate"
-                            label="Due date"
-                            rules={[
-                                {
-                                    required: true,
-                                    message:
-                                        "Please select a due date."
-                                }
-                            ]}
-                        >
-                            <DatePicker
-                                style={{
-                                    width: "100%"
-                                }}
-                            />
-                        </Form.Item>
-
-                        <Form.Item
-                            name="assignedTo"
-                            label="Assigned to"
-                            rules={[
-                                {
-                                    required: true,
-                                    message:
-                                        "Please select a member."
-                                }
-                            ]}
-                        >
-                            <Select
-                                showSearch
-                                optionFilterProp="label"
-                                placeholder="Select member"
-                                options={users.map(
-                                    (user) => ({
-                                        value: user.id,
-                                        label: getUserName(
-                                            user
-                                        )
-                                    })
-                                )}
-                            />
-                        </Form.Item>
-
-                    </div>
-
-                    <div className="task-edit-actions">
-
+                    <div className="task-modal-actions">
                         <Button
-                            onClick={() =>
-                                setEditModalOpen(
-                                    false
-                                )
-                            }
+                            onClick={() => setEditOpen(false)}
+                            disabled={saving}
                         >
                             Cancel
                         </Button>
@@ -745,16 +436,12 @@ export default function TaskDetails() {
                             type="primary"
                             htmlType="submit"
                             loading={saving}
-                            className="task-save-button"
                         >
                             Save Changes
                         </Button>
-
                     </div>
-
                 </Form>
             </Modal>
-
         </div>
     );
 }
