@@ -1,57 +1,82 @@
 /* =========================================================
-   TASKTIDE GLOBAL LAYOUT
-   AUBERGINE / DUSTY ROSE / CHAMPAGNE
+   TASKTIDE APPLICATION LAYOUT
+   ========================================================= */
+
+.tasktide-layout {
+    display: flex;
+    min-height: 100vh;
+
+    background: #f4eee8;
+}
+
+
+/* =========================================================
+   MAIN AREA
+   ========================================================= */
+
+.tasktide-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+
+    background: #f4eee8;
+}
+
+
+/* =========================================================
+   NAVBAR
    ========================================================= */
 
 .tasktide-navbar {
-    height: 60px;
-    padding: 0 28px;
+    height: 62px;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    background: #fffdf9;
-
-    border-bottom: 1px solid #eadfe1;
+    padding: 0 28px;
 
     box-sizing: border-box;
+
+    background: #fffdf9;
+
+    border-bottom: 1px solid #e7dcde;
 }
 
 
-/* =========================================================
-   NAVBAR BRAND
-   ========================================================= */
+/* BRAND */
 
-.navbar-brand {
+.navbar-title {
     display: flex;
     align-items: center;
+
     gap: 11px;
 }
 
-.navbar-brand-mark {
-    width: 32px;
-    height: 32px;
+.navbar-mark {
+    width: 31px;
+    height: 31px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border-radius: 9px;
+    border-radius: 8px;
 
     background: #3d2635;
-    color: #fffaf7;
 
-    font-size: 15px;
+    color: #fffdf9;
+
+    font-size: 14px;
     font-weight: 800;
 }
 
-.navbar-brand div {
+.navbar-title div:last-child {
     display: flex;
     flex-direction: column;
 }
 
-.navbar-brand strong {
+.navbar-title strong {
     color: #3d2635;
 
     font-size: 14px;
@@ -60,57 +85,54 @@
     line-height: 1.1;
 }
 
-.navbar-brand span:not(.navbar-brand-mark) {
+.navbar-title span {
     margin-top: 3px;
 
-    color: #9a858d;
+    color: #a08d94;
 
     font-size: 8px;
     font-weight: 700;
 
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
 }
 
 
-/* =========================================================
-   LOGOUT
-   ========================================================= */
+/* LOGOUT */
 
 .navbar-logout {
     height: 34px;
 
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 7px;
 
     padding: 0 13px;
 
-    border: 1px solid #e4d5d9;
+    border: 1px solid #e2d3d7;
     border-radius: 8px;
 
     background: #fffdf9;
 
-    color: #6d4b5a;
+    color: #654b58;
 
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
 
     cursor: pointer;
 
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .navbar-logout:hover {
-    background: #f4e5e8;
+    background: #f2e1e5;
+
     border-color: #d49aa6;
+
     color: #3d2635;
 }
 
 .navbar-logout .anticon {
-    font-size: 12px;
+    font-size: 11px;
 }
 
 
@@ -119,11 +141,15 @@
    ========================================================= */
 
 .tasktide-sidebar {
-    background: #3d2635 !important;
+    position: relative;
+
+    flex-shrink: 0;
 
     min-height: 100vh;
 
-    border-right: 1px solid #4d3543;
+    background: #3d2635 !important;
+
+    border-right: 1px solid #4b3341;
 }
 
 
@@ -132,7 +158,7 @@
    ========================================================= */
 
 .sidebar-brand {
-    height: 76px;
+    height: 78px;
 
     display: flex;
     align-items: center;
@@ -164,22 +190,22 @@
     font-weight: 900;
 }
 
-.sidebar-brand-text {
+.sidebar-brand > div:last-child {
     display: flex;
     flex-direction: column;
 }
 
-.sidebar-brand-text strong {
+.sidebar-brand strong {
     color: #fffaf7;
 
     font-size: 15px;
     font-weight: 800;
 }
 
-.sidebar-brand-text span {
-    margin-top: 3px;
+.sidebar-brand span {
+    margin-top: 4px;
 
-    color: #c8aeb6;
+    color: #bda6ae;
 
     font-size: 7px;
     font-weight: 700;
@@ -189,13 +215,13 @@
 
 
 /* =========================================================
-   SECTION LABEL
+   MENU LABEL
    ========================================================= */
 
-.sidebar-section-title {
-    padding: 22px 20px 8px;
+.sidebar-label {
+    padding: 23px 20px 9px;
 
-    color: #bfa4ad;
+    color: #b99fa8;
 
     font-size: 8px;
     font-weight: 800;
@@ -205,7 +231,7 @@
 
 
 /* =========================================================
-   ANT DESIGN MENU RESET
+   MENU
    ========================================================= */
 
 .tasktide-menu {
@@ -225,7 +251,7 @@
 
     border-radius: 8px;
 
-    color: #d9c8cd !important;
+    color: #d8c8cd !important;
 
     font-size: 11px;
 }
@@ -235,22 +261,30 @@
 }
 
 .tasktide-menu .ant-menu-item .anticon {
-    color: #bda3ac !important;
+    color: #bba2ab !important;
 
     font-size: 14px;
 }
 
+
+/* HOVER */
+
 .tasktide-menu .ant-menu-item:hover {
     background: #513847 !important;
+
     color: #fffaf7 !important;
 }
 
 .tasktide-menu .ant-menu-item:hover .anticon {
-    color: #e0b0ba !important;
+    color: #e1b0ba !important;
 }
+
+
+/* SELECTED */
 
 .tasktide-menu .ant-menu-item-selected {
     background: #f0dfe2 !important;
+
     color: #3d2635 !important;
 }
 
@@ -264,14 +298,14 @@
 
 
 /* =========================================================
-   SIDEBAR BOTTOM
+   SIDEBAR NOTE
    ========================================================= */
 
-.sidebar-bottom {
+.sidebar-note {
     position: absolute;
 
-    left: 18px;
-    right: 18px;
+    left: 16px;
+    right: 16px;
     bottom: 20px;
 
     padding: 14px;
@@ -282,18 +316,18 @@
     background: rgba(255, 255, 255, 0.045);
 }
 
-.sidebar-bottom span {
+.sidebar-note span {
     display: block;
 
-    color: #bda3ac;
+    color: #b99fa8;
 
     font-size: 7px;
     font-weight: 800;
 
-    letter-spacing: 1.3px;
+    letter-spacing: 1.2px;
 }
 
-.sidebar-bottom strong {
+.sidebar-note strong {
     display: block;
 
     margin-top: 7px;
@@ -303,29 +337,23 @@
     font-size: 11px;
 }
 
-.sidebar-bottom p {
+.sidebar-note p {
     margin: 4px 0 0;
 
-    color: #bda9b0;
+    color: #b9a7ad;
 
     font-size: 8px;
+
     line-height: 1.4;
 }
 
 
 /* =========================================================
-   MAIN CONTENT
+   CONTENT
    ========================================================= */
 
-.tasktide-main {
-    min-width: 0;
-    min-height: 100vh;
-
-    background: #f4eee8;
-}
-
 .tasktide-content {
-    padding: 0 !important;
+    min-height: calc(100vh - 62px);
 
     background: #f4eee8;
 }
@@ -338,19 +366,20 @@
 @media (max-width: 700px) {
 
     .tasktide-sidebar {
-        width: 72px !important;
-        min-width: 72px !important;
-        max-width: 72px !important;
+        width: 70px !important;
+        min-width: 70px !important;
+        max-width: 70px !important;
     }
 
     .sidebar-brand {
         justify-content: center;
+
         padding: 0;
     }
 
-    .sidebar-brand-text,
-    .sidebar-section-title,
-    .sidebar-bottom,
+    .sidebar-brand > div:last-child,
+    .sidebar-label,
+    .sidebar-note,
     .tasktide-menu .ant-menu-title-content {
         display: none;
     }
@@ -360,16 +389,18 @@
     }
 
     .tasktide-menu .ant-menu-item {
-        width: 52px;
+        width: 50px;
+
         margin: 4px 10px;
-        padding-left: 18px !important;
+
+        padding-left: 17px !important;
     }
 
     .tasktide-navbar {
         padding: 0 16px;
     }
 
-    .navbar-brand div {
+    .navbar-title div:last-child {
         display: none;
     }
 }

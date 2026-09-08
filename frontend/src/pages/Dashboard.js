@@ -4,10 +4,9 @@ import {
     CheckCircleOutlined,
     TeamOutlined,
     FileDoneOutlined,
-    ArrowUpOutlined,
+    ArrowRightOutlined,
     ClockCircleOutlined,
-    RightOutlined,
-    ThunderboltOutlined
+    CalendarOutlined
 } from "@ant-design/icons";
 
 import "../styles/Dashboard.css";
@@ -18,25 +17,25 @@ export default function Dashboard() {
         {
             label: "Projects",
             value: "08",
-            note: "2 active now",
+            note: "2 active",
             icon: <ProjectOutlined />
         },
         {
-            label: "Tasks",
-            value: "52",
-            note: "14 due this week",
+            label: "Open tasks",
+            value: "16",
+            note: "5 due soon",
             icon: <FileDoneOutlined />
         },
         {
             label: "Completed",
             value: "36",
-            note: "+12% this sprint",
+            note: "This sprint",
             icon: <CheckCircleOutlined />
         },
         {
             label: "Members",
             value: "15",
-            note: "3 teams working",
+            note: "Across teams",
             icon: <TeamOutlined />
         }
     ];
@@ -45,17 +44,20 @@ export default function Dashboard() {
         {
             title: "API integration completed",
             project: "TaskTide",
-            time: "18 min ago"
+            time: "18 min ago",
+            icon: <CheckCircleOutlined />
         },
         {
             title: "Sprint planning updated",
             project: "Employee Portal",
-            time: "1 hr ago"
+            time: "1 hr ago",
+            icon: <CalendarOutlined />
         },
         {
-            title: "New task assigned to you",
+            title: "New task assigned",
             project: "TaskTide",
-            time: "2 hrs ago"
+            time: "2 hrs ago",
+            icon: <FileDoneOutlined />
         }
     ];
 
@@ -64,103 +66,38 @@ export default function Dashboard() {
 
             {/* HEADER */}
 
-            <div className="dashboard-header">
+            <section className="dashboard-header">
 
                 <div>
                     <span className="dashboard-eyebrow">
-                        YOUR WORKSPACE
+                        WORKSPACE
                     </span>
 
                     <h1>
                         Good morning.
-                        <span> Let’s make progress.</span>
                     </h1>
 
                     <p>
-                        Here's what's moving across your projects today.
+                        Here's a quick look at what is happening across your workspace.
                     </p>
                 </div>
 
-                <div className="dashboard-date">
-                    <span>THIS WEEK</span>
-                    <strong>Project Pulse</strong>
+                <div className="dashboard-period">
+                    <span>VIEW</span>
+                    <strong>This week</strong>
                 </div>
 
-            </div>
-
-
-            {/* MAIN FEATURE */}
-
-            <div className="dashboard-feature">
-
-                <div className="feature-copy">
-
-                    <span className="feature-label">
-                        CURRENT SPRINT
-                    </span>
-
-                    <h2>
-                        Sprint 04
-                    </h2>
-
-                    <p>
-                        Keep the momentum going. Your team has
-                        completed most of the planned work.
-                    </p>
-
-                    <div className="feature-progress">
-
-                        <div className="progress-top">
-                            <span>Progress</span>
-                            <strong>72%</strong>
-                        </div>
-
-                        <div className="progress-track">
-                            <div
-                                className="progress-fill"
-                                style={{ width: "72%" }}
-                            />
-                        </div>
-
-                    </div>
-
-                    <button className="feature-action">
-                        Open sprint
-                        <RightOutlined />
-                    </button>
-
-                </div>
-
-
-                {/* VISUAL */}
-
-                <div className="dashboard-orbit">
-
-                    <div className="orbit orbit-one"></div>
-                    <div className="orbit orbit-two"></div>
-
-                    <div className="orbit-core">
-                        <span>72%</span>
-                        <small>ON TRACK</small>
-                    </div>
-
-                    <div className="orbit-dot dot-one"></div>
-                    <div className="orbit-dot dot-two"></div>
-                    <div className="orbit-dot dot-three"></div>
-
-                </div>
-
-            </div>
+            </section>
 
 
             {/* METRICS */}
 
-            <div className="dashboard-metrics">
+            <section className="dashboard-metrics">
 
                 {metrics.map((item) => (
 
                     <div
-                        className="metric-item"
+                        className="metric-card"
                         key={item.label}
                     >
 
@@ -168,19 +105,13 @@ export default function Dashboard() {
                             {item.icon}
                         </div>
 
-                        <div className="metric-info">
+                        <div className="metric-content">
 
-                            <span>
-                                {item.label}
-                            </span>
+                            <span>{item.label}</span>
 
-                            <strong>
-                                {item.value}
-                            </strong>
+                            <strong>{item.value}</strong>
 
-                            <small>
-                                {item.note}
-                            </small>
+                            <small>{item.note}</small>
 
                         </div>
 
@@ -188,113 +119,100 @@ export default function Dashboard() {
 
                 ))}
 
-            </div>
+            </section>
 
 
-            {/* LOWER SECTION */}
+            {/* MAIN GRID */}
 
-            <div className="dashboard-lower">
+            <section className="dashboard-main-grid">
 
 
-                {/* FLOW */}
+                {/* SPRINT */}
 
-                <div className="flow-panel">
+                <div className="sprint-card">
 
-                    <div className="section-heading">
+                    <div className="panel-heading">
 
                         <div>
-                            <span>WORKFLOW</span>
-                            <h3>Today's flow</h3>
+                            <span>CURRENT SPRINT</span>
+                            <h2>Sprint 04</h2>
                         </div>
 
-                        <ThunderboltOutlined />
+                        <div className="sprint-status">
+                            ON TRACK
+                        </div>
+
+                    </div>
+
+
+                    <p className="sprint-description">
+                        Your team is making steady progress.
+                        Keep the remaining work moving toward completion.
+                    </p>
+
+
+                    <div className="sprint-progress">
+
+                        <div className="progress-heading">
+                            <span>Overall progress</span>
+                            <strong>72%</strong>
+                        </div>
+
+                        <div className="progress-bar">
+                            <div
+                                className="progress-value"
+                                style={{ width: "72%" }}
+                            />
+                        </div>
 
                     </div>
 
 
-                    <div className="flow-line">
+                    <div className="sprint-breakdown">
 
-                        <div className="flow-step completed">
-
-                            <div className="flow-number">
-                                01
-                            </div>
-
-                            <div>
-                                <strong>Planned</strong>
-                                <span>18 tasks</span>
-                            </div>
-
+                        <div>
+                            <strong>18</strong>
+                            <span>Planned</span>
                         </div>
 
-
-                        <div className="flow-connector"></div>
-
-
-                        <div className="flow-step active">
-
-                            <div className="flow-number">
-                                02
-                            </div>
-
-                            <div>
-                                <strong>In progress</strong>
-                                <span>11 tasks</span>
-                            </div>
-
+                        <div>
+                            <strong>11</strong>
+                            <span>In progress</span>
                         </div>
 
-
-                        <div className="flow-connector"></div>
-
-
-                        <div className="flow-step">
-
-                            <div className="flow-number">
-                                03
-                            </div>
-
-                            <div>
-                                <strong>Review</strong>
-                                <span>5 tasks</span>
-                            </div>
-
+                        <div>
+                            <strong>5</strong>
+                            <span>Review</span>
                         </div>
 
-
-                        <div className="flow-connector"></div>
-
-
-                        <div className="flow-step">
-
-                            <div className="flow-number">
-                                04
-                            </div>
-
-                            <div>
-                                <strong>Done</strong>
-                                <span>36 tasks</span>
-                            </div>
-
+                        <div>
+                            <strong>36</strong>
+                            <span>Done</span>
                         </div>
 
                     </div>
+
+
+                    <button className="sprint-button">
+                        Open sprint
+                        <ArrowRightOutlined />
+                    </button>
 
                 </div>
 
 
                 {/* ACTIVITY */}
 
-                <div className="activity-panel">
+                <div className="activity-card">
 
-                    <div className="section-heading">
+                    <div className="panel-heading">
 
                         <div>
                             <span>RECENT</span>
-                            <h3>Activity</h3>
+                            <h2>Activity</h2>
                         </div>
 
-                        <ArrowUpOutlined />
+                        <ClockCircleOutlined />
 
                     </div>
 
@@ -304,19 +222,15 @@ export default function Dashboard() {
                         {activities.map((activity, index) => (
 
                             <div
-                                className="activity-item"
+                                className="activity-row"
                                 key={index}
                             >
 
-                                <div className="activity-marker">
-                                    {index === 0
-                                        ? <CheckCircleOutlined />
-                                        : <ClockCircleOutlined />
-                                    }
+                                <div className="activity-icon">
+                                    {activity.icon}
                                 </div>
 
-                                <div className="activity-content">
-
+                                <div className="activity-text">
                                     <strong>
                                         {activity.title}
                                     </strong>
@@ -324,7 +238,6 @@ export default function Dashboard() {
                                     <span>
                                         {activity.project}
                                     </span>
-
                                 </div>
 
                                 <time>
@@ -339,7 +252,52 @@ export default function Dashboard() {
 
                 </div>
 
-            </div>
+            </section>
+
+
+            {/* WORKFLOW */}
+
+            <section className="workflow-card">
+
+                <div className="workflow-heading">
+
+                    <div>
+                        <span>WORKFLOW</span>
+                        <h2>Task progress</h2>
+                    </div>
+
+                    <span className="workflow-total">
+                        70 tasks
+                    </span>
+
+                </div>
+
+
+                <div className="workflow-track">
+
+                    <div className="workflow-segment planned">
+                        <strong>18</strong>
+                        <span>Planned</span>
+                    </div>
+
+                    <div className="workflow-segment progress">
+                        <strong>11</strong>
+                        <span>In progress</span>
+                    </div>
+
+                    <div className="workflow-segment review">
+                        <strong>5</strong>
+                        <span>Review</span>
+                    </div>
+
+                    <div className="workflow-segment done">
+                        <strong>36</strong>
+                        <span>Done</span>
+                    </div>
+
+                </div>
+
+            </section>
 
         </div>
     );

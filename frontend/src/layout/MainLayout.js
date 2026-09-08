@@ -4,17 +4,19 @@ import { Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 
+import "../styles/Layout.css";
+
 export default function MainLayout() {
     return (
-        <div style={{ display: "flex", minHeight: "100vh" }}>
+        <div className="tasktide-layout">
             <Sidebar />
 
-            <div style={{ flex: 1 }}>
+            <div className="tasktide-main">
                 <Navbar />
 
-                <div style={{ padding: 20 }}>
+                <main className="tasktide-content">
                     <Outlet />
-                </div>
+                </main>
             </div>
         </div>
     );

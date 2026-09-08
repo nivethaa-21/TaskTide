@@ -1,8 +1,9 @@
 import React from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../store/authSlice";
 import { LogoutOutlined } from "@ant-design/icons";
+
+import { logout } from "../store/authSlice";
 
 export default function Navbar() {
     const dispatch = useDispatch();
@@ -15,8 +16,11 @@ export default function Navbar() {
 
     return (
         <header className="tasktide-navbar">
-            <div className="navbar-brand">
-                <span className="navbar-brand-mark">T</span>
+
+            <div className="navbar-title">
+                <div className="navbar-mark">
+                    T
+                </div>
 
                 <div>
                     <strong>TaskTide</strong>
@@ -29,8 +33,9 @@ export default function Navbar() {
                 onClick={handleLogout}
             >
                 <LogoutOutlined />
-                <span>Logout</span>
+                Logout
             </button>
+
         </header>
     );
 }

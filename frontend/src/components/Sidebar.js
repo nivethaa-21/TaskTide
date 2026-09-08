@@ -12,30 +12,30 @@ import { Link, useLocation } from "react-router-dom";
 const { Sider } = Layout;
 
 export default function Sidebar() {
-
     const location = useLocation();
 
     return (
         <Sider
-            className="tasktide-sidebar"
             width={220}
+            className="tasktide-sidebar"
             theme="light"
         >
+
             <div className="sidebar-brand">
 
                 <div className="sidebar-logo">
                     T
                 </div>
 
-                <div className="sidebar-brand-text">
+                <div>
                     <strong>TaskTide</strong>
                     <span>WORKSPACE</span>
                 </div>
 
             </div>
 
-            <div className="sidebar-section-title">
-                WORKSPACE
+            <div className="sidebar-label">
+                MENU
             </div>
 
             <Menu
@@ -91,10 +91,12 @@ export default function Sidebar() {
                 ]}
             />
 
-            <div className="sidebar-bottom">
+            <div className="sidebar-note">
                 <span>TEAM WORKSPACE</span>
-                <strong>Stay focused.</strong>
-                <p>Plan, build and deliver together.</p>
+                <strong>Keep things moving.</strong>
+                <p>
+                    Plan, collaborate and deliver.
+                </p>
             </div>
 
         </Sider>
