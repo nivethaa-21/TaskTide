@@ -9,11 +9,12 @@ import {
     Avatar,
     List
 } from "antd";
+
 import {
     ProjectOutlined,
     CheckCircleOutlined,
     TeamOutlined,
-    FileTaskOutlined,
+    FileDoneOutlined,
     ArrowUpOutlined,
     ClockCircleOutlined,
     RightOutlined,
@@ -35,7 +36,7 @@ export default function Dashboard() {
         {
             title: "Tasks",
             value: 52,
-            icon: <FileTaskOutlined />,
+            icon: <FileDoneOutlined />,
             className: "task-stat",
             change: "+12 this week"
         },
@@ -123,6 +124,7 @@ export default function Dashboard() {
                 </div>
 
                 <div className="header-status">
+
                     <div className="status-icon">
                         <ThunderboltOutlined />
                     </div>
@@ -131,6 +133,7 @@ export default function Dashboard() {
                         <span>WORKSPACE HEALTH</span>
                         <strong>Excellent</strong>
                     </div>
+
                 </div>
 
             </section>
@@ -140,7 +143,13 @@ export default function Dashboard() {
             <Row gutter={[18, 18]} className="stats-row">
 
                 {stats.map((item) => (
-                    <Col xs={24} sm={12} lg={6} key={item.title}>
+
+                    <Col
+                        xs={24}
+                        sm={12}
+                        lg={6}
+                        key={item.title}
+                    >
 
                         <Card
                             bordered={false}
@@ -171,15 +180,19 @@ export default function Dashboard() {
                         </Card>
 
                     </Col>
+
                 ))}
 
             </Row>
 
 
-            {/* MAIN GRID */}
-            <Row gutter={[20, 20]} className="main-dashboard-grid">
+            {/* MAIN DASHBOARD */}
+            <Row
+                gutter={[20, 20]}
+                className="main-dashboard-grid"
+            >
 
-                {/* SPRINT PROGRESS */}
+                {/* SPRINT */}
                 <Col xs={24} lg={15}>
 
                     <Card
@@ -190,6 +203,7 @@ export default function Dashboard() {
                         <div className="card-heading">
 
                             <div>
+
                                 <span className="section-label">
                                     CURRENT SPRINT
                                 </span>
@@ -199,6 +213,7 @@ export default function Dashboard() {
                                 <p>
                                     Product development · 08 Sep — 20 Sep
                                 </p>
+
                             </div>
 
                             <Tag className="active-tag">
@@ -249,20 +264,29 @@ export default function Dashboard() {
                             <div className="team-stack">
 
                                 <Avatar.Group>
-                                    <Avatar> N </Avatar>
-                                    <Avatar> A </Avatar>
-                                    <Avatar> S </Avatar>
-                                    <Avatar> R </Avatar>
-                                    <Avatar> +4 </Avatar>
+
+                                    <Avatar>N</Avatar>
+                                    <Avatar>A</Avatar>
+                                    <Avatar>S</Avatar>
+                                    <Avatar>R</Avatar>
+                                    <Avatar>+4</Avatar>
+
                                 </Avatar.Group>
 
-                                <span>8 contributors</span>
+                                <span>
+                                    8 contributors
+                                </span>
 
                             </div>
 
                             <div className="sprint-days">
+
                                 <ClockCircleOutlined />
-                                <span>4 days remaining</span>
+
+                                <span>
+                                    4 days remaining
+                                </span>
+
                             </div>
 
                         </div>
@@ -283,11 +307,13 @@ export default function Dashboard() {
                         <div className="card-heading">
 
                             <div>
+
                                 <span className="section-label">
                                     PRODUCTIVITY
                                 </span>
 
                                 <h2>Team velocity</h2>
+
                             </div>
 
                             <span className="mini-period">
@@ -337,11 +363,17 @@ export default function Dashboard() {
 
 
                         <div className="velocity-number">
+
                             <strong>84</strong>
-                            <span>tasks completed</span>
+
+                            <span>
+                                tasks completed
+                            </span>
+
                             <Tag className="positive-tag">
                                 +18%
                             </Tag>
+
                         </div>
 
                     </Card>
@@ -349,7 +381,7 @@ export default function Dashboard() {
                 </Col>
 
 
-                {/* RECENT ACTIVITY */}
+                {/* ACTIVITY */}
                 <Col xs={24} lg={14}>
 
                     <Card
@@ -360,14 +392,19 @@ export default function Dashboard() {
                         <div className="card-heading">
 
                             <div>
+
                                 <span className="section-label">
                                     LIVE FEED
                                 </span>
 
                                 <h2>Recent activity</h2>
+
                             </div>
 
-                            <button className="view-all-button">
+                            <button
+                                className="view-all-button"
+                                type="button"
+                            >
                                 View all
                                 <RightOutlined />
                             </button>
@@ -427,11 +464,13 @@ export default function Dashboard() {
                         <div className="card-heading">
 
                             <div>
+
                                 <span className="section-label">
                                     KEEP AN EYE ON
                                 </span>
 
                                 <h2>Upcoming deadlines</h2>
+
                             </div>
 
                             <ClockCircleOutlined className="heading-icon" />
