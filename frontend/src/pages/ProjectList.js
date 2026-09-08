@@ -10,14 +10,16 @@ import {
     Spin,
     message
 } from "antd";
+
 import {
     PlusOutlined,
     SearchOutlined,
     EditOutlined,
     DeleteOutlined,
-    ArrowUpRightOutlined,
+    ArrowRightOutlined,
     FolderOpenOutlined
 } from "@ant-design/icons";
+
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 
@@ -61,7 +63,8 @@ export default function ProjectList() {
             );
 
         } catch (error) {
-            console.error(error);
+            console.error("Project loading error:", error);
+
             message.error("Unable to load projects");
         } finally {
             setLoading(false);
@@ -85,12 +88,17 @@ export default function ProjectList() {
             );
 
         } catch (error) {
-            console.error(error);
+            console.error("Team loading error:", error);
+
             message.error("Unable to load teams");
         } finally {
             setTeamLoading(false);
         }
     };
+
+    // -----------------------------------------
+    // INITIAL LOAD
+    // -----------------------------------------
 
     useEffect(() => {
         loadProjects();
@@ -98,7 +106,7 @@ export default function ProjectList() {
     }, []);
 
     // -----------------------------------------
-    // STATUS
+    // PROJECT STATUS
     // -----------------------------------------
 
     const getStatus = (project) => {
@@ -123,7 +131,7 @@ export default function ProjectList() {
     };
 
     // -----------------------------------------
-    // FILTER
+    // FILTER PROJECTS
     // -----------------------------------------
 
     const filteredProjects = useMemo(() => {
@@ -132,11 +140,20 @@ export default function ProjectList() {
 
         return projects.filter((project) => {
 
+            const projectName =
+                project.name?.toLowerCase() || "";
+
+            const description =
+                project.description?.toLowerCase() || "";
+
+            const teamName =
+                project.team?.name?.toLowerCase() || "";
+
             const matchesSearch =
                 !query ||
-                project.name?.toLowerCase().includes(query) ||
-                project.description?.toLowerCase().includes(query) ||
-                project.team?.name?.toLowerCase().includes(query);
+                projectName.includes(query) ||
+                description.includes(query) ||
+                teamName.includes(query);
 
             const status = getStatus(project);
 
@@ -150,18 +167,20 @@ export default function ProjectList() {
     }, [projects, search, filter]);
 
     // -----------------------------------------
-    // CREATE
+    // CREATE PROJECT
     // -----------------------------------------
 
     const openCreate = () => {
 
         setEditingProject(null);
+
         form.resetFields();
+
         setModalOpen(true);
     };
 
     // -----------------------------------------
-    // EDIT
+    // EDIT PROJECT
     // -----------------------------------------
 
     const openEdit = (project) => {
@@ -169,12 +188,17 @@ export default function ProjectList() {
         setEditingProject(project);
 
         form.setFieldsValue({
+
             name: project.name,
+
             description: project.description,
+
             teamId: project.team?.id,
+
             startDate: project.startDate
                 ? dayjs(project.startDate)
                 : null,
+
             endDate: project.endDate
                 ? dayjs(project.endDate)
                 : null
@@ -189,15 +213,19 @@ export default function ProjectList() {
 
     const closeModal = () => {
 
-        if (saving) return;
+        if (saving) {
+            return;
+        }
 
         setModalOpen(false);
+
         setEditingProject(null);
+
         form.resetFields();
     };
 
     // -----------------------------------------
-    // SAVE
+    // CREATE / UPDATE PROJECT
     // -----------------------------------------
 
     const handleSubmit = async (values) => {
@@ -207,13 +235,18 @@ export default function ProjectList() {
             setSaving(true);
 
             const payload = {
+
                 name: values.name.trim(),
+
                 description:
                     values.description?.trim() || "",
+
                 startDate:
                     values.startDate.format("YYYY-MM-DD"),
+
                 endDate:
                     values.endDate.format("YYYY-MM-DD"),
+
                 team: {
                     id: values.teamId
                 }
@@ -242,12 +275,20 @@ export default function ProjectList() {
                 );
             }
 
-            closeModal();
-            loadProjects();
+            setModalOpen(false);
+
+            setEditingProject(null);
+
+            form.resetFields();
+
+            await loadProjects();
 
         } catch (error) {
 
-            console.error(error);
+            console.error(
+                "Project save error:",
+                error
+            );
 
             message.error(
                 error?.response?.data?.message ||
@@ -255,12 +296,13 @@ export default function ProjectList() {
             );
 
         } finally {
+
             setSaving(false);
         }
     };
 
     // -----------------------------------------
-    // DELETE
+    // DELETE PROJECT
     // -----------------------------------------
 
     const deleteProject = async (id) => {
@@ -273,11 +315,14 @@ export default function ProjectList() {
                 "Project deleted successfully"
             );
 
-            loadProjects();
+            await loadProjects();
 
         } catch (error) {
 
-            console.error(error);
+            console.error(
+                "Project delete error:",
+                error
+            );
 
             message.error(
                 "Unable to delete project"
@@ -291,24 +336,33 @@ export default function ProjectList() {
 
     const activeCount =
         projects.filter(
-            p => getStatus(p) === "ACTIVE"
+            project =>
+                getStatus(project) === "ACTIVE"
         ).length;
 
     const plannedCount =
         projects.filter(
-            p => getStatus(p) === "PLANNED"
+            project =>
+                getStatus(project) === "PLANNED"
         ).length;
 
     const completedCount =
         projects.filter(
-            p => getStatus(p) === "COMPLETED"
+            project =>
+                getStatus(project) === "COMPLETED"
         ).length;
+
+    // -----------------------------------------
+    // RENDER
+    // -----------------------------------------
 
     return (
 
         <div className="projects-page">
 
-            {/* TOP SECTION */}
+            {/* =================================
+                PAGE HEADER
+            ================================= */}
 
             <section className="projects-intro">
 
@@ -339,33 +393,70 @@ export default function ProjectList() {
 
             </section>
 
-            {/* MINI STATS */}
+
+            {/* =================================
+                PROJECT STATISTICS
+            ================================= */}
 
             <section className="project-stats">
 
                 <div className="stat-box total">
-                    <span>Total</span>
-                    <strong>{projects.length}</strong>
+
+                    <span>
+                        Total projects
+                    </span>
+
+                    <strong>
+                        {projects.length}
+                    </strong>
+
                 </div>
+
 
                 <div className="stat-box active">
-                    <span>Active</span>
-                    <strong>{activeCount}</strong>
+
+                    <span>
+                        Active
+                    </span>
+
+                    <strong>
+                        {activeCount}
+                    </strong>
+
                 </div>
+
 
                 <div className="stat-box planned">
-                    <span>Planned</span>
-                    <strong>{plannedCount}</strong>
+
+                    <span>
+                        Planned
+                    </span>
+
+                    <strong>
+                        {plannedCount}
+                    </strong>
+
                 </div>
 
+
                 <div className="stat-box completed">
-                    <span>Completed</span>
-                    <strong>{completedCount}</strong>
+
+                    <span>
+                        Completed
+                    </span>
+
+                    <strong>
+                        {completedCount}
+                    </strong>
+
                 </div>
 
             </section>
 
-            {/* TOOLBAR */}
+
+            {/* =================================
+                SEARCH / FILTER
+            ================================= */}
 
             <section className="project-tools">
 
@@ -374,14 +465,16 @@ export default function ProjectList() {
                     <SearchOutlined />
 
                     <input
+                        type="text"
                         value={search}
-                        onChange={(e) =>
-                            setSearch(e.target.value)
+                        onChange={(event) =>
+                            setSearch(event.target.value)
                         }
-                        placeholder="Search your projects..."
+                        placeholder="Search projects..."
                     />
 
                 </div>
+
 
                 <Select
                     value={filter}
@@ -409,14 +502,23 @@ export default function ProjectList() {
 
             </section>
 
-            {/* PROJECTS */}
+
+            {/* =================================
+                PROJECT CONTENT
+            ================================= */}
 
             <section className="project-area">
 
                 {loading ? (
 
                     <div className="project-loading">
-                        <Spin size="large" />
+
+                        <Spin />
+
+                        <span>
+                            Loading projects...
+                        </span>
+
                     </div>
 
                 ) : filteredProjects.length === 0 ? (
@@ -440,6 +542,7 @@ export default function ProjectList() {
                         </p>
 
                         {!search && (
+
                             <Button
                                 className="create-project-btn"
                                 icon={<PlusOutlined />}
@@ -447,6 +550,7 @@ export default function ProjectList() {
                             >
                                 Create project
                             </Button>
+
                         )}
 
                     </div>
@@ -455,171 +559,209 @@ export default function ProjectList() {
 
                     <div className="project-grid">
 
-                        {filteredProjects.map((project) => {
+                        {filteredProjects.map(
+                            (project) => {
 
-                            const status =
-                                getStatus(project);
+                                const status =
+                                    getStatus(project);
 
-                            return (
+                                return (
 
-                                <article
-                                    className={`project-card ${status.toLowerCase()}`}
-                                    key={project.id}
-                                >
+                                    <article
+                                        className={
+                                            `project-card ${status.toLowerCase()}`
+                                        }
+                                        key={project.id}
+                                    >
 
-                                    <div className="project-card-top">
+                                        {/* CARD TOP */}
 
-                                        <div className="project-folder">
-                                            <FolderOpenOutlined />
-                                        </div>
+                                        <div className="project-card-top">
 
-                                        <div className="project-status">
-                                            <i />
-                                            {status}
-                                        </div>
+                                            <div className="project-folder">
+                                                <FolderOpenOutlined />
+                                            </div>
 
-                                    </div>
+                                            <div className="project-status">
 
-                                    <div className="project-card-content">
+                                                <i />
 
-                                        <h2>
-                                            {project.name}
-                                        </h2>
+                                                {status}
 
-                                        <p>
-                                            {project.description ||
-                                                "No project description available."}
-                                        </p>
-
-                                    </div>
-
-                                    <div className="project-team">
-
-                                        <div className="team-avatar">
-                                            {(project.team?.name ||
-                                                "T")
-                                                .charAt(0)
-                                                .toUpperCase()}
-                                        </div>
-
-                                        <div>
-
-                                            <span>
-                                                TEAM
-                                            </span>
-
-                                            <strong>
-                                                {project.team?.name ||
-                                                    "Unassigned"}
-                                            </strong>
+                                            </div>
 
                                         </div>
 
-                                    </div>
 
-                                    <div className="project-timeline">
+                                        {/* PROJECT INFORMATION */}
 
-                                        <div>
-                                            <span>
-                                                START
-                                            </span>
+                                        <div className="project-card-content">
 
-                                            <strong>
-                                                {project.startDate
-                                                    ? dayjs(
-                                                        project.startDate
-                                                    ).format(
-                                                        "DD MMM YYYY"
-                                                    )
-                                                    : "-"}
-                                            </strong>
-                                        </div>
+                                            <h2>
+                                                {project.name}
+                                            </h2>
 
-                                        <div className="timeline-line">
-                                            <span />
-                                        </div>
-
-                                        <div className="timeline-end">
-
-                                            <span>
-                                                END
-                                            </span>
-
-                                            <strong>
-                                                {project.endDate
-                                                    ? dayjs(
-                                                        project.endDate
-                                                    ).format(
-                                                        "DD MMM YYYY"
-                                                    )
-                                                    : "-"}
-                                            </strong>
+                                            <p>
+                                                {project.description ||
+                                                    "No project description available."}
+                                            </p>
 
                                         </div>
 
-                                    </div>
 
-                                    <div className="project-card-footer">
+                                        {/* TEAM */}
 
-                                        <div className="project-actions">
+                                        <div className="project-team">
 
-                                            <Button
-                                                className="icon-action"
-                                                icon={
-                                                    <EditOutlined />
-                                                }
-                                                onClick={() =>
-                                                    openEdit(project)
-                                                }
-                                            />
+                                            <div className="team-avatar">
 
-                                            <Popconfirm
-                                                title="Delete project?"
-                                                description="This cannot be undone."
-                                                okText="Delete"
-                                                cancelText="Cancel"
-                                                onConfirm={() =>
-                                                    deleteProject(
-                                                        project.id
-                                                    )
-                                                }
-                                            >
+                                                {(
+                                                    project.team?.name ||
+                                                    "T"
+                                                )
+                                                    .charAt(0)
+                                                    .toUpperCase()}
+
+                                            </div>
+
+                                            <div>
+
+                                                <span>
+                                                    TEAM
+                                                </span>
+
+                                                <strong>
+                                                    {project.team?.name ||
+                                                        "Unassigned"}
+                                                </strong>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        {/* TIMELINE */}
+
+                                        <div className="project-timeline">
+
+                                            <div>
+
+                                                <span>
+                                                    START
+                                                </span>
+
+                                                <strong>
+                                                    {project.startDate
+                                                        ? dayjs(
+                                                            project.startDate
+                                                        ).format(
+                                                            "DD MMM YYYY"
+                                                        )
+                                                        : "-"}
+                                                </strong>
+
+                                            </div>
+
+
+                                            <div className="timeline-line">
+                                                <span />
+                                            </div>
+
+
+                                            <div className="timeline-end">
+
+                                                <span>
+                                                    END
+                                                </span>
+
+                                                <strong>
+                                                    {project.endDate
+                                                        ? dayjs(
+                                                            project.endDate
+                                                        ).format(
+                                                            "DD MMM YYYY"
+                                                        )
+                                                        : "-"}
+                                                </strong>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        {/* CARD FOOTER */}
+
+                                        <div className="project-card-footer">
+
+                                            <div className="project-actions">
 
                                                 <Button
                                                     className="icon-action"
                                                     icon={
-                                                        <DeleteOutlined />
+                                                        <EditOutlined />
+                                                    }
+                                                    onClick={() =>
+                                                        openEdit(project)
                                                     }
                                                 />
 
-                                            </Popconfirm>
+
+                                                <Popconfirm
+                                                    title="Delete project?"
+                                                    description="This action cannot be undone."
+                                                    okText="Delete"
+                                                    cancelText="Cancel"
+                                                    onConfirm={() =>
+                                                        deleteProject(
+                                                            project.id
+                                                        )
+                                                    }
+                                                >
+
+                                                    <Button
+                                                        className="icon-action"
+                                                        icon={
+                                                            <DeleteOutlined />
+                                                        }
+                                                    />
+
+                                                </Popconfirm>
+
+                                            </div>
+
+
+                                            <Button
+                                                className="open-board"
+                                                onClick={() =>
+                                                    navigate(
+                                                        `/board/${project.id}`
+                                                    )
+                                                }
+                                            >
+
+                                                Open board
+
+                                                <ArrowRightOutlined />
+
+                                            </Button>
 
                                         </div>
 
-                                        <Button
-                                            className="open-board"
-                                            onClick={() =>
-                                                navigate(
-                                                    `/board/${project.id}`
-                                                )
-                                            }
-                                        >
-                                            Open board
-                                            <ArrowUpRightOutlined />
-                                        </Button>
-
-                                    </div>
-
-                                </article>
-                            );
-                        })}
+                                    </article>
+                                );
+                            }
+                        )}
 
                     </div>
+
                 )}
 
             </section>
 
-            {/* CREATE / EDIT MODAL */}
+
+            {/* =================================
+                CREATE / EDIT MODAL
+            ================================= */}
 
             <Modal
                 open={modalOpen}
@@ -629,7 +771,9 @@ export default function ProjectList() {
                 destroyOnClose
                 className="project-form-modal"
                 title={
+
                     <div>
+
                         <strong>
                             {editingProject
                                 ? "Edit project"
@@ -641,6 +785,7 @@ export default function ProjectList() {
                                 ? "Update your project details"
                                 : "Add a new project to your workspace"}
                         </span>
+
                     </div>
                 }
             >
@@ -650,6 +795,8 @@ export default function ProjectList() {
                     layout="vertical"
                     onFinish={handleSubmit}
                 >
+
+                    {/* PROJECT NAME */}
 
                     <Form.Item
                         name="name"
@@ -665,9 +812,13 @@ export default function ProjectList() {
 
                         <Input
                             placeholder="Enter project name"
+                            maxLength={100}
                         />
 
                     </Form.Item>
+
+
+                    {/* DESCRIPTION */}
 
                     <Form.Item
                         name="description"
@@ -682,6 +833,9 @@ export default function ProjectList() {
                         />
 
                     </Form.Item>
+
+
+                    {/* TEAM */}
 
                     <Form.Item
                         name="teamId"
@@ -700,16 +854,23 @@ export default function ProjectList() {
                             placeholder="Choose a team"
                             showSearch
                             optionFilterProp="label"
-                            options={teams.map(team => ({
-                                value: team.id,
-                                label:
-                                    team.name ||
-                                    team.teamName ||
-                                    `Team ${team.id}`
-                            }))}
+                            options={
+                                teams.map(
+                                    (team) => ({
+                                        value: team.id,
+                                        label:
+                                            team.name ||
+                                            team.teamName ||
+                                            `Team ${team.id}`
+                                    })
+                                )
+                            }
                         />
 
                     </Form.Item>
+
+
+                    {/* DATES */}
 
                     <div className="form-date-row">
 
@@ -720,16 +881,18 @@ export default function ProjectList() {
                                 {
                                     required: true,
                                     message:
-                                        "Select start date"
+                                        "Please select a start date"
                                 }
                             ]}
                         >
 
                             <DatePicker
                                 format="DD MMM YYYY"
+                                className="full-date-picker"
                             />
 
                         </Form.Item>
+
 
                         <Form.Item
                             name="endDate"
@@ -741,21 +904,22 @@ export default function ProjectList() {
                                 {
                                     required: true,
                                     message:
-                                        "Select end date"
+                                        "Please select an end date"
                                 },
+
                                 ({ getFieldValue }) => ({
                                     validator(_, value) {
 
-                                        const start =
+                                        const startDate =
                                             getFieldValue(
                                                 "startDate"
                                             );
 
                                         if (
-                                            !start ||
+                                            !startDate ||
                                             !value ||
                                             !value.isBefore(
-                                                start,
+                                                startDate,
                                                 "day"
                                             )
                                         ) {
@@ -774,11 +938,15 @@ export default function ProjectList() {
 
                             <DatePicker
                                 format="DD MMM YYYY"
+                                className="full-date-picker"
                             />
 
                         </Form.Item>
 
                     </div>
+
+
+                    {/* FORM BUTTONS */}
 
                     <div className="form-footer">
 
@@ -788,6 +956,7 @@ export default function ProjectList() {
                         >
                             Cancel
                         </Button>
+
 
                         <Button
                             type="primary"

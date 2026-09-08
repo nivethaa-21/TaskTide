@@ -3,19 +3,21 @@
     color: #3d2635;
 }
 
-/* --------------------------------
-   INTRO
--------------------------------- */
+
+/* =========================================
+   HEADER
+========================================= */
 
 .projects-intro {
     display: flex;
-    align-items: flex-end;
     justify-content: space-between;
-    margin-bottom: 24px;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 22px;
 }
 
 .projects-kicker {
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     color: #a56f7d;
     font-size: 10px;
     font-weight: 800;
@@ -24,10 +26,11 @@
 
 .projects-intro h1 {
     margin: 0;
-    font-size: 36px;
+    color: #3d2635;
+    font-size: 34px;
     line-height: 1;
-    letter-spacing: -1.2px;
-    font-weight: 750;
+    letter-spacing: -1px;
+    font-weight: 700;
 }
 
 .projects-intro h1 span {
@@ -35,58 +38,66 @@
 }
 
 .projects-intro p {
-    margin: 10px 0 0;
-    color: #92838a;
-    font-size: 14px;
+    margin: 9px 0 0;
+    color: #91838a;
+    font-size: 13px;
 }
 
+
+/* =========================================
+   CREATE BUTTON
+========================================= */
+
 .create-project-btn {
-    height: 42px !important;
-    padding: 0 18px !important;
+    height: 40px !important;
+    padding: 0 17px !important;
     border: none !important;
     border-radius: 8px !important;
     background: #3d2635 !important;
     color: #fffdf9 !important;
+    font-size: 12px !important;
     font-weight: 600 !important;
     box-shadow: none !important;
 }
 
 .create-project-btn:hover {
     background: #563849 !important;
+    color: #fffdf9 !important;
 }
 
-/* --------------------------------
-   STATS
--------------------------------- */
+
+/* =========================================
+   STATISTICS
+========================================= */
 
 .project-stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 12px;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
 }
 
 .stat-box {
     position: relative;
     overflow: hidden;
-    min-height: 76px;
-    padding: 15px 18px;
+    min-height: 72px;
+    padding: 14px 17px;
+    border: 1px solid #e6dadd;
     border-radius: 10px;
     background: #fffdf9;
-    border: 1px solid #e7dcde;
 }
 
 .stat-box::after {
     content: "";
     position: absolute;
-    right: 0;
     top: 0;
+    right: 0;
     width: 4px;
     height: 100%;
 }
 
 .stat-box.total::after {
-    background: #8d6373;
+    background: #8b6272;
 }
 
 .stat-box.active::after {
@@ -94,7 +105,7 @@
 }
 
 .stat-box.planned::after {
-    background: #c9aa8b;
+    background: #c5a583;
 }
 
 .stat-box.completed::after {
@@ -103,43 +114,44 @@
 
 .stat-box span {
     display: block;
-    margin-bottom: 5px;
-    color: #a08f96;
-    font-size: 10px;
+    margin-bottom: 4px;
+    color: #a09097;
+    font-size: 9px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
 }
 
 .stat-box strong {
-    font-size: 24px;
-    font-weight: 700;
     color: #3d2635;
+    font-size: 23px;
+    font-weight: 700;
 }
 
-/* --------------------------------
-   TOOLS
--------------------------------- */
+
+/* =========================================
+   SEARCH + FILTER
+========================================= */
 
 .project-tools {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 18px;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
 }
 
 .project-search-wrap {
+    width: 330px;
+    height: 39px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    width: 340px;
-    height: 40px;
-    padding: 0 13px;
-    border: 1px solid #dfd2d5;
+    gap: 9px;
+    padding: 0 12px;
+    border: 1px solid #ded1d4;
     border-radius: 8px;
     background: #fffdf9;
-    color: #a48e96;
+    color: #a18f96;
 }
 
 .project-search-wrap:focus-within {
@@ -152,7 +164,7 @@
     outline: none;
     background: transparent;
     color: #3d2635;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .project-search-wrap input::placeholder {
@@ -160,61 +172,63 @@
 }
 
 .project-filter {
-    width: 150px;
+    width: 145px;
 }
 
 .project-filter .ant-select-selector {
-    height: 40px !important;
+    height: 39px !important;
     display: flex;
     align-items: center;
     border-radius: 8px !important;
-    border-color: #dfd2d5 !important;
+    border-color: #ded1d4 !important;
     background: #fffdf9 !important;
     box-shadow: none !important;
 }
 
-/* --------------------------------
+
+/* =========================================
    PROJECT AREA
--------------------------------- */
+========================================= */
 
 .project-area {
-    min-height: 250px;
+    min-height: 260px;
 }
 
 .project-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 15px;
 }
 
-/* --------------------------------
+
+/* =========================================
    PROJECT CARD
--------------------------------- */
+========================================= */
 
 .project-card {
     position: relative;
     overflow: hidden;
-    padding: 20px;
-    border: 1px solid #e5dadd;
-    border-radius: 12px;
+    padding: 19px;
+    border: 1px solid #e4d9dc;
+    border-radius: 11px;
     background: #fffdf9;
     transition:
-        transform .18s ease,
-        border-color .18s ease,
-        box-shadow .18s ease;
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
 }
 
 .project-card:hover {
     transform: translateY(-2px);
-    border-color: #cfb0b8;
-    box-shadow: 0 10px 25px rgba(61, 38, 53, .07);
+    border-color: #cdb0b8;
+    box-shadow: 0 9px 24px rgba(61, 38, 53, 0.07);
 }
 
 .project-card::before {
     content: "";
     position: absolute;
-    left: 0;
     top: 0;
+    left: 0;
     width: 100%;
     height: 3px;
 }
@@ -224,7 +238,7 @@
 }
 
 .project-card.planned::before {
-    background: #c9aa8b;
+    background: #c5a583;
 }
 
 .project-card.completed::before {
@@ -232,10 +246,13 @@
 }
 
 .project-card.unknown::before {
-    background: #aa9ba1;
+    background: #9c8c92;
 }
 
-/* TOP */
+
+/* =========================================
+   CARD TOP
+========================================= */
 
 .project-card-top {
     display: flex;
@@ -244,8 +261,8 @@
 }
 
 .project-folder {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -274,25 +291,32 @@
 }
 
 .planned .project-status i {
-    background: #b99a79;
+    background: #b59a7e;
 }
 
 .completed .project-status i {
     background: #725565;
 }
 
-/* CONTENT */
+.unknown .project-status i {
+    background: #9c8c92;
+}
+
+
+/* =========================================
+   PROJECT CONTENT
+========================================= */
 
 .project-card-content {
-    margin-top: 18px;
+    margin-top: 16px;
 }
 
 .project-card-content h2 {
     margin: 0;
     color: #3d2635;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
-    letter-spacing: -.3px;
+    letter-spacing: -0.2px;
 }
 
 .project-card-content p {
@@ -300,31 +324,34 @@
     margin: 7px 0 0;
     color: #91838a;
     font-size: 12px;
-    line-height: 1.6;
+    line-height: 1.55;
 }
 
-/* TEAM */
+
+/* =========================================
+   TEAM
+========================================= */
 
 .project-team {
     display: flex;
     align-items: center;
     gap: 9px;
-    margin-top: 17px;
+    margin-top: 15px;
     padding: 10px 0;
     border-top: 1px solid #eee5e6;
     border-bottom: 1px solid #eee5e6;
 }
 
 .team-avatar {
-    width: 31px;
-    height: 31px;
+    width: 30px;
+    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
     background: #e7d4d9;
     color: #684250;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
 }
 
@@ -347,13 +374,16 @@
     font-weight: 600;
 }
 
-/* TIMELINE */
+
+/* =========================================
+   TIMELINE
+========================================= */
 
 .project-timeline {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 17px 0;
+    margin: 15px 0;
 }
 
 .project-timeline > div:not(.timeline-line) {
@@ -373,19 +403,20 @@
     color: #614b55;
     font-size: 11px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .timeline-line {
+    position: relative;
     flex: 1;
     height: 1px;
     background: #decdd1;
-    position: relative;
 }
 
 .timeline-line span {
     position: absolute;
-    left: 45%;
     top: 50%;
+    left: 50%;
     width: 5px;
     height: 5px;
     transform: translate(-50%, -50%);
@@ -397,7 +428,10 @@
     text-align: right;
 }
 
-/* FOOTER */
+
+/* =========================================
+   CARD FOOTER
+========================================= */
 
 .project-card-footer {
     display: flex;
@@ -411,8 +445,8 @@
 }
 
 .icon-action {
-    width: 32px;
-    height: 32px;
+    width: 31px;
+    height: 31px;
     padding: 0 !important;
     border-radius: 7px !important;
     border-color: #ded1d4 !important;
@@ -423,12 +457,12 @@
 
 .icon-action:hover {
     border-color: #bc929e !important;
-    color: #5b3948 !important;
     background: #f8eef0 !important;
+    color: #5b3948 !important;
 }
 
 .open-board {
-    height: 33px;
+    height: 32px;
     padding: 0 12px !important;
     border: none !important;
     border-radius: 7px !important;
@@ -444,70 +478,77 @@
     color: #4f303e !important;
 }
 
-/* --------------------------------
-   LOADING / EMPTY
--------------------------------- */
+
+/* =========================================
+   LOADING
+========================================= */
 
 .project-loading {
-    min-height: 300px;
+    min-height: 280px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 10px;
+    color: #95858c;
+    font-size: 12px;
 }
 
 .project-loading .ant-spin-dot-item {
     background: #8b5a6b !important;
 }
 
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
 .empty-projects {
-    min-height: 300px;
+    min-height: 280px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    border: 1px dashed #d9c8cc;
-    border-radius: 12px;
+    border: 1px dashed #d8c7cb;
+    border-radius: 11px;
     background: #fffdf9;
 }
 
 .empty-icon {
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 12px;
-    border-radius: 12px;
+    margin-bottom: 11px;
+    border-radius: 11px;
     background: #f0dfe2;
     color: #805264;
-    font-size: 20px;
+    font-size: 19px;
 }
 
 .empty-projects h3 {
     margin: 0;
-    font-size: 16px;
     color: #3d2635;
+    font-size: 16px;
 }
 
 .empty-projects p {
-    margin: 6px 0 16px;
+    margin: 6px 0 15px;
     color: #96868d;
     font-size: 12px;
 }
 
-/* --------------------------------
+
+/* =========================================
    MODAL
--------------------------------- */
+========================================= */
 
 .project-form-modal .ant-modal-content {
+    padding: 24px;
     border-radius: 13px;
     background: #fffdf9;
-    padding: 25px;
-}
-
-.project-form-modal .ant-modal-title {
-    background: transparent;
 }
 
 .project-form-modal .ant-modal-title strong {
@@ -538,8 +579,8 @@
     box-shadow: none !important;
 }
 
-.project-form-modal .ant-input:focus,
 .project-form-modal .ant-input:hover,
+.project-form-modal .ant-input:focus,
 .project-form-modal .ant-picker:hover,
 .project-form-modal .ant-select-selector:hover {
     border-color: #b87889 !important;
@@ -551,7 +592,7 @@
     gap: 12px;
 }
 
-.form-date-row .ant-picker {
+.full-date-picker {
     width: 100%;
 }
 
@@ -573,6 +614,7 @@
 .save-project {
     border-color: #3d2635 !important;
     background: #3d2635 !important;
+    color: #fffdf9 !important;
 }
 
 .save-project:hover {
@@ -580,9 +622,10 @@
     background: #563849 !important;
 }
 
-/* --------------------------------
+
+/* =========================================
    RESPONSIVE
--------------------------------- */
+========================================= */
 
 @media (max-width: 1000px) {
 
@@ -596,7 +639,6 @@
     .projects-intro {
         align-items: flex-start;
         flex-direction: column;
-        gap: 15px;
     }
 
     .project-stats {
@@ -617,7 +659,7 @@
 @media (max-width: 500px) {
 
     .projects-intro h1 {
-        font-size: 30px;
+        font-size: 29px;
     }
 
     .project-stats {
@@ -631,5 +673,9 @@
 
     .project-card {
         padding: 16px;
+    }
+
+    .project-timeline {
+        gap: 7px;
     }
 }
