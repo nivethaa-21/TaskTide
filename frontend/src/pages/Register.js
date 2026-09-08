@@ -11,22 +11,19 @@ export default function Register() {
     const navigate = useNavigate();
 
     const [username, setUsername] = useState("");
-
     const [fullName, setFullName] = useState("");
-
     const [email, setEmail] = useState("");
-
     const [password, setPassword] = useState("");
 
     const [errors, setErrors] = useState({});
 
     const [loading, setLoading] = useState(false);
 
+
     const validateForm = () => {
 
         const newErrors = {};
 
-        // Username
 
         if (!username.trim()) {
 
@@ -40,7 +37,6 @@ export default function Register() {
 
         }
 
-        // Full Name
 
         if (!fullName.trim()) {
 
@@ -54,7 +50,6 @@ export default function Register() {
 
         }
 
-        // Email
 
         if (!email.trim()) {
 
@@ -70,7 +65,6 @@ export default function Register() {
 
         }
 
-        // Password
 
         if (!password) {
 
@@ -103,6 +97,7 @@ export default function Register() {
                 "Password must contain at least one special character";
 
         }
+
 
         setErrors(newErrors);
 
@@ -182,51 +177,51 @@ export default function Register() {
 
         <div className="auth-page">
 
-            <div className="auth-shell register-shell">
-
-                {/* ================= FORM PANEL ================= */}
-
-                <section className="auth-form-panel register-form-panel">
-
-                    <div className="form-panel-top">
-
-                        <span>
-                            TASKTIDE / ONBOARDING
-                        </span>
-
-                        <span>
-                            02 — 02
-                        </span>
-
-                    </div>
+            <div className="auth-card register-card">
 
 
-                    <div className="register-content">
+                {/* LEFT REGISTER FORM */}
 
-                        <div className="register-heading">
+                <div className="auth-content">
 
-                            <span className="form-kicker">
-                                START SOMETHING GOOD
+                    <div className="auth-content-inner register-inner">
+
+                        <div className="mobile-brand">
+
+                            <div className="brand-logo">
+                                T
+                            </div>
+
+                            <span>
+                                TaskTide
+                            </span>
+
+                        </div>
+
+
+                        <div className="auth-heading">
+
+                            <span className="heading-label">
+                                GET STARTED
                             </span>
 
                             <h2>
-                                Create your
-                                <br />
-                                workspace.
+                                Create your account
                             </h2>
 
                             <p>
-                                Set up your profile and get your
-                                team moving.
+                                Set up your profile and start
+                                managing your work.
                             </p>
 
                         </div>
 
 
                         <form
-                            className="auth-form register-form"
+                            className="auth-form"
                             onSubmit={onSubmit}
                         >
+
 
                             {/* USERNAME */}
 
@@ -236,26 +231,18 @@ export default function Register() {
                                     Username
                                 </label>
 
-                                <div className="editorial-input">
-
-                                    <span className="field-number">
-                                        01
-                                    </span>
-
-                                    <input
-                                        id="register-username"
-                                        type="text"
-                                        placeholder="Choose a username"
-                                        value={username}
-                                        onChange={(e) =>
-                                            setUsername(
-                                                e.target.value
-                                            )
-                                        }
-                                        className="auth-input"
-                                    />
-
-                                </div>
+                                <input
+                                    id="register-username"
+                                    type="text"
+                                    placeholder="Choose a username"
+                                    value={username}
+                                    onChange={(e) =>
+                                        setUsername(
+                                            e.target.value
+                                        )
+                                    }
+                                    className="auth-input"
+                                />
 
                                 {errors.username && (
                                     <p className="auth-error">
@@ -274,26 +261,18 @@ export default function Register() {
                                     Full name
                                 </label>
 
-                                <div className="editorial-input">
-
-                                    <span className="field-number">
-                                        02
-                                    </span>
-
-                                    <input
-                                        id="register-fullname"
-                                        type="text"
-                                        placeholder="Your full name"
-                                        value={fullName}
-                                        onChange={(e) =>
-                                            setFullName(
-                                                e.target.value
-                                            )
-                                        }
-                                        className="auth-input"
-                                    />
-
-                                </div>
+                                <input
+                                    id="register-fullname"
+                                    type="text"
+                                    placeholder="Enter your full name"
+                                    value={fullName}
+                                    onChange={(e) =>
+                                        setFullName(
+                                            e.target.value
+                                        )
+                                    }
+                                    className="auth-input"
+                                />
 
                                 {errors.fullName && (
                                     <p className="auth-error">
@@ -309,29 +288,21 @@ export default function Register() {
                             <div className="field-wrapper">
 
                                 <label htmlFor="register-email">
-                                    Email address
+                                    Email
                                 </label>
 
-                                <div className="editorial-input">
-
-                                    <span className="field-number">
-                                        03
-                                    </span>
-
-                                    <input
-                                        id="register-email"
-                                        type="email"
-                                        placeholder="you@example.com"
-                                        value={email}
-                                        onChange={(e) =>
-                                            setEmail(
-                                                e.target.value
-                                            )
-                                        }
-                                        className="auth-input"
-                                    />
-
-                                </div>
+                                <input
+                                    id="register-email"
+                                    type="email"
+                                    placeholder="Enter your email"
+                                    value={email}
+                                    onChange={(e) =>
+                                        setEmail(
+                                            e.target.value
+                                        )
+                                    }
+                                    className="auth-input"
+                                />
 
                                 {errors.email && (
                                     <p className="auth-error">
@@ -350,26 +321,18 @@ export default function Register() {
                                     Password
                                 </label>
 
-                                <div className="editorial-input">
-
-                                    <span className="field-number">
-                                        04
-                                    </span>
-
-                                    <input
-                                        id="register-password"
-                                        type="password"
-                                        placeholder="Create a strong password"
-                                        value={password}
-                                        onChange={(e) =>
-                                            setPassword(
-                                                e.target.value
-                                            )
-                                        }
-                                        className="auth-input"
-                                    />
-
-                                </div>
+                                <input
+                                    id="register-password"
+                                    type="password"
+                                    placeholder="Create a strong password"
+                                    value={password}
+                                    onChange={(e) =>
+                                        setPassword(
+                                            e.target.value
+                                        )
+                                    }
+                                    className="auth-input"
+                                />
 
                                 {errors.password && (
                                     <p className="auth-error">
@@ -380,39 +343,26 @@ export default function Register() {
                             </div>
 
 
-                            {/* REGISTER BUTTON */}
-
                             <button
                                 type="submit"
                                 disabled={loading}
                                 className="auth-button"
                             >
 
-                                <span>
-                                    {loading
-                                        ? "Creating workspace..."
-                                        : "Create account"}
-                                </span>
+                                {loading
+                                    ? "Creating account..."
+                                    : "Create account"}
 
-                                <span className="button-icon">
-                                    ↗
-                                </span>
+                                <span>→</span>
 
                             </button>
 
                         </form>
 
 
-                        <div className="auth-divider">
-                            <span></span>
-                            <small>ALREADY A MEMBER?</small>
-                            <span></span>
-                        </div>
-
-
                         <p className="auth-footer">
 
-                            Have an account?
+                            Already have an account?
 
                             {" "}
 
@@ -427,131 +377,73 @@ export default function Register() {
 
                     </div>
 
-
-                    <div className="form-panel-footer">
-
-                        <span>
-                            © 2026 TaskTide
-                        </span>
-
-                        <span>
-                            MAKE WORK VISIBLE
-                        </span>
-
-                    </div>
-
-                </section>
+                </div>
 
 
-                {/* ================= BRAND PANEL ================= */}
+                {/* RIGHT BRAND AREA */}
 
-                <section className="auth-brand-panel register-brand-panel">
+                <div className="auth-showcase register-showcase">
 
-                    <div className="brand-header">
+                    <div className="auth-brand">
 
-                        <div className="brand-symbol">
+                        <div className="brand-logo">
                             T
                         </div>
 
-                        <span className="brand-name">
+                        <span>
                             TaskTide
                         </span>
 
                     </div>
 
 
-                    <div className="register-visual">
+                    <div className="showcase-content">
 
-                        <span className="brand-kicker">
-                            YOUR WORKFLOW
+                        <span className="showcase-label">
+                            ONE PLACE FOR YOUR TEAM
                         </span>
 
                         <h1>
-                            From idea
+                            Plan less.
                             <br />
-                            to <em>done.</em>
+                            <span>Do more.</span>
                         </h1>
 
                         <p>
-                            Bring projects, people and priorities
-                            into one calm, focused workspace.
+                            Keep projects organised, give every
+                            task a clear owner and know exactly
+                            what needs to happen next.
                         </p>
 
 
-                        <div className="workflow">
+                        <div className="feature-list">
 
-                            <div className="workflow-item">
-
-                                <span className="workflow-number">
-                                    01
-                                </span>
-
-                                <div>
-                                    <strong>
-                                        Plan
-                                    </strong>
-
-                                    <small>
-                                        Define the work
-                                    </small>
-                                </div>
-
+                            <div className="feature-item">
+                                <span>01</span>
+                                <strong>
+                                    Projects
+                                </strong>
                             </div>
 
-
-                            <div className="workflow-line"></div>
-
-
-                            <div className="workflow-item">
-
-                                <span className="workflow-number">
-                                    02
-                                </span>
-
-                                <div>
-                                    <strong>
-                                        Organise
-                                    </strong>
-
-                                    <small>
-                                        Shape the sprint
-                                    </small>
-                                </div>
-
+                            <div className="feature-item">
+                                <span>02</span>
+                                <strong>
+                                    Sprints
+                                </strong>
                             </div>
 
-
-                            <div className="workflow-line"></div>
-
-
-                            <div className="workflow-item">
-
-                                <span className="workflow-number">
-                                    03
-                                </span>
-
-                                <div>
-                                    <strong>
-                                        Deliver
-                                    </strong>
-
-                                    <small>
-                                        Move work forward
-                                    </small>
-                                </div>
-
+                            <div className="feature-item">
+                                <span>03</span>
+                                <strong>
+                                    Teams
+                                </strong>
                             </div>
 
                         </div>
 
                     </div>
 
-
-                    <div className="brand-number">
-                        02
-                    </div>
-
-                </section>
+                </div>
 
             </div>
 

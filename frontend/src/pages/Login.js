@@ -65,100 +65,63 @@ export default function Login() {
     return (
         <div className="auth-page">
 
-            <div className="auth-shell">
+            <div className="auth-card">
 
-                {/* ================= BRAND PANEL ================= */}
+                {/* LEFT BRAND AREA */}
 
-                <section className="auth-brand-panel">
+                <div className="auth-showcase">
 
-                    <div className="brand-header">
-
-                        <div className="brand-symbol">
-                            T
-                        </div>
-
-                        <span className="brand-name">
-                            TaskTide
-                        </span>
-
+                    <div className="auth-brand">
+                        <div className="brand-logo">T</div>
+                        <span>TaskTide</span>
                     </div>
 
-                    <div className="brand-copy">
+                    <div className="showcase-content">
 
-                        <span className="brand-kicker">
-                            WORK / ORGANISE / DELIVER
+                        <span className="showcase-label">
+                            WORK, SIMPLIFIED
                         </span>
 
                         <h1>
-                            Work gets
+                            Make progress
                             <br />
-                            <em>clearer</em> here.
+                            <span>visible.</span>
                         </h1>
 
                         <p>
-                            A focused workspace for teams who want
-                            less noise, better planning and visible
-                            progress.
+                            Plan projects, organise sprints and
+                            keep your team moving — all in one place.
                         </p>
 
                     </div>
 
-                    <div className="brand-note">
+                    <div className="showcase-decoration">
 
-                        <span className="note-line"></span>
+                        <div className="decoration-line"></div>
 
-                        <div>
-                            <strong>
-                                Built for momentum.
-                            </strong>
-
-                            <small>
-                                Projects, sprints and people —
-                                together.
-                            </small>
+                        <div className="decoration-circle">
+                            <span></span>
                         </div>
 
                     </div>
 
-                    <div className="brand-number">
-                        01
-                    </div>
-
-                </section>
+                </div>
 
 
-                {/* ================= FORM PANEL ================= */}
+                {/* RIGHT LOGIN AREA */}
 
-                <section className="auth-form-panel">
+                <div className="auth-content">
 
-                    <div className="form-panel-top">
+                    <div className="auth-content-inner">
 
-                        <span>
-                            TASKTIDE / ACCESS
-                        </span>
-
-                        <span>
-                            01 — 02
-                        </span>
-
-                    </div>
-
-                    <div className="login-content">
-
-                        <div className="login-heading">
-
-                            <span className="form-kicker">
-                                WELCOME BACK
-                            </span>
+                        <div className="auth-heading">
 
                             <h2>
-                                Sign in to
-                                <br />
-                                your workspace.
+                                Welcome back
                             </h2>
 
                             <p>
-                                Pick up where you left off.
+                                Sign in to continue to your workspace.
                             </p>
 
                         </div>
@@ -169,37 +132,25 @@ export default function Login() {
                             onSubmit={onSubmit}
                         >
 
-                            {/* EMAIL */}
-
                             <div className="field-wrapper">
 
                                 <label htmlFor="login-email">
-                                    Email address
+                                    Email
                                 </label>
 
-                                <div className="editorial-input">
-
-                                    <span className="field-number">
-                                        01
-                                    </span>
-
-                                    <input
-                                        id="login-email"
-                                        type="email"
-                                        placeholder="you@example.com"
-                                        value={email}
-                                        onChange={(e) =>
-                                            setEmail(e.target.value)
-                                        }
-                                        className="auth-input"
-                                    />
-
-                                </div>
+                                <input
+                                    id="login-email"
+                                    type="email"
+                                    placeholder="Enter your email"
+                                    value={email}
+                                    onChange={(e) =>
+                                        setEmail(e.target.value)
+                                    }
+                                    className="auth-input"
+                                />
 
                             </div>
 
-
-                            {/* PASSWORD */}
 
                             <div className="field-wrapper">
 
@@ -207,11 +158,7 @@ export default function Login() {
                                     Password
                                 </label>
 
-                                <div className="editorial-input">
-
-                                    <span className="field-number">
-                                        02
-                                    </span>
+                                <div className="password-field">
 
                                     <input
                                         id="login-password"
@@ -241,11 +188,6 @@ export default function Login() {
                                                 ? "Hide password"
                                                 : "Show password"
                                         }
-                                        title={
-                                            showPassword
-                                                ? "Hide password"
-                                                : "Show password"
-                                        }
                                     >
                                         {showPassword
                                             ? "Hide"
@@ -257,36 +199,20 @@ export default function Login() {
                             </div>
 
 
-                            {/* SUBMIT */}
-
                             <button
                                 type="submit"
                                 className="auth-button"
                             >
-
-                                <span>
-                                    Enter workspace
-                                </span>
-
-                                <span className="button-icon">
-                                    ↗
-                                </span>
-
+                                Sign in
+                                <span>→</span>
                             </button>
 
                         </form>
 
 
-                        <div className="auth-divider">
-                            <span></span>
-                            <small>OR</small>
-                            <span></span>
-                        </div>
-
-
                         <p className="auth-footer">
 
-                            New to TaskTide?
+                            Don't have an account?
 
                             {" "}
 
@@ -294,39 +220,14 @@ export default function Login() {
                                 to="/register"
                                 className="auth-link"
                             >
-                                Create an account
+                                Create one
                             </Link>
 
                         </p>
 
-
-                        <div className="secure-note">
-
-                            <span className="secure-icon">
-                                ✓
-                            </span>
-
-                            <span>
-                                Your workspace connection is secure
-                            </span>
-
-                        </div>
-
                     </div>
 
-                    <div className="form-panel-footer">
-
-                        <span>
-                            © 2026 TaskTide
-                        </span>
-
-                        <span>
-                            WORKSPACE MANAGEMENT
-                        </span>
-
-                    </div>
-
-                </section>
+                </div>
 
             </div>
 
