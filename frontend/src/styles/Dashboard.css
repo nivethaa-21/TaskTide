@@ -1,21 +1,17 @@
 /* =========================================================
    TASKTIDE DASHBOARD
-   AUBERGINE / DUSTY ROSE
    ========================================================= */
 
 .dashboard-page {
-    min-height: 100%;
-    padding: 28px 34px 34px;
+    min-height: calc(100vh - 62px);
+
+    box-sizing: border-box;
+
+    padding: 27px 32px 30px;
+
+    background: #f4eee8;
 
     color: #3d2635;
-
-    background:
-        radial-gradient(
-            circle at 90% 5%,
-            rgba(212, 154, 166, 0.09),
-            transparent 24%
-        ),
-        #f4eee8;
 }
 
 
@@ -28,20 +24,20 @@
     align-items: flex-end;
     justify-content: space-between;
 
-    margin-bottom: 23px;
+    margin-bottom: 21px;
 }
 
 .dashboard-eyebrow {
     display: block;
 
-    margin-bottom: 8px;
+    margin-bottom: 7px;
 
-    color: #9a6071;
+    color: #a96f7e;
 
-    font-size: 10px;
+    font-size: 8px;
     font-weight: 800;
 
-    letter-spacing: 1.8px;
+    letter-spacing: 1.7px;
 }
 
 .dashboard-header h1 {
@@ -49,325 +45,43 @@
 
     color: #3d2635;
 
-    font-size: 30px;
-    line-height: 1.1;
+    font-size: 28px;
+    font-weight: 800;
 
-    font-weight: 750;
-
-    letter-spacing: -1.2px;
-}
-
-.dashboard-header h1 span {
-    color: #a96f7e;
+    letter-spacing: -0.8px;
 }
 
 .dashboard-header p {
-    margin: 8px 0 0;
+    margin: 7px 0 0;
 
-    color: #918488;
+    color: #918489;
 
-    font-size: 13px;
+    font-size: 11px;
 }
 
-.dashboard-date {
+.dashboard-period {
+    padding-bottom: 2px;
+
     text-align: right;
 }
 
-.dashboard-date span {
+.dashboard-period span {
     display: block;
 
-    margin-bottom: 4px;
+    margin-bottom: 3px;
 
     color: #a96f7e;
 
-    font-size: 9px;
+    font-size: 7px;
     font-weight: 800;
 
-    letter-spacing: 1.4px;
+    letter-spacing: 1.3px;
 }
 
-.dashboard-date strong {
+.dashboard-period strong {
     color: #594650;
 
-    font-size: 12px;
-    font-weight: 700;
-}
-
-
-/* =========================================================
-   FEATURE
-   ========================================================= */
-
-.dashboard-feature {
-    position: relative;
-
-    min-height: 205px;
-
-    display: flex;
-    justify-content: space-between;
-
-    overflow: hidden;
-
-    margin-bottom: 18px;
-
-    padding: 28px 34px;
-
-    border-radius: 18px;
-
-    color: #fffaf7;
-
-    background:
-        radial-gradient(
-            circle at 80% 45%,
-            rgba(213, 157, 169, 0.16),
-            transparent 30%
-        ),
-        linear-gradient(
-            120deg,
-            #3d2635,
-            #4b2e40
-        );
-
-    box-shadow:
-        0 13px 30px rgba(61, 38, 53, 0.13);
-}
-
-.feature-copy {
-    position: relative;
-    z-index: 3;
-
-    width: 55%;
-}
-
-.feature-label {
-    display: block;
-
-    margin-bottom: 7px;
-
-    color: #dca6b1;
-
-    font-size: 9px;
-    font-weight: 800;
-
-    letter-spacing: 1.7px;
-}
-
-.feature-copy h2 {
-    margin: 0;
-
-    color: #fffaf7;
-
-    font-size: 28px;
-
-    font-weight: 700;
-
-    letter-spacing: -1px;
-}
-
-.feature-copy p {
-    max-width: 430px;
-
-    margin: 8px 0 17px;
-
-    color: rgba(255, 250, 247, 0.62);
-
-    font-size: 12px;
-    line-height: 1.55;
-}
-
-
-/* =========================================================
-   PROGRESS
-   ========================================================= */
-
-.feature-progress {
-    width: min(390px, 100%);
-}
-
-.progress-top {
-    display: flex;
-    justify-content: space-between;
-
-    margin-bottom: 7px;
-
-    color: rgba(255, 250, 247, 0.60);
-
-    font-size: 10px;
-}
-
-.progress-top strong {
-    color: #e1b0ba;
-}
-
-.progress-track {
-    width: 100%;
-    height: 5px;
-
-    overflow: hidden;
-
-    border-radius: 10px;
-
-    background: rgba(255, 255, 255, 0.10);
-}
-
-.progress-fill {
-    height: 100%;
-
-    border-radius: 10px;
-
-    background: #d49aa6;
-}
-
-
-/* =========================================================
-   FEATURE BUTTON
-   ========================================================= */
-
-.feature-action {
-    margin-top: 15px;
-
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-
-    padding: 0;
-
-    border: none;
-
-    background: transparent;
-
-    color: #f1cbd1;
-
     font-size: 11px;
-    font-weight: 700;
-
-    cursor: pointer;
-}
-
-.feature-action .anticon {
-    font-size: 10px;
-
-    transition:
-        transform 0.2s ease;
-}
-
-.feature-action:hover .anticon {
-    transform: translateX(4px);
-}
-
-
-/* =========================================================
-   ORBIT VISUAL
-   ========================================================= */
-
-.dashboard-orbit {
-    position: absolute;
-
-    right: 65px;
-    top: 22px;
-
-    width: 165px;
-    height: 165px;
-}
-
-.orbit {
-    position: absolute;
-
-    border: 1px solid rgba(226, 178, 188, 0.18);
-
-    border-radius: 50%;
-}
-
-.orbit-one {
-    width: 160px;
-    height: 160px;
-
-    top: 0;
-    left: 0;
-
-    transform: rotate(25deg);
-}
-
-.orbit-two {
-    width: 115px;
-    height: 115px;
-
-    top: 23px;
-    left: 23px;
-
-    border-color: rgba(226, 178, 188, 0.25);
-
-    transform: rotate(-35deg);
-}
-
-.orbit-core {
-    position: absolute;
-
-    top: 51px;
-    left: 51px;
-
-    width: 63px;
-    height: 63px;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 50%;
-
-    background: #d49aa6;
-
-    color: #3d2635;
-
-    box-shadow:
-        0 0 30px rgba(212, 154, 166, 0.18);
-}
-
-.orbit-core span {
-    font-size: 16px;
-    font-weight: 800;
-}
-
-.orbit-core small {
-    margin-top: 1px;
-
-    font-size: 6px;
-    font-weight: 900;
-
-    letter-spacing: 0.7px;
-}
-
-.orbit-dot {
-    position: absolute;
-
-    width: 7px;
-    height: 7px;
-
-    border-radius: 50%;
-
-    background: #e1b0ba;
-}
-
-.dot-one {
-    top: 17px;
-    right: 28px;
-}
-
-.dot-two {
-    bottom: 18px;
-    left: 25px;
-
-    width: 5px;
-    height: 5px;
-}
-
-.dot-three {
-    top: 74px;
-    right: -2px;
-
-    width: 5px;
-    height: 5px;
 }
 
 
@@ -377,46 +91,45 @@
 
 .dashboard-metrics {
     display: grid;
+
     grid-template-columns: repeat(4, 1fr);
 
-    gap: 12px;
+    gap: 11px;
 
-    margin-bottom: 18px;
+    margin-bottom: 14px;
 }
 
-.metric-item {
-    min-height: 85px;
+.metric-card {
+    min-height: 82px;
 
     display: flex;
     align-items: center;
 
-    gap: 13px;
+    gap: 12px;
 
-    padding: 15px 17px;
+    padding: 14px 16px;
 
-    border: 1px solid rgba(91, 57, 76, 0.08);
-    border-radius: 13px;
+    box-sizing: border-box;
 
-    background: rgba(255, 253, 249, 0.88);
+    border: 1px solid #e7dcde;
+    border-radius: 11px;
+
+    background: #fffdf9;
 
     transition:
         transform 0.2s ease,
-        box-shadow 0.2s ease,
-        border-color 0.2s ease;
+        box-shadow 0.2s ease;
 }
 
-.metric-item:hover {
+.metric-card:hover {
     transform: translateY(-2px);
 
-    border-color: rgba(169, 111, 126, 0.22);
-
-    box-shadow:
-        0 9px 20px rgba(91, 57, 76, 0.08);
+    box-shadow: 0 8px 20px rgba(61, 38, 53, 0.07);
 }
 
 .metric-icon {
-    width: 35px;
-    height: 35px;
+    width: 34px;
+    height: 34px;
 
     flex-shrink: 0;
 
@@ -424,198 +137,268 @@
     align-items: center;
     justify-content: center;
 
-    border-radius: 9px;
+    border-radius: 8px;
 
     background: #f0dfe2;
 
     color: #925c6d;
 
-    font-size: 15px;
+    font-size: 14px;
 }
 
-.metric-info {
+.metric-content {
     min-width: 0;
 
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 7px;
-    align-items: baseline;
+    display: flex;
+    flex-direction: column;
 }
 
-.metric-info > span {
-    grid-column: 1 / -1;
+.metric-content span {
+    color: #96878d;
 
-    color: #94888c;
-
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 700;
 
     text-transform: uppercase;
+
     letter-spacing: 0.8px;
 }
 
-.metric-info strong {
+.metric-content strong {
+    margin-top: 2px;
+
     color: #3d2635;
 
     font-size: 21px;
-    font-weight: 750;
+    font-weight: 800;
 
     line-height: 1.1;
 }
 
-.metric-info small {
-    color: #a77b86;
+.metric-content small {
+    margin-top: 2px;
+
+    color: #ad8d97;
 
     font-size: 8px;
 }
 
 
 /* =========================================================
-   LOWER CONTENT
+   MAIN GRID
    ========================================================= */
 
-.dashboard-lower {
+.dashboard-main-grid {
     display: grid;
+
     grid-template-columns: 1.35fr 1fr;
 
     gap: 14px;
-}
 
-.flow-panel,
-.activity-panel {
-    min-height: 185px;
-
-    padding: 20px 22px;
-
-    border: 1px solid rgba(91, 57, 76, 0.08);
-    border-radius: 14px;
-
-    background: rgba(255, 253, 249, 0.88);
+    margin-bottom: 14px;
 }
 
 
 /* =========================================================
-   SECTION HEADING
+   COMMON PANELS
    ========================================================= */
 
-.section-heading {
+.sprint-card,
+.activity-card,
+.workflow-card {
+    border: 1px solid #e7dcde;
+    border-radius: 12px;
+
+    background: #fffdf9;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   SPRINT
+   ========================================================= */
+
+.sprint-card {
+    padding: 21px 23px;
+}
+
+.panel-heading {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-
-    margin-bottom: 19px;
 }
 
-.section-heading span {
+.panel-heading > div:first-child span,
+.workflow-heading span:first-child {
     display: block;
 
     margin-bottom: 4px;
 
     color: #a96f7e;
 
-    font-size: 8px;
+    font-size: 7px;
     font-weight: 800;
 
     letter-spacing: 1.4px;
 }
 
-.section-heading h3 {
+.panel-heading h2,
+.workflow-heading h2 {
     margin: 0;
 
     color: #3d2635;
 
     font-size: 17px;
-    font-weight: 750;
+    font-weight: 800;
 
-    letter-spacing: -0.4px;
+    letter-spacing: -0.3px;
 }
 
-.section-heading > .anticon {
-    color: #b77c8b;
+.sprint-status {
+    padding: 5px 8px;
 
-    font-size: 15px;
+    border-radius: 5px;
+
+    background: #f0dfe2;
+
+    color: #925c6d;
+
+    font-size: 7px;
+    font-weight: 800;
+
+    letter-spacing: 0.7px;
+}
+
+.sprint-description {
+    max-width: 560px;
+
+    margin: 11px 0 18px;
+
+    color: #8d8085;
+
+    font-size: 10px;
+    line-height: 1.55;
 }
 
 
 /* =========================================================
-   FLOW
+   PROGRESS
    ========================================================= */
 
-.flow-line {
+.progress-heading {
     display: flex;
-    align-items: center;
-}
+    justify-content: space-between;
 
-.flow-step {
-    display: flex;
-    align-items: center;
+    margin-bottom: 7px;
 
-    gap: 8px;
-
-    min-width: 82px;
-}
-
-.flow-number {
-    width: 27px;
-    height: 27px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    border: 1px solid #dfd1d4;
-    border-radius: 50%;
-
-    color: #9b8b91;
+    color: #918489;
 
     font-size: 8px;
-    font-weight: 800;
 }
 
-.flow-step.completed .flow-number {
-    border-color: #a96f7e;
-
-    background: #a96f7e;
-
-    color: #fff;
-}
-
-.flow-step.active .flow-number {
-    border-color: #d49aa6;
-
-    background: #f0dfe2;
-
-    color: #8c5667;
-}
-
-.flow-step strong {
-    display: block;
-
-    color: #594650;
+.progress-heading strong {
+    color: #925c6d;
 
     font-size: 9px;
 }
 
-.flow-step span {
-    display: block;
+.progress-bar {
+    width: 100%;
+    height: 6px;
 
-    margin-top: 2px;
+    overflow: hidden;
 
-    color: #a59a9e;
+    border-radius: 20px;
 
-    font-size: 8px;
+    background: #eee5e5;
 }
 
-.flow-connector {
-    flex: 1;
+.progress-value {
+    height: 100%;
 
-    height: 1px;
+    border-radius: 20px;
 
-    margin: 0 7px;
+    background: #b87889;
+}
 
-    background: #ded4d6;
+
+/* =========================================================
+   SPRINT BREAKDOWN
+   ========================================================= */
+
+.sprint-breakdown {
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    margin-top: 19px;
+
+    border-top: 1px solid #eee5e5;
+    border-bottom: 1px solid #eee5e5;
+}
+
+.sprint-breakdown > div {
+    padding: 11px 8px;
+
+    text-align: center;
+
+    border-right: 1px solid #eee5e5;
+}
+
+.sprint-breakdown > div:last-child {
+    border-right: none;
+}
+
+.sprint-breakdown strong {
+    display: block;
+
+    color: #4b3441;
+
+    font-size: 15px;
+}
+
+.sprint-breakdown span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #a09297;
+
+    font-size: 7px;
+}
+
+
+/* =========================================================
+   SPRINT BUTTON
+   ========================================================= */
+
+.sprint-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-top: 15px;
+    padding: 0;
+
+    border: none;
+
+    background: transparent;
+
+    color: #925c6d;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+.sprint-button:hover {
+    color: #3d2635;
+}
+
+.sprint-button .anticon {
+    font-size: 9px;
 }
 
 
@@ -623,23 +406,41 @@
    ACTIVITY
    ========================================================= */
 
+.activity-card {
+    padding: 21px 22px;
+}
+
+.activity-card .panel-heading > .anticon {
+    color: #a96f7e;
+
+    font-size: 14px;
+}
+
 .activity-list {
     display: flex;
     flex-direction: column;
 
-    gap: 11px;
+    margin-top: 16px;
 }
 
-.activity-item {
+.activity-row {
     display: flex;
     align-items: center;
 
-    gap: 10px;
+    min-width: 0;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid #f0e8e8;
 }
 
-.activity-marker {
-    width: 25px;
-    height: 25px;
+.activity-row:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 27px;
+    height: 27px;
 
     flex-shrink: 0;
 
@@ -647,22 +448,24 @@
     align-items: center;
     justify-content: center;
 
+    margin-right: 10px;
+
     border-radius: 7px;
 
     background: #f0dfe2;
 
-    color: #9a6071;
+    color: #925c6d;
 
-    font-size: 11px;
+    font-size: 10px;
 }
 
-.activity-content {
-    flex: 1;
-
+.activity-text {
     min-width: 0;
+
+    flex: 1;
 }
 
-.activity-content strong {
+.activity-text strong {
     display: block;
 
     overflow: hidden;
@@ -676,22 +479,134 @@
     white-space: nowrap;
 }
 
-.activity-content span {
+.activity-text span {
     display: block;
 
-    margin-top: 2px;
+    margin-top: 3px;
 
-    color: #aa9da1;
+    color: #a29499;
 
-    font-size: 8px;
+    font-size: 7px;
 }
 
-.activity-item time {
+.activity-row time {
     flex-shrink: 0;
 
-    color: #aaa0a3;
+    margin-left: 8px;
 
-    font-size: 8px;
+    color: #aa9da2;
+
+    font-size: 7px;
+}
+
+
+/* =========================================================
+   WORKFLOW
+   ========================================================= */
+
+.workflow-card {
+    padding: 18px 22px;
+}
+
+.workflow-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    margin-bottom: 15px;
+}
+
+.workflow-total {
+    margin-top: 4px;
+
+    color: #a09297;
+
+    font-size: 8px !important;
+
+    letter-spacing: 0 !important;
+}
+
+
+/* =========================================================
+   WORKFLOW BAR
+   ========================================================= */
+
+.workflow-track {
+    display: flex;
+
+    width: 100%;
+    height: 58px;
+
+    overflow: hidden;
+
+    border-radius: 8px;
+
+    background: #eee5e5;
+}
+
+.workflow-segment {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    padding: 0 15px;
+
+    box-sizing: border-box;
+
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.workflow-segment:last-child {
+    border-right: none;
+}
+
+.workflow-segment strong {
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.workflow-segment span {
+    margin-top: 2px;
+
+    font-size: 7px;
+    font-weight: 700;
+}
+
+
+/* INDIVIDUAL WIDTHS */
+
+.workflow-segment.planned {
+    flex: 18;
+
+    background: #e7d9dc;
+
+    color: #6d5360;
+}
+
+.workflow-segment.progress {
+    flex: 11;
+
+    background: #dcb4bd;
+
+    color: #573c49;
+}
+
+.workflow-segment.review {
+    flex: 5;
+
+    background: #c98f9d;
+
+    color: #fffaf7;
+}
+
+.workflow-segment.done {
+    flex: 36;
+
+    background: #7d5263;
+
+    color: #fffaf7;
 }
 
 
@@ -699,52 +614,26 @@
    RESPONSIVE
    ========================================================= */
 
-@media (max-width: 1050px) {
+@media (max-width: 1000px) {
 
     .dashboard-page {
         padding: 24px;
     }
 
-    .dashboard-orbit {
-        right: 30px;
-    }
-
-    .dashboard-lower {
+    .dashboard-main-grid {
         grid-template-columns: 1fr;
     }
 }
 
 
-@media (max-width: 800px) {
-
-    .dashboard-header {
-        align-items: flex-start;
-    }
-
-    .dashboard-date {
-        display: none;
-    }
+@media (max-width: 780px) {
 
     .dashboard-metrics {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .feature-copy {
-        width: 70%;
-    }
-
-    .dashboard-orbit {
-        right: -10px;
-        opacity: 0.55;
-    }
-
-    .flow-line {
-        overflow-x: auto;
-        padding-bottom: 4px;
-    }
-
-    .flow-step {
-        flex-shrink: 0;
+    .dashboard-period {
+        display: none;
     }
 }
 
@@ -756,37 +645,62 @@
     }
 
     .dashboard-header h1 {
-        font-size: 25px;
+        font-size: 24px;
     }
 
-    .dashboard-feature {
-        padding: 23px;
-    }
-
-    .feature-copy {
-        width: 100%;
-    }
-
-    .dashboard-orbit {
-        display: none;
+    .dashboard-header p {
+        max-width: 280px;
     }
 
     .dashboard-metrics {
-        grid-template-columns: 1fr 1fr;
-
         gap: 8px;
     }
 
-    .metric-item {
-        padding: 12px;
+    .metric-card {
+        padding: 11px;
+
+        gap: 9px;
     }
 
-    .metric-info small {
+    .metric-icon {
+        width: 30px;
+        height: 30px;
+
+        font-size: 12px;
+    }
+
+    .metric-content strong {
+        font-size: 18px;
+    }
+
+    .metric-content small {
         display: none;
     }
 
-    .flow-panel,
-    .activity-panel {
+    .sprint-card,
+    .activity-card {
         padding: 17px;
+    }
+
+    .sprint-breakdown > div {
+        padding: 9px 3px;
+    }
+
+    .workflow-card {
+        padding: 16px;
+    }
+
+    .workflow-track {
+        height: auto;
+
+        flex-direction: column;
+    }
+
+    .workflow-segment {
+        flex: none !important;
+
+        min-height: 42px;
+
+        padding: 7px 12px;
     }
 }
