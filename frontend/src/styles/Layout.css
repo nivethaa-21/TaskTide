@@ -1,0 +1,375 @@
+/* =========================================================
+   TASKTIDE GLOBAL LAYOUT
+   AUBERGINE / DUSTY ROSE / CHAMPAGNE
+   ========================================================= */
+
+.tasktide-navbar {
+    height: 60px;
+    padding: 0 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: #fffdf9;
+
+    border-bottom: 1px solid #eadfe1;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   NAVBAR BRAND
+   ========================================================= */
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.navbar-brand-mark {
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: #3d2635;
+    color: #fffaf7;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.navbar-brand div {
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-brand strong {
+    color: #3d2635;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    line-height: 1.1;
+}
+
+.navbar-brand span:not(.navbar-brand-mark) {
+    margin-top: 3px;
+
+    color: #9a858d;
+
+    font-size: 8px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+}
+
+
+/* =========================================================
+   LOGOUT
+   ========================================================= */
+
+.navbar-logout {
+    height: 34px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 0 13px;
+
+    border: 1px solid #e4d5d9;
+    border-radius: 8px;
+
+    background: #fffdf9;
+
+    color: #6d4b5a;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.navbar-logout:hover {
+    background: #f4e5e8;
+    border-color: #d49aa6;
+    color: #3d2635;
+}
+
+.navbar-logout .anticon {
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
+.tasktide-sidebar {
+    background: #3d2635 !important;
+
+    min-height: 100vh;
+
+    border-right: 1px solid #4d3543;
+}
+
+
+/* =========================================================
+   SIDEBAR BRAND
+   ========================================================= */
+
+.sidebar-brand {
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 20px;
+
+    box-sizing: border-box;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-logo {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-right: 10px;
+
+    border-radius: 9px;
+
+    background: #d49aa6;
+
+    color: #3d2635;
+
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.sidebar-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand-text strong {
+    color: #fffaf7;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.sidebar-brand-text span {
+    margin-top: 3px;
+
+    color: #c8aeb6;
+
+    font-size: 7px;
+    font-weight: 700;
+
+    letter-spacing: 1.4px;
+}
+
+
+/* =========================================================
+   SECTION LABEL
+   ========================================================= */
+
+.sidebar-section-title {
+    padding: 22px 20px 8px;
+
+    color: #bfa4ad;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+}
+
+
+/* =========================================================
+   ANT DESIGN MENU RESET
+   ========================================================= */
+
+.tasktide-menu {
+    background: transparent !important;
+
+    border-inline-end: none !important;
+}
+
+.tasktide-menu .ant-menu-item {
+    width: calc(100% - 20px);
+
+    height: 42px;
+
+    margin: 3px 10px;
+
+    padding-left: 14px !important;
+
+    border-radius: 8px;
+
+    color: #d9c8cd !important;
+
+    font-size: 11px;
+}
+
+.tasktide-menu .ant-menu-item a {
+    color: inherit !important;
+}
+
+.tasktide-menu .ant-menu-item .anticon {
+    color: #bda3ac !important;
+
+    font-size: 14px;
+}
+
+.tasktide-menu .ant-menu-item:hover {
+    background: #513847 !important;
+    color: #fffaf7 !important;
+}
+
+.tasktide-menu .ant-menu-item:hover .anticon {
+    color: #e0b0ba !important;
+}
+
+.tasktide-menu .ant-menu-item-selected {
+    background: #f0dfe2 !important;
+    color: #3d2635 !important;
+}
+
+.tasktide-menu .ant-menu-item-selected a {
+    color: #3d2635 !important;
+}
+
+.tasktide-menu .ant-menu-item-selected .anticon {
+    color: #925c6d !important;
+}
+
+
+/* =========================================================
+   SIDEBAR BOTTOM
+   ========================================================= */
+
+.sidebar-bottom {
+    position: absolute;
+
+    left: 18px;
+    right: 18px;
+    bottom: 20px;
+
+    padding: 14px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.045);
+}
+
+.sidebar-bottom span {
+    display: block;
+
+    color: #bda3ac;
+
+    font-size: 7px;
+    font-weight: 800;
+
+    letter-spacing: 1.3px;
+}
+
+.sidebar-bottom strong {
+    display: block;
+
+    margin-top: 7px;
+
+    color: #fffaf7;
+
+    font-size: 11px;
+}
+
+.sidebar-bottom p {
+    margin: 4px 0 0;
+
+    color: #bda9b0;
+
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   MAIN CONTENT
+   ========================================================= */
+
+.tasktide-main {
+    min-width: 0;
+    min-height: 100vh;
+
+    background: #f4eee8;
+}
+
+.tasktide-content {
+    padding: 0 !important;
+
+    background: #f4eee8;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .tasktide-sidebar {
+        width: 72px !important;
+        min-width: 72px !important;
+        max-width: 72px !important;
+    }
+
+    .sidebar-brand {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .sidebar-brand-text,
+    .sidebar-section-title,
+    .sidebar-bottom,
+    .tasktide-menu .ant-menu-title-content {
+        display: none;
+    }
+
+    .sidebar-logo {
+        margin: 0;
+    }
+
+    .tasktide-menu .ant-menu-item {
+        width: 52px;
+        margin: 4px 10px;
+        padding-left: 18px !important;
+    }
+
+    .tasktide-navbar {
+        padding: 0 16px;
+    }
+
+    .navbar-brand div {
+        display: none;
+    }
+}

@@ -16,56 +16,87 @@ export default function Sidebar() {
     const location = useLocation();
 
     return (
+        <Sider
+            className="tasktide-sidebar"
+            width={220}
+            theme="light"
+        >
+            <div className="sidebar-brand">
 
-        <Sider>
+                <div className="sidebar-logo">
+                    T
+                </div>
 
-            <div
-                style={{
-                    color: "#fff",
-                    textAlign: "center",
-                    padding: "18px",
-                    fontSize: "22px",
-                    fontWeight: "bold"
-                }}
-            >
-                TaskTide
+                <div className="sidebar-brand-text">
+                    <strong>TaskTide</strong>
+                    <span>WORKSPACE</span>
+                </div>
+
+            </div>
+
+            <div className="sidebar-section-title">
+                WORKSPACE
             </div>
 
             <Menu
                 mode="inline"
-                theme="dark"
                 selectedKeys={[location.pathname]}
+                className="tasktide-menu"
                 items={[
                     {
                         key: "/dashboard",
                         icon: <DashboardOutlined />,
-                        label: <Link to="/dashboard">Dashboard</Link>
+                        label: (
+                            <Link to="/dashboard">
+                                Dashboard
+                            </Link>
+                        )
                     },
                     {
                         key: "/projects",
                         icon: <ProjectOutlined />,
-                        label: <Link to="/projects">Projects</Link>
+                        label: (
+                            <Link to="/projects">
+                                Projects
+                            </Link>
+                        )
                     },
                     {
                         key: "/teams",
                         icon: <TeamOutlined />,
-                        label: <Link to="/teams">Teams</Link>
+                        label: (
+                            <Link to="/teams">
+                                Teams
+                            </Link>
+                        )
                     },
                     {
                         key: "/reports",
                         icon: <BarChartOutlined />,
-                        label: <Link to="/reports">Reports</Link>
+                        label: (
+                            <Link to="/reports">
+                                Reports
+                            </Link>
+                        )
                     },
                     {
                         key: "/admin",
                         icon: <SettingOutlined />,
-                        label: <Link to="/admin">Admin</Link>
+                        label: (
+                            <Link to="/admin">
+                                Admin
+                            </Link>
+                        )
                     }
                 ]}
             />
 
+            <div className="sidebar-bottom">
+                <span>TEAM WORKSPACE</span>
+                <strong>Stay focused.</strong>
+                <p>Plan, build and deliver together.</p>
+            </div>
+
         </Sider>
-
     );
-
 }
