@@ -54,8 +54,8 @@ export default function TeamManagement() {
 
     const [form] = Form.useForm();
 
-    const loadUsers = async (refresh = false) => {
-        if (refresh) {
+    const loadUsers = async (isRefresh = false) => {
+        if (isRefresh) {
             setRefreshing(true);
         } else {
             setLoading(true);
@@ -108,7 +108,7 @@ export default function TeamManagement() {
             return "U";
         }
 
-        const parts = name.split(" ");
+        const parts = name.split(/\s+/);
 
         if (parts.length === 1) {
             return parts[0]
@@ -123,11 +123,15 @@ export default function TeamManagement() {
     };
 
     const getRole = (user) => {
-        return (
-            user.role ||
-            user.roles?.[0] ||
-            "ROLE_MEMBER"
-        );
+        if (user.role) {
+            return user.role;
+        }
+
+        if (Array.isArray(user.roles) && user.roles.length > 0) {
+            return user.roles[0];
+        }
+
+        return "ROLE_MEMBER";
     };
 
     const getRoleLabel = (role) => {
@@ -146,17 +150,19 @@ export default function TeamManagement() {
             .toLowerCase();
 
         return users.filter((user) => {
+            const name = getName(user).toLowerCase();
+            const username = String(
+                user.username || ""
+            ).toLowerCase();
+            const email = String(
+                user.email || ""
+            ).toLowerCase();
+
             const matchesSearch =
                 !keyword ||
-                getName(user)
-                    .toLowerCase()
-                    .includes(keyword) ||
-                String(user.email || "")
-                    .toLowerCase()
-                    .includes(keyword) ||
-                String(user.username || "")
-                    .toLowerCase()
-                    .includes(keyword);
+                name.includes(keyword) ||
+                username.includes(keyword) ||
+                email.includes(keyword);
 
             const matchesRole =
                 roleFilter === "ALL" ||
@@ -210,6 +216,12 @@ export default function TeamManagement() {
         setModalOpen(true);
     };
 
+    const closeModal = () => {
+        setModalOpen(false);
+        setEditingUser(null);
+        form.resetFields();
+    };
+
     const handleSave = async (values) => {
         setSaving(true);
 
@@ -253,9 +265,7 @@ export default function TeamManagement() {
                 );
             }
 
-            setModalOpen(false);
-            form.resetFields();
-
+            closeModal();
             await loadUsers();
         } catch (error) {
             console.error(
@@ -267,9 +277,7 @@ export default function TeamManagement() {
                 message.error(
                     "You do not have permission to modify team members."
                 );
-            } else if (
-                error.response?.status === 400
-            ) {
+            } else if (error.response?.status === 400) {
                 message.error(
                     "Please check the entered information."
                 );
@@ -286,9 +294,7 @@ export default function TeamManagement() {
     const handleDelete = (user) => {
         Modal.confirm({
             title: "Remove team member?",
-            content: `Remove ${getName(
-                user
-            )} from TaskTide?`,
+            content: `Remove ${getName(user)} from TaskTide?`,
             okText: "Remove",
             okType: "danger",
             cancelText: "Cancel",
@@ -300,7 +306,7 @@ export default function TeamManagement() {
                     );
 
                     message.success(
-                        "Team member removed."
+                        "Team member removed successfully."
                     );
 
                     await loadUsers();
@@ -310,10 +316,7 @@ export default function TeamManagement() {
                         error
                     );
 
-                    if (
-                        error.response?.status ===
-                        403
-                    ) {
+                    if (error.response?.status === 403) {
                         message.error(
                             "You do not have permission to remove team members."
                         );
@@ -341,17 +344,14 @@ export default function TeamManagement() {
 
             <div className="team-header">
 
-                <div>
+                <div className="team-heading">
+
                     <Button
                         type="text"
-                        icon={
-                            <ArrowLeftOutlined />
-                        }
+                        icon={<ArrowLeftOutlined />}
                         className="team-back-button"
                         onClick={() =>
-                            navigate(
-                                "/dashboard"
-                            )
+                            navigate("/dashboard")
                         }
                     >
                         Dashboard
@@ -364,17 +364,16 @@ export default function TeamManagement() {
                     <h1>Team Management</h1>
 
                     <p>
-                        Manage the people who
-                        plan, build and deliver
-                        your projects.
+                        Manage the people who plan,
+                        build and deliver your projects.
                     </p>
+
                 </div>
 
                 <div className="team-header-actions">
+
                     <Button
-                        icon={
-                            <ReloadOutlined />
-                        }
+                        icon={<ReloadOutlined />}
                         loading={refreshing}
                         onClick={() =>
                             loadUsers(true)
@@ -385,16 +384,13 @@ export default function TeamManagement() {
 
                     <Button
                         type="primary"
-                        icon={
-                            <PlusOutlined />
-                        }
+                        icon={<PlusOutlined />}
                         className="add-member-button"
-                        onClick={
-                            openCreateModal
-                        }
+                        onClick={openCreateModal}
                     >
                         Add Member
                     </Button>
+
                 </div>
 
             </div>
@@ -402,67 +398,55 @@ export default function TeamManagement() {
             <div className="team-summary">
 
                 <div className="team-summary-card">
+
                     <div className="team-summary-icon">
                         <TeamOutlined />
                     </div>
 
                     <div>
-                        <span>
-                            TOTAL PEOPLE
-                        </span>
-
-                        <strong>
-                            {users.length}
-                        </strong>
+                        <span>TOTAL PEOPLE</span>
+                        <strong>{users.length}</strong>
                     </div>
+
                 </div>
 
                 <div className="team-summary-card">
+
                     <div className="team-summary-icon">
                         <span>A</span>
                     </div>
 
                     <div>
-                        <span>
-                            ADMINS
-                        </span>
-
-                        <strong>
-                            {adminCount}
-                        </strong>
+                        <span>ADMINS</span>
+                        <strong>{adminCount}</strong>
                     </div>
+
                 </div>
 
                 <div className="team-summary-card">
+
                     <div className="team-summary-icon">
                         <span>M</span>
                     </div>
 
                     <div>
-                        <span>
-                            MANAGERS
-                        </span>
-
-                        <strong>
-                            {managerCount}
-                        </strong>
+                        <span>MANAGERS</span>
+                        <strong>{managerCount}</strong>
                     </div>
+
                 </div>
 
                 <div className="team-summary-card">
+
                     <div className="team-summary-icon">
                         <span>T</span>
                     </div>
 
                     <div>
-                        <span>
-                            MEMBERS
-                        </span>
-
-                        <strong>
-                            {memberCount}
-                        </strong>
+                        <span>MEMBERS</span>
+                        <strong>{memberCount}</strong>
                     </div>
+
                 </div>
 
             </div>
@@ -470,6 +454,7 @@ export default function TeamManagement() {
             <div className="team-toolbar">
 
                 <div className="team-search">
+
                     <SearchOutlined />
 
                     <Input
@@ -482,6 +467,7 @@ export default function TeamManagement() {
                             )
                         }
                     />
+
                 </div>
 
                 <Select
@@ -501,20 +487,21 @@ export default function TeamManagement() {
             <div className="team-list">
 
                 <div className="team-list-heading">
+
                     <div>
-                        <span>
-                            TEAM DIRECTORY
-                        </span>
+                        <span>TEAM DIRECTORY</span>
 
                         <h2>
-                            {filteredUsers.length}{" "}
-                            people
+                            {filteredUsers.length} people
                         </h2>
                     </div>
+
                 </div>
 
                 {filteredUsers.length === 0 ? (
+
                     <div className="team-empty">
+
                         <TeamOutlined />
 
                         <strong>
@@ -522,109 +509,95 @@ export default function TeamManagement() {
                         </strong>
 
                         <p>
-                            Try changing your
-                            search or role filter.
+                            Try changing your search
+                            or role filter.
                         </p>
+
                     </div>
+
                 ) : (
+
                     <div className="member-grid">
 
-                        {filteredUsers.map(
-                            (user) => {
-                                const role =
-                                    getRole(user);
+                        {filteredUsers.map((user) => {
 
-                                return (
-                                    <div
-                                        className="member-card"
-                                        key={
-                                            user.id
-                                        }
-                                    >
+                            const role = getRole(user);
 
-                                        <div className="member-card-top">
+                            return (
+                                <div
+                                    className="member-card"
+                                    key={user.id}
+                                >
 
-                                            <div className="member-avatar">
-                                                {
-                                                    getInitials(
-                                                        user
-                                                    )
-                                                }
-                                            </div>
+                                    <div className="member-card-top">
 
-                                            <Tag
-                                                className={`member-role role-${role
-                                                    .replace(
-                                                        "ROLE_",
-                                                        ""
-                                                    )
-                                                    .toLowerCase()}`}
-                                            >
-                                                {getRoleLabel(
-                                                    role
-                                                )}
-                                            </Tag>
-
+                                        <div className="member-avatar">
+                                            {getInitials(user)}
                                         </div>
 
-                                        <div className="member-info">
-
-                                            <h3>
-                                                {getName(
-                                                    user
-                                                )}
-                                            </h3>
-
-                                            <span>
-                                                {user.username
-                                                    ? `@${user.username}`
-                                                    : "TaskTide member"}
-                                            </span>
-
-                                            <p>
-                                                {user.email ||
-                                                    "No email available"}
-                                            </p>
-
-                                        </div>
-
-                                        <div className="member-actions">
-
-                                            <Button
-                                                icon={
-                                                    <EditOutlined />
-                                                }
-                                                onClick={() =>
-                                                    openEditModal(
-                                                        user
-                                                    )
-                                                }
-                                            >
-                                                Edit
-                                            </Button>
-
-                                            <Button
-                                                danger
-                                                icon={
-                                                    <DeleteOutlined />
-                                                }
-                                                onClick={() =>
-                                                    handleDelete(
-                                                        user
-                                                    )
-                                                }
-                                            >
-                                                Remove
-                                            </Button>
-
-                                        </div>
+                                        <Tag
+                                            className={`member-role role-${String(
+                                                role
+                                            )
+                                                .replace(
+                                                    "ROLE_",
+                                                    ""
+                                                )
+                                                .toLowerCase()}`}
+                                        >
+                                            {getRoleLabel(role)}
+                                        </Tag>
 
                                     </div>
-                                );
-                            }
-                        )}
+
+                                    <div className="member-info">
+
+                                        <h3>
+                                            {getName(user)}
+                                        </h3>
+
+                                        <span>
+                                            {user.username
+                                                ? `@${user.username}`
+                                                : "TaskTide member"}
+                                        </span>
+
+                                        <p>
+                                            {user.email ||
+                                                "No email available"}
+                                        </p>
+
+                                    </div>
+
+                                    <div className="member-actions">
+
+                                        <Button
+                                            icon={<EditOutlined />}
+                                            onClick={() =>
+                                                openEditModal(user)
+                                            }
+                                        >
+                                            Edit
+                                        </Button>
+
+                                        <Button
+                                            danger
+                                            icon={<DeleteOutlined />}
+                                            onClick={() =>
+                                                handleDelete(user)
+                                            }
+                                        >
+                                            Remove
+                                        </Button>
+
+                                    </div>
+
+                                </div>
+                            );
+                        })}
 
                     </div>
+
                 )}
 
             </div>
@@ -636,14 +609,12 @@ export default function TeamManagement() {
                         : "Add Team Member"
                 }
                 open={modalOpen}
-                onCancel={() => {
-                    setModalOpen(false);
-                    form.resetFields();
-                }}
+                onCancel={closeModal}
                 footer={null}
                 destroyOnClose
                 width={580}
             >
+
                 <Form
                     form={form}
                     layout="vertical"
@@ -663,9 +634,7 @@ export default function TeamManagement() {
                                 }
                             ]}
                         >
-                            <Input
-                                placeholder="Enter full name"
-                            />
+                            <Input placeholder="Enter full name" />
                         </Form.Item>
 
                         <Form.Item
@@ -679,9 +648,7 @@ export default function TeamManagement() {
                                 }
                             ]}
                         >
-                            <Input
-                                placeholder="Enter username"
-                            />
+                            <Input placeholder="Enter username" />
                         </Form.Item>
 
                     </div>
@@ -702,9 +669,7 @@ export default function TeamManagement() {
                             }
                         ]}
                     >
-                        <Input
-                            placeholder="name@example.com"
-                        />
+                        <Input placeholder="name@example.com" />
                     </Form.Item>
 
                     <Form.Item
@@ -751,23 +716,12 @@ export default function TeamManagement() {
                             }
                         ]}
                     >
-                        <Select
-                            options={
-                                ROLE_OPTIONS
-                            }
-                        />
+                        <Select options={ROLE_OPTIONS} />
                     </Form.Item>
 
                     <div className="team-form-actions">
 
-                        <Button
-                            onClick={() => {
-                                setModalOpen(
-                                    false
-                                );
-                                form.resetFields();
-                            }}
-                        >
+                        <Button onClick={closeModal}>
                             Cancel
                         </Button>
 
@@ -785,6 +739,7 @@ export default function TeamManagement() {
                     </div>
 
                 </Form>
+
             </Modal>
 
         </div>

@@ -14,6 +14,10 @@
     margin-bottom: 18px;
 }
 
+.team-heading {
+    min-width: 0;
+}
+
 .team-back-button {
     display: block;
     padding-left: 0 !important;
@@ -33,9 +37,9 @@
 
 .team-header h1 {
     margin: 0;
+    color: #3d2635;
     font-size: 27px;
     line-height: 1.2;
-    color: #3d2635;
 }
 
 .team-header p {
@@ -68,7 +72,7 @@
     border-color: #855465 !important;
 }
 
-/* Summary */
+/* SUMMARY */
 
 .team-summary {
     display: grid;
@@ -96,8 +100,8 @@
     justify-content: center;
     flex-shrink: 0;
     border-radius: 8px;
-    color: #896071;
     background: #f0dfe2;
+    color: #896071;
     font-size: 13px;
     font-weight: 700;
 }
@@ -116,7 +120,7 @@
     font-size: 20px;
 }
 
-/* Toolbar */
+/* TOOLBAR */
 
 .team-toolbar {
     display: flex;
@@ -159,7 +163,7 @@
     font-size: 11px;
 }
 
-/* Directory */
+/* DIRECTORY */
 
 .team-list {
     padding: 18px;
@@ -185,7 +189,7 @@
     font-size: 15px;
 }
 
-/* Members */
+/* MEMBER CARDS */
 
 .member-grid {
     display: grid;
@@ -196,9 +200,9 @@
 .member-card {
     min-width: 0;
     padding: 16px;
+    background: #fffdf9;
     border: 1px solid #e9dfde;
     border-radius: 9px;
-    background: #fffdf9;
     transition:
         transform 0.15s ease,
         border-color 0.15s ease;
@@ -223,8 +227,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    color: #fffdf9;
     background: #806071;
+    color: #fffdf9;
     font-size: 12px;
     font-weight: 700;
 }
@@ -300,7 +304,7 @@
     box-shadow: none;
 }
 
-/* Empty */
+/* EMPTY */
 
 .team-empty {
     min-height: 220px;
@@ -327,7 +331,7 @@
     font-size: 11px;
 }
 
-/* Form */
+/* FORM */
 
 .team-form-grid {
     display: grid;
@@ -365,6 +369,7 @@
 
 .ant-input,
 .ant-input-password,
+.ant-input-affix-wrapper,
 .ant-select-selector {
     border-color: #ddd0d3 !important;
     border-radius: 7px !important;
@@ -380,7 +385,7 @@
     box-shadow: 0 0 0 2px rgba(155, 101, 118, 0.07) !important;
 }
 
-/* Loading */
+/* LOADING */
 
 .team-loading {
     min-height: 60vh;
@@ -400,7 +405,7 @@
     font-size: 12px;
 }
 
-/* Responsive */
+/* RESPONSIVE */
 
 @media (max-width: 1100px) {
     .member-grid {
