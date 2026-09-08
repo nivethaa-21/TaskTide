@@ -418,26 +418,6 @@ export default function Register() {
 
                         <div className="feature-list">
 
-                            <div className="feature-item">
-                                <span>01</span>
-                                <strong>
-                                    Projects
-                                </strong>
-                            </div>
-
-                            <div className="feature-item">
-                                <span>02</span>
-                                <strong>
-                                    Sprints
-                                </strong>
-                            </div>
-
-                            <div className="feature-item">
-                                <span>03</span>
-                                <strong>
-                                    Teams
-                                </strong>
-                            </div>
 
                         </div>
 
