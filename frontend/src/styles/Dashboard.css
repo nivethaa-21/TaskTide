@@ -704,3 +704,98 @@
         padding: 7px 12px;
     }
 }
+
+/* =========================================================
+   DASHBOARD ACTIONS
+   ========================================================= */
+
+.dashboard-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 8px 12px;
+
+    border: 1px solid #e7dcde;
+    border-radius: 7px;
+
+    background: #fffdf9;
+
+    color: #925c6d;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+.dashboard-refresh:hover {
+    border-color: #c98f9d;
+    color: #3d2635;
+}
+
+.dashboard-refresh:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   ERROR
+   ========================================================= */
+
+.dashboard-error {
+    margin-bottom: 14px;
+    padding: 10px 13px;
+
+    border: 1px solid #dfc5ca;
+    border-radius: 8px;
+
+    background: #f8e9eb;
+
+    color: #754757;
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.dashboard-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 90px;
+
+    color: #a09297;
+
+    font-size: 9px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   RESPONSIVE REFRESH
+   ========================================================= */
+
+@media (max-width: 550px) {
+
+    .dashboard-header {
+        align-items: flex-start;
+    }
+
+    .dashboard-refresh {
+        padding: 7px 9px;
+    }
+
+    .dashboard-refresh {
+        font-size: 0;
+    }
+
+    .dashboard-refresh .anticon {
+        font-size: 12px;
+    }
+}
