@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-    Alert,
     Button,
     DatePicker,
     Select,
@@ -164,8 +163,10 @@ export default function Reports() {
             const monthMatches =
                 !selectedMonth ||
                 !taskDate ||
-                taskDate.month() ===
-                    selectedMonth.month();
+                taskDate.isSame(
+                    selectedMonth,
+                    "month"
+                );
 
             return (
                 projectMatches &&
@@ -194,16 +195,6 @@ export default function Reports() {
         filteredTasks.filter(
             (task) =>
                 task.status === "IN_PROGRESS"
-        ).length;
-
-    const reviewTasks =
-        filteredTasks.filter(
-            (task) => task.status === "REVIEW"
-        ).length;
-
-    const todoTasks =
-        filteredTasks.filter(
-            (task) => task.status === "TODO"
         ).length;
 
     const completionRate =
@@ -329,9 +320,7 @@ export default function Reports() {
     return (
         <div className="reports-page">
 
-            {/* =================================================
-                HEADER
-               ================================================= */}
+            {/* HEADER */}
 
             <div className="reports-header">
 
@@ -381,9 +370,7 @@ export default function Reports() {
 
             </div>
 
-            {/* =================================================
-                FILTERS
-               ================================================= */}
+            {/* FILTERS */}
 
             <div className="reports-filters">
 
@@ -456,13 +443,12 @@ export default function Reports() {
 
             </div>
 
-            {/* =================================================
-                KPI CARDS
-               ================================================= */}
+            {/* KPI CARDS */}
 
             <div className="report-kpis">
 
                 <div className="report-kpi">
+
                     <div className="kpi-icon">
                         <FileDoneOutlined />
                     </div>
@@ -476,9 +462,11 @@ export default function Reports() {
                             {totalTasks}
                         </strong>
                     </div>
+
                 </div>
 
                 <div className="report-kpi">
+
                     <div className="kpi-icon">
                         <CheckCircleOutlined />
                     </div>
@@ -492,9 +480,11 @@ export default function Reports() {
                             {completedTasks}
                         </strong>
                     </div>
+
                 </div>
 
                 <div className="report-kpi">
+
                     <div className="kpi-icon">
                         <ClockCircleOutlined />
                     </div>
@@ -508,9 +498,11 @@ export default function Reports() {
                             {inProgressTasks}
                         </strong>
                     </div>
+
                 </div>
 
                 <div className="report-kpi">
+
                     <div className="kpi-icon">
                         <TeamOutlined />
                     </div>
@@ -524,20 +516,21 @@ export default function Reports() {
                             {users.length}
                         </strong>
                     </div>
+
                 </div>
 
             </div>
 
-            {/* =================================================
-                MAIN REPORT GRID
-               ================================================= */}
+            {/* MAIN REPORT GRID */}
 
             <div className="reports-grid">
 
-                {/* Completion */}
+                {/* COMPLETION */}
+
                 <section className="report-card completion-card">
 
                     <div className="report-card-heading">
+
                         <div>
                             <span>
                                 DELIVERY
@@ -551,6 +544,7 @@ export default function Reports() {
                         <strong className="completion-number">
                             {completionRate}%
                         </strong>
+
                     </div>
 
                     <div className="large-progress">
@@ -565,6 +559,7 @@ export default function Reports() {
                     </div>
 
                     <div className="completion-meta">
+
                         <span>
                             {completedTasks} of{" "}
                             {totalTasks} tasks
@@ -576,14 +571,17 @@ export default function Reports() {
                                 completedTasks}{" "}
                             remaining
                         </span>
+
                     </div>
 
                 </section>
 
-                {/* Status */}
+                {/* STATUS */}
+
                 <section className="report-card">
 
                     <div className="report-card-heading">
+
                         <div>
                             <span>
                                 WORKFLOW
@@ -593,12 +591,14 @@ export default function Reports() {
                                 Task distribution
                             </h2>
                         </div>
+
                     </div>
 
                     <div className="status-list">
 
                         {STATUS_LIST.map(
                             (status) => {
+
                                 const count =
                                     filteredTasks.filter(
                                         (task) =>
@@ -620,6 +620,7 @@ export default function Reports() {
                                     >
 
                                         <div className="status-row-title">
+
                                             <span>
                                                 {
                                                     status.label
@@ -629,15 +630,18 @@ export default function Reports() {
                                             <strong>
                                                 {count}
                                             </strong>
+
                                         </div>
 
                                         <div className="status-bar">
+
                                             <div
                                                 className="status-bar-fill"
                                                 style={{
                                                     width: `${percentage}%`
                                                 }}
                                             />
+
                                         </div>
 
                                     </div>
@@ -651,16 +655,16 @@ export default function Reports() {
 
             </div>
 
-            {/* =================================================
-                PRIORITY + PROJECTS
-               ================================================= */}
+            {/* PRIORITY + PROJECTS */}
 
             <div className="reports-grid">
 
-                {/* Priority */}
+                {/* PRIORITY */}
+
                 <section className="report-card">
 
                     <div className="report-card-heading">
+
                         <div>
                             <span>
                                 PRIORITY
@@ -670,12 +674,14 @@ export default function Reports() {
                                 Task priority
                             </h2>
                         </div>
+
                     </div>
 
                     <div className="priority-list">
 
                         {priorityStats.map(
                             (item) => (
+
                                 <div
                                     className="priority-row"
                                     key={
@@ -684,6 +690,7 @@ export default function Reports() {
                                 >
 
                                     <div className="priority-name">
+
                                         <span
                                             className={`priority-dot priority-${item.priority.toLowerCase()}`}
                                         />
@@ -693,6 +700,7 @@ export default function Reports() {
                                                 item.priority
                                             }
                                         </span>
+
                                     </div>
 
                                     <strong>
@@ -702,6 +710,7 @@ export default function Reports() {
                                     </strong>
 
                                 </div>
+
                             )
                         )}
 
@@ -709,10 +718,12 @@ export default function Reports() {
 
                 </section>
 
-                {/* Projects */}
+                {/* PROJECTS */}
+
                 <section className="report-card projects-report-card">
 
                     <div className="report-card-heading">
+
                         <div>
                             <span>
                                 PROJECTS
@@ -724,10 +735,12 @@ export default function Reports() {
                         </div>
 
                         <ProjectOutlined />
+
                     </div>
 
                     {projectStats.length >
                     0 ? (
+
                         <div className="project-report-list">
 
                             {projectStats
@@ -736,6 +749,7 @@ export default function Reports() {
                                     (
                                         project
                                     ) => (
+
                                         <div
                                             className="project-report-row"
                                             key={
@@ -746,6 +760,7 @@ export default function Reports() {
                                             <div className="project-report-info">
 
                                                 <div>
+
                                                     <strong>
                                                         {
                                                             project.name
@@ -762,6 +777,7 @@ export default function Reports() {
                                                         }{" "}
                                                         completed
                                                     </span>
+
                                                 </div>
 
                                                 <b>
@@ -783,33 +799,39 @@ export default function Reports() {
                                             </div>
 
                                         </div>
+
                                     )
                                 )}
 
                         </div>
+
                     ) : (
+
                         <div className="report-empty">
+
                             <ProjectOutlined />
+
                             <p>
                                 No project task
                                 data available
                             </p>
+
                         </div>
+
                     )}
 
                 </section>
 
             </div>
 
-            {/* =================================================
-                SPRINT SUMMARY
-               ================================================= */}
+            {/* SPRINT SUMMARY */}
 
             <section className="report-card sprint-report-card">
 
                 <div className="report-card-heading">
 
                     <div>
+
                         <span>
                             SPRINT OVERVIEW
                         </span>
@@ -818,6 +840,7 @@ export default function Reports() {
                             Active sprint
                             performance
                         </h2>
+
                     </div>
 
                     <Tag className="report-count-tag">
@@ -830,6 +853,7 @@ export default function Reports() {
                 <div className="sprint-report-table">
 
                     <div className="sprint-table-header">
+
                         <span>
                             SPRINT
                         </span>
@@ -849,6 +873,7 @@ export default function Reports() {
                         <span>
                             PROGRESS
                         </span>
+
                     </div>
 
                     {availableSprints
@@ -932,11 +957,13 @@ export default function Reports() {
                                     <div className="sprint-progress-cell">
 
                                         <div className="mini-progress">
+
                                             <div
                                                 style={{
                                                     width: `${percentage}%`
                                                 }}
                                             />
+
                                         </div>
 
                                         <b>
@@ -953,12 +980,16 @@ export default function Reports() {
 
                     {availableSprints.length ===
                         0 && (
+
                         <div className="report-empty">
+
                             <p>
                                 No sprint data
                                 available.
                             </p>
+
                         </div>
+
                     )}
 
                 </div>
