@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     ArrowLeftOutlined,
@@ -8,7 +8,17 @@ import {
     FlagOutlined,
     UserOutlined
 } from "@ant-design/icons";
-import { Button, DatePicker, Form, Input, Modal, Select, Spin, Tag, message } from "antd";
+import {
+    Button,
+    DatePicker,
+    Form,
+    Input,
+    Modal,
+    Select,
+    Spin,
+    Tag,
+    message
+} from "antd";
 import dayjs from "dayjs";
 
 import api from "../services/api";
@@ -54,7 +64,7 @@ export default function TaskDetails() {
 
     const [form] = Form.useForm();
 
-    const loadTask = async () => {
+    const loadTask = useCallback(async () => {
         try {
             setLoading(true);
 
@@ -76,7 +86,9 @@ export default function TaskDetails() {
             if (error?.response?.status === 404) {
                 message.error("Task not found.");
             } else if (error?.response?.status === 403) {
-                message.error("You do not have permission to view this task.");
+                message.error(
+                    "You do not have permission to view this task."
+                );
             } else {
                 message.error(
                     error?.response?.data?.message ||
@@ -86,11 +98,11 @@ export default function TaskDetails() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id]);
 
     useEffect(() => {
         loadTask();
-    }, [id]);
+    }, [loadTask]);
 
     const openEditModal = () => {
         if (!task) return;
@@ -164,7 +176,10 @@ export default function TaskDetails() {
             <div className="task-details-empty">
                 <div>
                     <h2>Task not found</h2>
-                    <p>The task may have been removed or is unavailable.</p>
+
+                    <p>
+                        The task may have been removed or is unavailable.
+                    </p>
 
                     <Button
                         type="primary"
@@ -219,7 +234,11 @@ export default function TaskDetails() {
                     </div>
 
                     <div className="task-status-area">
-                        <Tag className={`task-status ${String(task.status).toLowerCase()}`}>
+                        <Tag
+                            className={`task-status ${String(
+                                task.status
+                            ).toLowerCase()}`}
+                        >
                             {formatStatus(task.status)}
                         </Tag>
                     </div>
@@ -250,7 +269,12 @@ export default function TaskDetails() {
 
                             <div>
                                 <span>Priority</span>
-                                <strong className={`priority-${String(task.priority).toLowerCase()}`}>
+
+                                <strong
+                                    className={`priority-${String(
+                                        task.priority
+                                    ).toLowerCase()}`}
+                                >
                                     {formatPriority(task.priority)}
                                 </strong>
                             </div>
@@ -263,9 +287,12 @@ export default function TaskDetails() {
 
                             <div>
                                 <span>Due date</span>
+
                                 <strong>
                                     {task.dueDate
-                                        ? dayjs(task.dueDate).format("DD MMM YYYY")
+                                        ? dayjs(task.dueDate).format(
+                                            "DD MMM YYYY"
+                                        )
                                         : "Not set"}
                                 </strong>
                             </div>
@@ -278,6 +305,7 @@ export default function TaskDetails() {
 
                             <div>
                                 <span>Assigned to</span>
+
                                 <strong>{assignedUser}</strong>
                             </div>
                         </div>
@@ -289,6 +317,7 @@ export default function TaskDetails() {
 
                             <div>
                                 <span>Sprint</span>
+
                                 <strong>
                                     {task.sprint?.name || "Not assigned"}
                                 </strong>
@@ -301,19 +330,26 @@ export default function TaskDetails() {
             <section className="task-details-footer-card">
                 <div>
                     <span>Current status</span>
-                    <strong>{formatStatus(task.status)}</strong>
+
+                    <strong>
+                        {formatStatus(task.status)}
+                    </strong>
                 </div>
 
                 <div className="task-progress-line">
                     <div
-                        className={`task-progress-fill ${String(task.status).toLowerCase()}`}
+                        className={`task-progress-fill ${String(
+                            task.status
+                        ).toLowerCase()}`}
                     />
                 </div>
 
                 <div>
                     <span>Project</span>
+
                     <strong>
-                        {task.sprint?.project?.name || "Project workspace"}
+                        {task.sprint?.project?.name ||
+                            "Project workspace"}
                     </strong>
                 </div>
             </section>
