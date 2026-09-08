@@ -63,299 +63,270 @@ export default function Login() {
     };
 
     return (
-
         <div className="auth-page">
 
-            {/* Decorative background */}
+            <div className="auth-shell">
 
-            <div className="aurora aurora-one"></div>
-            <div className="aurora aurora-two"></div>
-            <div className="aurora aurora-three"></div>
+                {/* ================= BRAND PANEL ================= */}
 
-            <div className="auth-container">
+                <section className="auth-brand-panel">
 
-                {/* ================= LEFT ================= */}
+                    <div className="brand-header">
 
-                <div className="auth-form-section">
-
-                    <div className="brand">
-
-                        <div className="brand-mark">
+                        <div className="brand-symbol">
                             T
                         </div>
 
-                        <span>
+                        <span className="brand-name">
                             TaskTide
                         </span>
 
                     </div>
 
-                    <div className="welcome-content">
+                    <div className="brand-copy">
 
-                        <div className="small-label">
-                            WELCOME BACK
-                        </div>
+                        <span className="brand-kicker">
+                            WORK / ORGANISE / DELIVER
+                        </span>
 
-                        <h1 className="auth-title">
-                            Turn plans into
-                            <span> progress.</span>
+                        <h1>
+                            Work gets
+                            <br />
+                            <em>clearer</em> here.
                         </h1>
 
-                        <p className="auth-subtitle">
-                            Sign in to your workspace and keep
-                            your projects moving forward.
+                        <p>
+                            A focused workspace for teams who want
+                            less noise, better planning and visible
+                            progress.
                         </p>
 
                     </div>
 
-                    <form
-                        className="auth-form"
-                        onSubmit={onSubmit}
-                    >
+                    <div className="brand-note">
 
-                        {/* EMAIL */}
+                        <span className="note-line"></span>
 
-                        <div className="field-wrapper">
+                        <div>
+                            <strong>
+                                Built for momentum.
+                            </strong>
 
-                            <label>
-                                Email
-                            </label>
-
-                            <div className="input-box">
-
-                                <span className="input-icon">
-                                    @
-                                </span>
-
-                                <input
-                                    type="email"
-                                    placeholder="Email"
-                                    value={email}
-                                    onChange={(e) =>
-                                        setEmail(e.target.value)
-                                    }
-                                    className="auth-input"
-                                />
-
-                            </div>
-
+                            <small>
+                                Projects, sprints and people —
+                                together.
+                            </small>
                         </div>
-
-                        {/* PASSWORD */}
-
-                        <div className="field-wrapper">
-
-                            <label>
-                                Password
-                            </label>
-
-                            <div className="input-box">
-
-                                <span className="input-icon">
-                                    •••
-                                </span>
-
-                                <input
-                                    type={
-                                        showPassword
-                                            ? "text"
-                                            : "password"
-                                    }
-                                    placeholder="Password"
-                                    value={password}
-                                    onChange={(e) =>
-                                        setPassword(e.target.value)
-                                    }
-                                    className="auth-input"
-                                />
-
-                                <button
-                                    type="button"
-                                    className="password-toggle"
-                                    onClick={() =>
-                                        setShowPassword(!showPassword)
-                                    }
-                                    aria-label={
-                                        showPassword
-                                            ? "Hide password"
-                                            : "Show password"
-                                    }
-                                    title={
-                                        showPassword
-                                            ? "Hide password"
-                                            : "Show password"
-                                    }
-                                >
-                                    {showPassword ? "🙈" : "👁"}
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                        {/* LOGIN BUTTON */}
-
-                        <button
-                            type="submit"
-                            className="auth-button"
-                        >
-                            <span>
-                                Login
-                            </span>
-
-                            <span className="button-arrow">
-                                →
-                            </span>
-
-                        </button>
-
-                    </form>
-
-                    <p className="auth-footer">
-
-                        Don't have an account?{" "}
-
-                        <Link
-                            to="/register"
-                            className="auth-link"
-                        >
-                            Register
-                        </Link>
-
-                    </p>
-
-                    <div className="secure-note">
-
-                        <span>✦</span>
-
-                        Your workspace is protected
 
                     </div>
 
-                </div>
+                    <div className="brand-number">
+                        01
+                    </div>
+
+                </section>
 
 
-                {/* ================= RIGHT ================= */}
+                {/* ================= FORM PANEL ================= */}
 
-                <div className="auth-visual-section">
+                <section className="auth-form-panel">
 
-                    <div className="visual-grid"></div>
+                    <div className="form-panel-top">
 
-                    <div className="visual-content">
+                        <span>
+                            TASKTIDE / ACCESS
+                        </span>
 
-                        <div className="floating-badge">
-                            <span className="status-dot"></span>
-                            WORKSPACE ONLINE
+                        <span>
+                            01 — 02
+                        </span>
+
+                    </div>
+
+                    <div className="login-content">
+
+                        <div className="login-heading">
+
+                            <span className="form-kicker">
+                                WELCOME BACK
+                            </span>
+
+                            <h2>
+                                Sign in to
+                                <br />
+                                your workspace.
+                            </h2>
+
+                            <p>
+                                Pick up where you left off.
+                            </p>
+
                         </div>
 
-                        <h2>
-                            Everything your
-                            <br />
-                            <span>team needs.</span>
-                        </h2>
 
-                        <p className="visual-description">
-                            Plan sprints, manage tasks, collaborate
-                            with your team and watch your projects
-                            move from idea to completion.
-                        </p>
+                        <form
+                            className="auth-form"
+                            onSubmit={onSubmit}
+                        >
 
+                            {/* EMAIL */}
 
-                        {/* Dashboard visual */}
+                            <div className="field-wrapper">
 
-                        <div className="mini-dashboard">
+                                <label htmlFor="login-email">
+                                    Email address
+                                </label>
 
-                            <div className="dashboard-top">
+                                <div className="editorial-input">
 
-                                <div>
-                                    <span className="mini-label">
-                                        PROJECT
+                                    <span className="field-number">
+                                        01
                                     </span>
 
-                                    <strong>
-                                        TaskTide
-                                    </strong>
-                                </div>
+                                    <input
+                                        id="login-email"
+                                        type="email"
+                                        placeholder="you@example.com"
+                                        value={email}
+                                        onChange={(e) =>
+                                            setEmail(e.target.value)
+                                        }
+                                        className="auth-input"
+                                    />
 
-                                <div className="progress-circle">
-                                    78%
-                                </div>
-
-                            </div>
-
-                            <div className="progress-line">
-
-                                <div className="progress-value"></div>
-
-                            </div>
-
-                            <div className="task-stats">
-
-                                <div>
-                                    <strong>24</strong>
-                                    <span>Tasks</span>
-                                </div>
-
-                                <div>
-                                    <strong>08</strong>
-                                    <span>Members</span>
-                                </div>
-
-                                <div>
-                                    <strong>06</strong>
-                                    <span>Days left</span>
                                 </div>
 
                             </div>
 
+
+                            {/* PASSWORD */}
+
+                            <div className="field-wrapper">
+
+                                <label htmlFor="login-password">
+                                    Password
+                                </label>
+
+                                <div className="editorial-input">
+
+                                    <span className="field-number">
+                                        02
+                                    </span>
+
+                                    <input
+                                        id="login-password"
+                                        type={
+                                            showPassword
+                                                ? "text"
+                                                : "password"
+                                        }
+                                        placeholder="Enter your password"
+                                        value={password}
+                                        onChange={(e) =>
+                                            setPassword(e.target.value)
+                                        }
+                                        className="auth-input"
+                                    />
+
+                                    <button
+                                        type="button"
+                                        className="password-toggle"
+                                        onClick={() =>
+                                            setShowPassword(
+                                                !showPassword
+                                            )
+                                        }
+                                        aria-label={
+                                            showPassword
+                                                ? "Hide password"
+                                                : "Show password"
+                                        }
+                                        title={
+                                            showPassword
+                                                ? "Hide password"
+                                                : "Show password"
+                                        }
+                                    >
+                                        {showPassword
+                                            ? "Hide"
+                                            : "Show"}
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            {/* SUBMIT */}
+
+                            <button
+                                type="submit"
+                                className="auth-button"
+                            >
+
+                                <span>
+                                    Enter workspace
+                                </span>
+
+                                <span className="button-icon">
+                                    ↗
+                                </span>
+
+                            </button>
+
+                        </form>
+
+
+                        <div className="auth-divider">
+                            <span></span>
+                            <small>OR</small>
+                            <span></span>
                         </div>
 
 
-                        {/* Floating cards */}
+                        <p className="auth-footer">
 
-                        <div className="floating-card floating-card-one">
+                            New to TaskTide?
 
-                            <span className="check">
+                            {" "}
+
+                            <Link
+                                to="/register"
+                                className="auth-link"
+                            >
+                                Create an account
+                            </Link>
+
+                        </p>
+
+
+                        <div className="secure-note">
+
+                            <span className="secure-icon">
                                 ✓
                             </span>
 
-                            <div>
-                                <strong>
-                                    Sprint completed
-                                </strong>
-
-                                <small>
-                                    Just now
-                                </small>
-                            </div>
-
-                        </div>
-
-                        <div className="floating-card floating-card-two">
-
-                            <span className="avatar">
-                                N
+                            <span>
+                                Your workspace connection is secure
                             </span>
 
-                            <div>
-                                <strong>
-                                    Team collaboration
-                                </strong>
-
-                                <small>
-                                    4 members active
-                                </small>
-                            </div>
-
                         </div>
 
                     </div>
 
-                    <div className="visual-footer">
-                        TASK MANAGEMENT • SPRINTS • TEAMS • REPORTS
+                    <div className="form-panel-footer">
+
+                        <span>
+                            © 2026 TaskTide
+                        </span>
+
+                        <span>
+                            WORKSPACE MANAGEMENT
+                        </span>
+
                     </div>
 
-                </div>
+                </section>
 
             </div>
 
