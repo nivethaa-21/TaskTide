@@ -1,6 +1,18 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { useNavigate, Link } from "react-router-dom";
+import {
+    MailOutlined,
+    LockOutlined,
+    EyeOutlined,
+    EyeInvisibleOutlined,
+    ArrowRightOutlined,
+    UserAddOutlined,
+    FolderOutlined,
+    CheckSquareOutlined,
+    TeamOutlined,
+    BarChartOutlined
+} from "@ant-design/icons";
 
 import api from "../services/api";
 import { login } from "../store/authSlice";
@@ -8,35 +20,63 @@ import { login } from "../store/authSlice";
 import "../styles/Auth.css";
 
 export default function Login() {
-
-    const navigate = useNavigate();
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+
     const [showPassword, setShowPassword] = useState(false);
+    const [rememberMe, setRememberMe] = useState(false);
+    const [loading, setLoading] = useState(false);
 
-    const onSubmit = async (e) => {
+    const [error, setError] = useState("");
 
-        e.preventDefault();
+    const handleLogin = async (event) => {
+        event.preventDefault();
+
+        setError("");
+
+        if (!email.trim() || !password.trim()) {
+            setError("Please enter your email and password.");
+            return;
+        }
 
         try {
+            setLoading(true);
 
             const response = await api.post("/auth/login", {
-                email: email,
-                password: password
+                email: email.trim(),
+                password
             });
 
-            const token = response.data.token;
-            const user = response.data.user;
+            const token = response.data?.token;
+            const user = response.data?.user;
+
+            if (!token) {
+                throw new Error("Authentication token was not received.");
+            }
 
             localStorage.setItem("token", token);
 
+            if (rememberMe) {
+                localStorage.setItem("rememberMe", "true");
+            } else {
+                localStorage.removeItem("rememberMe");
+            }
+
             dispatch(
-                login.fulfilled({
-                    user: user,
-                    token: token
-                })
+                login.fulfilled(
+                    {
+                        user,
+                        token
+                    },
+                    "",
+                    {
+                        email,
+                        password
+                    }
+                )
             );
 
             alert("Login successful!");
@@ -44,192 +84,385 @@ export default function Login() {
             navigate("/dashboard");
 
         } catch (err) {
+            console.error("Login error:", err);
 
-            console.error("LOGIN ERROR:", err);
+            const message =
+                err.response?.data?.message ||
+                "Invalid email or password.";
 
-            if (err.response) {
-
-                alert(
-                    err.response.data?.message ||
-                    "Invalid Email or Password"
-                );
-
-            } else {
-
-                alert("Unable to connect to backend");
-
-            }
+            setError(message);
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <div className="auth-page">
+        <div className="auth-page login-page">
 
-            <div className="auth-card">
+            {/* =================================================
+                LEFT EXPERIENCE PANEL
+            ================================================= */}
 
-                {/* LEFT BRAND AREA */}
+            <section className="login-showcase">
 
-                <div className="auth-showcase">
+                <div className="showcase-glow glow-one" />
+                <div className="showcase-glow glow-two" />
+
+                <div className="showcase-content">
+
+                    {/* BRAND */}
 
                     <div className="auth-brand">
-                        <div className="brand-logo">T</div>
-                        <span>TaskTide</span>
+
+                        <div className="auth-logo">
+                            <span />
+                            <span />
+                            <span />
+                        </div>
+
+                        <div>
+                            <h2>Task<span>Tide</span></h2>
+                            <p>Agile Workflow Orchestrator</p>
+                        </div>
+
                     </div>
 
-                    <div className="showcase-content">
 
-                        <span className="showcase-label">
-                            WORK, SIMPLIFIED
-                        </span>
+                    {/* MESSAGE */}
+
+                    <div className="showcase-copy">
+
+                        <div className="showcase-kicker">
+                            PLAN · TRACK · COLLABORATE · DELIVER
+                        </div>
 
                         <h1>
-                            Make progress
+                            Your ideas deserve
                             <br />
-                            <span>visible.</span>
+                            a <span>better workflow.</span>
                         </h1>
 
                         <p>
-                            Plan projects, organise sprints and
-                            keep your team moving — all in one place.
+                            TaskTide brings your projects, sprints,
+                            tasks, teams and insights — all in one place.
                         </p>
 
                     </div>
 
-                    <div className="showcase-decoration">
 
-                        <div className="decoration-line"></div>
+                    {/* WORKFLOW VISUAL */}
 
-                        <div className="decoration-circle">
-                            <span></span>
+                    <div className="workflow-visual">
+
+                        <div className="workflow-line line-one" />
+                        <div className="workflow-line line-two" />
+                        <div className="workflow-line line-three" />
+                        <div className="workflow-line line-four" />
+
+                        <div className="workflow-card-item item-one">
+                            <div className="workflow-card-icon">
+                                <FolderOutlined />
+                            </div>
+
+                            <div>
+                                <strong>Projects</strong>
+                                <span>Organize & plan</span>
+                            </div>
+
+                            <ArrowRightOutlined />
+                        </div>
+
+
+                        <div className="workflow-card-item item-two">
+                            <div className="workflow-card-icon">
+                                <CheckSquareOutlined />
+                            </div>
+
+                            <div>
+                                <strong>Sprints</strong>
+                                <span>Track progress</span>
+                            </div>
+
+                            <ArrowRightOutlined />
+                        </div>
+
+
+                        <div className="workflow-card-item item-three">
+                            <div className="workflow-card-icon">
+                                <TeamOutlined />
+                            </div>
+
+                            <div>
+                                <strong>Teams</strong>
+                                <span>Work together</span>
+                            </div>
+
+                            <ArrowRightOutlined />
+                        </div>
+
+
+                        <div className="workflow-card-item item-four">
+                            <div className="workflow-card-icon">
+                                <BarChartOutlined />
+                            </div>
+
+                            <div>
+                                <strong>Reports</strong>
+                                <span>Gain insights</span>
+                            </div>
+
+                            <ArrowRightOutlined />
                         </div>
 
                     </div>
 
+
+                    <div className="showcase-footer">
+                        <span>PLAN</span>
+                        <i>•</i>
+                        <span>TRACK</span>
+                        <i>•</i>
+                        <span>COLLABORATE</span>
+                        <i>•</i>
+                        <span>DELIVER</span>
+                    </div>
+
                 </div>
 
+            </section>
 
-                {/* RIGHT LOGIN AREA */}
 
-                <div className="auth-content">
+            {/* =================================================
+                RIGHT LOGIN PANEL
+            ================================================= */}
 
-                    <div className="auth-content-inner">
+            <section className="login-area">
 
-                        <div className="auth-heading">
+                <div className="login-card">
 
-                            <h2>
-                                Welcome back
-                            </h2>
+                    {/* MOBILE BRAND */}
 
-                            <p>
-                                Sign in to continue to your workspace.
-                            </p>
+                    <div className="mobile-auth-brand">
+
+                        <div className="auth-logo">
+                            <span />
+                            <span />
+                            <span />
+                        </div>
+
+                        <div>
+                            <strong>
+                                Task<span>Tide</span>
+                            </strong>
+
+                            <small>
+                                Agile Workflow Orchestrator
+                            </small>
+                        </div>
+
+                    </div>
+
+
+                    {/* LOGIN HEADER */}
+
+                    <div className="login-heading">
+
+                        <div className="login-welcome">
+                            Welcome Back
+                        </div>
+
+                        <p>
+                            Sign in to continue your journey
+                            <br className="desktop-break" />
+                            towards greater productivity.
+                        </p>
+
+                    </div>
+
+
+                    {/* FORM */}
+
+                    <form
+                        className="login-form"
+                        onSubmit={handleLogin}
+                    >
+
+                        {/* EMAIL */}
+
+                        <div className="login-field">
+
+                            <MailOutlined />
+
+                            <input
+                                type="email"
+                                placeholder="Username or Email"
+                                value={email}
+                                onChange={(event) => {
+                                    setEmail(event.target.value);
+                                    setError("");
+                                }}
+                                autoComplete="username"
+                            />
 
                         </div>
 
 
-                        <form
-                            className="auth-form"
-                            onSubmit={onSubmit}
-                        >
+                        {/* PASSWORD */}
 
-                            <div className="field-wrapper">
+                        <div className="login-field">
 
-                                <label htmlFor="login-email">
-                                    Email
-                                </label>
+                            <LockOutlined />
 
-                                <input
-                                    id="login-email"
-                                    type="email"
-                                    placeholder="Enter your email"
-                                    value={email}
-                                    onChange={(e) =>
-                                        setEmail(e.target.value)
-                                    }
-                                    className="auth-input"
-                                />
-
-                            </div>
-
-
-                            <div className="field-wrapper">
-
-                                <label htmlFor="login-password">
-                                    Password
-                                </label>
-
-                                <div className="password-field">
-
-                                    <input
-                                        id="login-password"
-                                        type={
-                                            showPassword
-                                                ? "text"
-                                                : "password"
-                                        }
-                                        placeholder="Enter your password"
-                                        value={password}
-                                        onChange={(e) =>
-                                            setPassword(e.target.value)
-                                        }
-                                        className="auth-input"
-                                    />
-
-                                    <button
-                                        type="button"
-                                        className="password-toggle"
-                                        onClick={() =>
-                                            setShowPassword(
-                                                !showPassword
-                                            )
-                                        }
-                                        aria-label={
-                                            showPassword
-                                                ? "Hide password"
-                                                : "Show password"
-                                        }
-                                    >
-                                        {showPassword
-                                            ? "Hide"
-                                            : "Show"}
-                                    </button>
-
-                                </div>
-
-                            </div>
-
+                            <input
+                                type={
+                                    showPassword
+                                        ? "text"
+                                        : "password"
+                                }
+                                placeholder="Password"
+                                value={password}
+                                onChange={(event) => {
+                                    setPassword(event.target.value);
+                                    setError("");
+                                }}
+                                autoComplete="current-password"
+                            />
 
                             <button
-                                type="submit"
-                                className="auth-button"
+                                type="button"
+                                className="password-toggle"
+                                onClick={() =>
+                                    setShowPassword(!showPassword)
+                                }
+                                aria-label={
+                                    showPassword
+                                        ? "Hide password"
+                                        : "Show password"
+                                }
                             >
-                                Sign in
-                                <span>→</span>
+                                {showPassword ? (
+                                    <EyeInvisibleOutlined />
+                                ) : (
+                                    <EyeOutlined />
+                                )}
                             </button>
 
-                        </form>
+                        </div>
 
 
-                        <p className="auth-footer">
+                        {/* ERROR */}
+
+                        {error && (
+                            <div className="login-error">
+                                {error}
+                            </div>
+                        )}
+
+
+                        {/* OPTIONS */}
+
+                        <div className="login-options">
+
+                            <label className="remember-option">
+
+                                <input
+                                    type="checkbox"
+                                    checked={rememberMe}
+                                    onChange={(event) =>
+                                        setRememberMe(
+                                            event.target.checked
+                                        )
+                                    }
+                                />
+
+                                <span>
+                                    Remember me
+                                </span>
+
+                            </label>
+
+                            <button
+                                type="button"
+                                className="forgot-password"
+                                onClick={() =>
+                                    alert(
+                                        "Password recovery will be available soon."
+                                    )
+                                }
+                            >
+                                Forgot password?
+                            </button>
+
+                        </div>
+
+
+                        {/* LOGIN BUTTON */}
+
+                        <button
+                            type="submit"
+                            className="login-submit"
+                            disabled={loading}
+                        >
+
+                            <span>
+                                {loading
+                                    ? "Signing in..."
+                                    : "Login"}
+                            </span>
+
+                            {!loading && (
+                                <ArrowRightOutlined />
+                            )}
+
+                        </button>
+
+
+                        {/* DIVIDER */}
+
+                        <div className="login-divider">
+
+                            <span />
+
+                            <em>OR</em>
+
+                            <span />
+
+                        </div>
+
+
+                        {/* REGISTER BUTTON */}
+
+                        <Link
+                            to="/register"
+                            className="create-account"
+                        >
+
+                            <UserAddOutlined />
+
+                            <span>
+                                Create an account
+                            </span>
+
+                        </Link>
+
+
+                        {/* REGISTER TEXT */}
+
+                        <div className="register-prompt">
 
                             Don't have an account?
 
-                            {" "}
-
-                            <Link
-                                to="/register"
-                                className="auth-link"
-                            >
-                                Create one
+                            <Link to="/register">
+                                Register
                             </Link>
 
-                        </p>
+                        </div>
 
-                    </div>
+                    </form>
 
                 </div>
 
-            </div>
+            </section>
 
         </div>
     );
