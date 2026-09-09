@@ -1,13 +1,13 @@
 /* =========================================================
-   TASKTIDE AUTHENTICATION
-   LOGIN PAGE
+   TASKTIDE LOGIN
+   CINEMATIC PRODUCT LOGIN
    ========================================================= */
 
 * {
     box-sizing: border-box;
 }
 
-.tasktide-auth-page {
+.tasktide-login-page {
     width: 100%;
     height: 100vh;
 
@@ -15,14 +15,15 @@
 
     overflow: hidden;
 
-    background: #f8f1ed;
+    background: #160f16;
 
-    color: #2f2029;
+    color: #fff8f7;
 
     font-family:
         Inter,
+        -apple-system,
+        BlinkMacSystemFont,
         "Segoe UI",
-        Arial,
         sans-serif;
 }
 
@@ -31,71 +32,68 @@
    LEFT VISUAL
    ========================================================= */
 
-.tasktide-visual {
+.login-visual {
     position: relative;
 
-    width: 58%;
+    width: 60%;
 
     height: 100vh;
 
     overflow: hidden;
 
+    background-image:
+        url("/tasktide-login-bg.png");
+
+    background-size: cover;
+
+    background-position: left center;
+
+    background-repeat: no-repeat;
+}
+
+
+/*
+   The generated image already contains the complete
+   cinematic environment. The overlay keeps the actual
+   application text readable without destroying the image.
+*/
+
+.visual-overlay {
+    position: absolute;
+
+    inset: 0;
+
     background:
-        radial-gradient(
-            circle at 65% 48%,
-            #b96f86 0%,
-            #75485d 18%,
-            #3f2937 43%,
-            #1d151b 75%
+        linear-gradient(
+            90deg,
+            rgba(12, 7, 12, 0.08),
+            rgba(12, 7, 12, 0.02) 70%,
+            rgba(12, 7, 12, 0.35)
         );
 
-    isolation: isolate;
+    pointer-events: none;
 }
 
 
 /* =========================================================
-   SOFT ATMOSPHERIC GLOWS
+   LEFT CONTENT
    ========================================================= */
 
-.visual-glow {
-    position: absolute;
+.visual-content {
+    position: relative;
 
-    border-radius: 50%;
+    z-index: 2;
 
-    pointer-events: none;
+    width: 100%;
+    height: 100%;
 
-    filter: blur(5px);
-}
+    padding:
+        clamp(35px, 4.2vw, 72px)
+        clamp(38px, 5vw, 85px)
+        30px;
 
-.visual-glow-one {
-    width: 470px;
-    height: 470px;
-
-    top: 16%;
-    left: 48%;
-
-    background:
-        radial-gradient(
-            circle,
-            rgba(241, 183, 191, 0.45),
-            rgba(201, 125, 148, 0.08) 45%,
-            transparent 72%
-        );
-}
-
-.visual-glow-two {
-    width: 360px;
-    height: 360px;
-
-    right: -100px;
-    bottom: -90px;
-
-    background:
-        radial-gradient(
-            circle,
-            rgba(211, 139, 157, 0.28),
-            transparent 70%
-        );
+    display: flex;
+    flex-direction: column;
 }
 
 
@@ -103,99 +101,98 @@
    BRAND
    ========================================================= */
 
-.visual-brand {
-    position: absolute;
-
-    z-index: 10;
-
-    top: 6.2%;
-    left: 8%;
-
+.visual-brand,
+.card-brand {
     display: flex;
-
     align-items: center;
 
     gap: 16px;
 }
 
-.brand-wave,
-.login-wave {
-    display: flex;
+.wave-logo {
+    width: 55px;
+    height: 45px;
 
+    display: flex;
     flex-direction: column;
 
     justify-content: center;
 
-    gap: 3px;
-
-    width: 58px;
+    gap: 2px;
 }
 
-.brand-wave span,
-.login-wave span {
+.wave-logo span {
     display: block;
 
-    height: 8px;
+    width: 46px;
+    height: 9px;
 
     border-radius:
-        80% 10% 80% 10%;
+        70% 10% 70% 10%;
 
     background:
         linear-gradient(
             90deg,
-            #df91a8,
-            #f0b1bd
+            #edacbc,
+            #d27f97
         );
 
     transform:
-        skewX(-19deg)
+        skewX(-18deg)
         rotate(-7deg);
 }
 
-.brand-wave span:nth-child(1),
-.login-wave span:nth-child(1) {
-    width: 48px;
-
-    margin-left: 8px;
+.wave-logo span:nth-child(1) {
+    margin-left: 9px;
 }
 
-.brand-wave span:nth-child(2),
-.login-wave span:nth-child(2) {
-    width: 52px;
-
+.wave-logo span:nth-child(2) {
     margin-left: 3px;
 }
 
-.brand-wave span:nth-child(3),
-.login-wave span:nth-child(3) {
-    width: 48px;
+.wave-logo span:nth-child(3) {
+    margin-left: 0;
 }
 
+
+.wave-logo.small {
+    width: 47px;
+    height: 39px;
+}
+
+.wave-logo.small span {
+    width: 39px;
+    height: 7px;
+}
+
+
 .brand-name {
-    color: #fff9f7;
+    color: #fffaf9;
 
     font-family:
         Georgia,
         "Times New Roman",
         serif;
 
-    font-size: clamp(32px, 3.2vw, 48px);
+    font-size:
+        clamp(34px, 3vw, 52px);
 
-    line-height: 0.85;
+    line-height: 0.9;
 
-    font-weight: 600;
+    font-weight: 500;
 
-    letter-spacing: -2px;
+    letter-spacing: -1.8px;
 }
 
 .brand-name span {
-    color: #dc7e9b;
+    color: #d889a0;
 }
 
-.brand-tagline {
+
+.brand-subtitle {
     margin-top: 8px;
 
-    color: #dfcbd0;
+    color: #ead9de;
 
     font-family:
         Georgia,
@@ -204,474 +201,212 @@
 
     font-size: 10px;
 
-    letter-spacing: 2px;
+    letter-spacing: 2.1px;
 }
 
 
 /* =========================================================
-   MESSAGE
+   HERO
    ========================================================= */
 
-.visual-message {
-    position: absolute;
-
-    z-index: 8;
-
-    top: 22%;
-
-    left: 8%;
+.visual-hero {
+    margin-top:
+        clamp(75px, 12vh, 145px);
 }
 
-.visual-kicker {
-    display: block;
+.hero-kicker {
+    margin-bottom: 20px;
 
-    margin-bottom: 13px;
-
-    color: #e19aae;
+    color: #e3a1b1;
 
     font-size: 9px;
 
-    font-weight: 800;
+    font-weight: 700;
 
-    letter-spacing: 2.4px;
+    letter-spacing: 2.8px;
 }
 
-.visual-message h2 {
+.visual-hero h1 {
     margin: 0;
-
-    color: #fffaf8;
-
-    font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
-
-    font-size: clamp(31px, 3.1vw, 47px);
-
-    line-height: 1.08;
-
-    font-weight: 500;
-
-    letter-spacing: -1px;
-}
-
-.visual-message h2 span {
-    color: #e58ca6;
-}
-
-.visual-line {
-    width: 48px;
-    height: 2px;
-
-    margin-top: 25px;
-
-    background: #dc91a5;
-}
-
-.visual-message p {
-    margin: 15px 0 0;
-
-    color: #d6c4c9;
-
-    font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
-
-    font-size: 12px;
-
-    line-height: 1.65;
-
-    letter-spacing: 0.3px;
-}
-
-
-/* =========================================================
-   ABSTRACT JOURNEY SCENE
-   ========================================================= */
-
-.journey-scene {
-    position: absolute;
-
-    z-index: 2;
-
-    width: 62%;
-
-    height: 73%;
-
-    right: 1%;
-    bottom: -2%;
-
-    overflow: hidden;
-}
-
-
-/* SUN */
-
-.sun {
-    position: absolute;
-
-    width: 155px;
-    height: 155px;
-
-    top: 21%;
-    left: 39%;
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(
-            circle,
-            #fff7e9 0%,
-            #f7c3b5 26%,
-            #d98c9e 57%,
-            rgba(217, 140, 158, 0) 72%
-        );
-
-    filter: blur(1px);
-}
-
-
-/* MOUNTAINS */
-
-.mountain {
-    position: absolute;
-
-    bottom: 26%;
-
-    width: 0;
-    height: 0;
-
-    border-left: 170px solid transparent;
-    border-right: 170px solid transparent;
-
-    border-bottom: 170px solid;
-}
-
-.mountain-back {
-    left: 17%;
-
-    border-bottom-color: rgba(80, 50, 66, 0.82);
-
-    transform: scaleY(0.72);
-}
-
-.mountain-front {
-    left: 42%;
-
-    border-left-width: 210px;
-    border-right-width: 210px;
-
-    border-bottom-width: 190px;
-
-    border-bottom-color: rgba(58, 39, 50, 0.94);
-
-    transform: scaleY(0.66);
-}
-
-
-/* =========================================================
-   LARGE PORTAL
-   ========================================================= */
-
-.journey-ring {
-    position: absolute;
-
-    width: 410px;
-    height: 520px;
-
-    left: 25%;
-    top: 5%;
-
-    border:
-        14px solid
-        rgba(246, 196, 190, 0.85);
-
-    border-radius:
-        52% 48% 45% 50%;
-
-    transform:
-        rotate(-7deg);
-
-    box-shadow:
-        0 0 35px
-        rgba(238, 165, 179, 0.22),
-
-        inset 0 0 28px
-        rgba(255, 212, 203, 0.2);
-}
-
-
-/* =========================================================
-   JOURNEY ROAD
-   ========================================================= */
-
-.journey-road {
-    position: absolute;
-
-    border-radius: 50%;
-
-    transform: rotate(-8deg);
-}
-
-.road-one {
-    width: 520px;
-    height: 165px;
-
-    left: 10%;
-    bottom: 11%;
-
-    border:
-        34px solid
-        rgba(237, 177, 182, 0.9);
-
-    border-left-color: transparent;
-    border-bottom-color: transparent;
-
-    box-shadow:
-        0 0 20px
-        rgba(238, 179, 187, 0.16);
-}
-
-.road-two {
-    width: 420px;
-    height: 130px;
-
-    left: 30%;
-    bottom: 1%;
-
-    border:
-        29px solid
-        rgba(214, 143, 161, 0.75);
-
-    border-top-color: transparent;
-    border-right-color: transparent;
-}
-
-
-/* =========================================================
-   PERSON
-   ========================================================= */
-
-.journey-person {
-    position: absolute;
-
-    z-index: 5;
-
-    left: 44%;
-
-    bottom: 24%;
-
-    width: 30px;
-    height: 88px;
-}
-
-.person-head {
-    width: 17px;
-    height: 19px;
-
-    margin: auto;
-
-    border-radius: 50%;
-
-    background: #24191e;
-}
-
-.person-body {
-    width: 25px;
-    height: 39px;
-
-    margin: -1px auto 0;
-
-    border-radius:
-        9px 9px 5px 5px;
-
-    background:
-        linear-gradient(
-            90deg,
-            #2c2025,
-            #4c343d
-        );
-}
-
-.person-leg {
-    position: absolute;
-
-    bottom: 0;
-
-    width: 6px;
-    height: 34px;
-
-    border-radius: 4px;
-
-    background: #21181c;
-}
-
-.person-leg.left {
-    left: 8px;
-
-    transform: rotate(4deg);
-}
-
-.person-leg.right {
-    right: 7px;
-
-    transform: rotate(-4deg);
-}
-
-
-/* =========================================================
-   WORKFLOW FLOATING CARDS
-   ========================================================= */
-
-.workflow-card {
-    position: absolute;
-
-    z-index: 12;
-
-    width: 235px;
-    height: 74px;
-
-    display: flex;
-
-    align-items: center;
-
-    gap: 13px;
-
-    padding: 12px 15px;
-
-    border:
-        1px solid
-        rgba(255, 222, 224, 0.72);
-
-    border-radius: 13px;
-
-    background:
-        linear-gradient(
-            135deg,
-            rgba(76, 45, 60, 0.82),
-            rgba(159, 91, 112, 0.58)
-        );
-
-    box-shadow:
-        0 14px 35px
-        rgba(12, 8, 12, 0.3),
-
-        inset 0 1px 0
-        rgba(255, 255, 255, 0.18);
-
-    backdrop-filter: blur(9px);
-
-    color: white;
-
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
-}
-
-.workflow-card:hover {
-    transform: translateY(-4px);
-
-    box-shadow:
-        0 18px 40px
-        rgba(12, 8, 12, 0.4);
-}
-
-.workflow-icon {
-    width: 38px;
-    height: 38px;
-
-    flex-shrink: 0;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 9px;
-
-    background:
-        rgba(242, 170, 188, 0.72);
-
-    color: #fff;
-
-    font-size: 18px;
-}
-
-.workflow-card strong {
-    display: block;
 
     color: #fffaf9;
 
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size:
+        clamp(42px, 4vw, 67px);
+
+    font-weight: 400;
+
+    line-height: 1.04;
+
+    letter-spacing: -2.6px;
+
+    text-shadow:
+        0 2px 20px rgba(0, 0, 0, 0.3);
+}
+
+.visual-hero h1 span {
+    color: #dd8fa4;
+}
+
+.visual-hero p {
+    max-width: 500px;
+
+    margin: 25px 0 0;
+
+    color: #f1e5e7;
+
     font-size: 13px;
 
-    font-weight: 700;
-}
+    line-height: 1.7;
 
-.workflow-card span {
-    display: block;
-
-    margin-top: 4px;
-
-    color: #eadadd;
-
-    font-size: 8px;
-}
-
-.workflow-arrow {
-    margin-left: auto;
-
-    color: #f6d8df;
-
-    font-size: 12px;
-}
-
-.workflow-projects {
-    top: 23%;
-    right: 7%;
-}
-
-.workflow-sprints {
-    top: 31%;
-    right: -1%;
-}
-
-.workflow-tasks {
-    top: 51%;
-    right: 0;
-}
-
-.workflow-reports {
-    top: 60%;
-    left: 15%;
-}
-
-.workflow-teams {
-    top: 68%;
-    right: 2%;
+    text-shadow:
+        0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 
 /* =========================================================
-   MOTTO
+   WORKFLOW CARDS
    ========================================================= */
 
-.visual-motto {
+.workflow-points {
     position: absolute;
 
-    z-index: 10;
+    top: 20%;
 
-    left: 8%;
+    right: 5%;
 
-    bottom: 7%;
+    width: 285px;
+
+    height: 420px;
+
+    pointer-events: none;
+}
+
+.flow-card {
+    position: absolute;
+
+    width: 210px;
+    height: 63px;
 
     display: flex;
-
     align-items: center;
 
     gap: 11px;
 
-    color: #d89ba8;
+    padding: 10px 13px;
+
+    border: 1px solid
+        rgba(246, 193, 204, 0.7);
+
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(239, 169, 187, 0.34),
+            rgba(73, 38, 57, 0.65)
+        );
+
+    box-shadow:
+        0 10px 28px
+        rgba(30, 10, 24, 0.28),
+        inset 0 1px 0
+        rgba(255, 255, 255, 0.22);
+
+    backdrop-filter: blur(10px);
+
+    color: white;
+}
+
+.flow-project {
+    top: 0;
+    left: 0;
+}
+
+.flow-sprint {
+    top: 82px;
+    left: 25px;
+}
+
+.flow-team {
+    top: 164px;
+    left: 45px;
+}
+
+.flow-report {
+    top: 246px;
+    left: 68px;
+}
+
+.flow-icon {
+    width: 32px;
+    height: 32px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background:
+        rgba(255, 208, 219, 0.22);
+
+    color: #ffd4df;
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+.flow-card div:nth-child(2) {
+    flex: 1;
+}
+
+.flow-card strong {
+    display: block;
+
+    font-size: 10px;
+
+    font-weight: 700;
+}
+
+.flow-card small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #eedce1;
+
+    font-size: 7px;
+}
+
+.flow-card > .anticon {
+    color: #f3b2c1;
+
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   BOTTOM
+   ========================================================= */
+
+.visual-bottom {
+    margin-top: auto;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    color: #e0cbd1;
 
     font-family:
         Georgia,
@@ -680,16 +415,13 @@
 
     font-size: 9px;
 
-    letter-spacing: 2.2px;
+    letter-spacing: 1.7px;
 }
 
-.visual-motto i {
-    width: 3px;
-    height: 3px;
+.visual-bottom i {
+    color: #e09aac;
 
-    border-radius: 50%;
-
-    background: #b56b80;
+    font-style: normal;
 }
 
 
@@ -697,25 +429,26 @@
    RIGHT LOGIN AREA
    ========================================================= */
 
-.tasktide-login-area {
-    position: relative;
-
-    width: 42%;
-
+.login-form-area {
+    width: 40%;
     height: 100vh;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
-    padding: 25px;
+    padding: 40px;
 
     background:
+        radial-gradient(
+            circle at 40% 30%,
+            rgba(219, 139, 159, 0.14),
+            transparent 40%
+        ),
         linear-gradient(
             135deg,
-            #fffdfb,
-            #f7ebe8
+            #21131e,
+            #140d14
         );
 }
 
@@ -725,143 +458,101 @@
    ========================================================= */
 
 .login-card {
-    width: min(500px, 100%);
+    position: relative;
+
+    width: min(480px, 100%);
 
     padding:
-        43px
-        48px
-        35px;
+        45px 46px
+        40px;
 
     border:
         1px solid
-        #eadcdf;
+        rgba(246, 205, 213, 0.72);
 
-    border-radius: 24px;
+    border-radius: 21px;
 
     background:
-        rgba(255, 252, 250, 0.93);
+        linear-gradient(
+            145deg,
+            rgba(91, 59, 77, 0.76),
+            rgba(37, 23, 34, 0.88)
+        );
 
     box-shadow:
-        0 22px 65px
-        rgba(62, 35, 48, 0.14);
+        0 30px 80px
+        rgba(0, 0, 0, 0.48),
+        0 0 45px
+        rgba(219, 139, 159, 0.12),
+        inset 0 1px 0
+        rgba(255, 255, 255, 0.16);
 
-    position: relative;
+    backdrop-filter: blur(18px);
 }
 
 
-/* =========================================================
-   TOP CARD DETAIL
-   ========================================================= */
+/* glowing upper edge */
 
 .login-card::before {
     content: "";
 
     position: absolute;
 
-    top: 0;
-    left: 20%;
-    right: 20%;
+    top: -1px;
+    left: 18%;
+    right: 18%;
 
     height: 2px;
+
+    border-radius: 50%;
 
     background:
         linear-gradient(
             90deg,
             transparent,
-            #d88aa2,
+            #f0b2c0,
             transparent
         );
+
+    filter: blur(0.5px);
 }
 
 
 /* =========================================================
-   LOGIN LOGO
+   CARD BRAND
    ========================================================= */
 
-.login-logo {
-    display: flex;
-
-    align-items: center;
+.card-brand {
     justify-content: center;
 
-    gap: 11px;
-
-    margin-bottom: 25px;
+    margin-bottom: 36px;
 }
 
-.login-wave {
-    width: 47px;
-
-    gap: 2px;
+.card-brand .brand-name {
+    font-size: 38px;
 }
 
-.login-wave span {
-    height: 6px;
-}
+.card-brand .brand-subtitle {
+    font-size: 8px;
 
-.login-wave span:nth-child(1) {
-    width: 38px;
-}
-
-.login-wave span:nth-child(2) {
-    width: 42px;
-}
-
-.login-wave span:nth-child(3) {
-    width: 38px;
-}
-
-.login-brand-name {
-    color: #231a20;
-
-    font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
-
-    font-size: 28px;
-
-    line-height: 0.9;
-
-    font-weight: 600;
-
-    letter-spacing: -1.3px;
-}
-
-.login-brand-name span {
-    color: #a64f70;
-}
-
-.login-brand-subtitle {
-    margin-top: 5px;
-
-    color: #75666d;
-
-    font-family:
-        Georgia,
-        "Times New Roman",
-        serif;
-
-    font-size: 7px;
-
-    letter-spacing: 1.1px;
+    letter-spacing: 1.7px;
 }
 
 
 /* =========================================================
-   HEADING
+   LOGIN HEADING
    ========================================================= */
 
 .login-heading {
-    text-align: center;
+    margin-bottom: 28px;
 
-    margin-bottom: 24px;
+    text-align: center;
 }
 
-.login-heading h1 {
+.login-heading h2 {
     margin: 0;
 
-    color: #20171d;
+    color: #fffaf9;
 
     font-family:
         Georgia,
@@ -870,28 +561,19 @@
 
     font-size: 29px;
 
-    font-weight: 500;
+    font-weight: 400;
 
     letter-spacing: -0.8px;
 }
 
 .login-heading p {
-    margin: 8px 0 0;
+    margin: 10px 0 0;
 
-    color: #706269;
+    color: #eadde0;
 
     font-size: 10px;
 
-    line-height: 1.55;
-}
-
-
-/* =========================================================
-   FORM
-   ========================================================= */
-
-.login-form {
-    width: 100%;
+    line-height: 1.7;
 }
 
 
@@ -899,47 +581,51 @@
    INPUTS
    ========================================================= */
 
+.tasktide-login-form {
+    width: 100%;
+}
+
 .login-input {
     width: 100%;
     height: 53px;
 
     display: flex;
-
     align-items: center;
 
-    gap: 12px;
+    gap: 13px;
 
     margin-bottom: 14px;
 
-    padding:
-        0 17px;
+    padding: 0 17px;
 
     border:
         1px solid
-        #d8cccf;
+        rgba(242, 222, 226, 0.7);
 
     border-radius: 28px;
 
     background:
-        #fffaf8;
+        rgba(20, 12, 19, 0.2);
 
     transition:
         border-color 0.2s ease,
-        box-shadow 0.2s ease;
+        box-shadow 0.2s ease,
+        background 0.2s ease;
 }
 
 .login-input:focus-within {
-    border-color: #bd7089;
+    border-color: #e39aaa;
+
+    background:
+        rgba(20, 12, 19, 0.35);
 
     box-shadow:
         0 0 0 3px
-        rgba(189, 112, 137, 0.08);
+        rgba(227, 154, 170, 0.08);
 }
 
 .login-input > .anticon {
-    flex-shrink: 0;
-
-    color: #2e252b;
+    color: #fff5f6;
 
     font-size: 16px;
 }
@@ -949,31 +635,27 @@
 
     min-width: 0;
 
-    height: 100%;
-
     border: none;
-
     outline: none;
 
     background: transparent;
 
-    color: #2d2229;
+    color: #fff;
 
     font-size: 11px;
 }
 
 .login-input input::placeholder {
-    color: #766970;
+    color: #eee0e3;
 }
 
 
 /* =========================================================
-   PASSWORD TOGGLE
+   EYE
    ========================================================= */
 
-.password-toggle {
+.eye-button {
     display: flex;
-
     align-items: center;
     justify-content: center;
 
@@ -983,15 +665,15 @@
 
     background: transparent;
 
-    color: #3b3036;
+    color: #f4e8ea;
 
     cursor: pointer;
 
     font-size: 15px;
 }
 
-.password-toggle:hover {
-    color: #a84f70;
+.eye-button:hover {
+    color: #e39aaa;
 }
 
 
@@ -1003,9 +685,9 @@
     margin:
         -3px
         7px
-        9px;
+        12px;
 
-    color: #a84f70;
+    color: #f0a9b8;
 
     font-size: 9px;
 }
@@ -1017,31 +699,29 @@
 
 .login-options {
     display: flex;
-
     align-items: center;
     justify-content: space-between;
 
     margin:
-        4px
         5px
-        21px;
+        4px
+        22px;
 }
 
-.remember-option {
+.login-options label {
     display: flex;
-
     align-items: center;
 
-    gap: 7px;
+    gap: 8px;
 
-    color: #40363b;
+    color: #f0e3e6;
 
     font-size: 9px;
 
     cursor: pointer;
 }
 
-.remember-option input {
+.login-options label input {
     appearance: none;
 
     width: 18px;
@@ -1050,8 +730,8 @@
     margin: 0;
 
     border:
-        1.5px solid
-        #927a83;
+        1px solid
+        #e4d1d6;
 
     border-radius: 4px;
 
@@ -1060,21 +740,21 @@
     cursor: pointer;
 }
 
-.remember-option input:checked {
+.login-options label input:checked {
     position: relative;
 
-    border-color: #ad5c7b;
+    border-color: #df91a5;
 
-    background: #ad5c7b;
+    background: #ce8296;
 }
 
-.remember-option input:checked::after {
+.login-options label input:checked::after {
     content: "✓";
 
     position: absolute;
 
+    top: -1px;
     left: 3px;
-    top: -2px;
 
     color: white;
 
@@ -1083,22 +763,18 @@
     font-weight: 800;
 }
 
-.forgot-button {
+.forgot-link {
     padding: 0;
 
     border: none;
 
     background: transparent;
 
-    color: #bd5779;
+    color: #e59bad;
 
     font-size: 9px;
 
     cursor: pointer;
-}
-
-.forgot-button:hover {
-    color: #8e3d5d;
 }
 
 
@@ -1106,12 +782,11 @@
    LOGIN BUTTON
    ========================================================= */
 
-.login-submit {
+.login-button {
     width: 100%;
-    height: 52px;
+    height: 53px;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
@@ -1124,8 +799,8 @@
     background:
         linear-gradient(
             100deg,
-            #6f405a,
-            #d27898
+            #d4869c,
+            #df9bad
         );
 
     color: white;
@@ -1137,27 +812,23 @@
     cursor: pointer;
 
     box-shadow:
-        0 9px 23px
-        rgba(126, 64, 91, 0.22);
+        0 10px 28px
+        rgba(204, 119, 143, 0.25);
 
     transition:
         transform 0.2s ease,
         box-shadow 0.2s ease;
 }
 
-.login-submit:hover {
+.login-button:hover {
     transform: translateY(-1px);
 
     box-shadow:
-        0 13px 29px
-        rgba(126, 64, 91, 0.3);
+        0 14px 34px
+        rgba(204, 119, 143, 0.35);
 }
 
-.login-submit:active {
-    transform: translateY(0);
-}
-
-.login-submit:disabled {
+.login-button:disabled {
     opacity: 0.65;
 
     cursor: not-allowed;
@@ -1172,15 +843,14 @@
 
 .login-divider {
     display: flex;
-
     align-items: center;
 
-    gap: 13px;
+    gap: 14px;
 
     margin:
-        23px
+        25px
         0
-        17px;
+        20px;
 }
 
 .login-divider span {
@@ -1188,13 +858,14 @@
 
     height: 1px;
 
-    background: #ddd0d3;
+    background:
+        rgba(238, 218, 223, 0.5);
 }
 
 .login-divider em {
-    color: #6e6268;
+    color: #eee1e4;
 
-    font-size: 8px;
+    font-size: 9px;
 
     font-style: normal;
 }
@@ -1206,41 +877,39 @@
 
 .create-account {
     width: 100%;
-    height: 47px;
+    height: 49px;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
-    gap: 8px;
+    gap: 9px;
 
     border:
         1px solid
-        #bd8a9b;
+        rgba(238, 218, 223, 0.7);
 
-    border-radius: 25px;
+    border-radius: 27px;
 
-    background: transparent;
-
-    color: #392c33;
+    color: #fff4f5;
 
     font-size: 10px;
 
     text-decoration: none;
 
     transition:
+        border-color 0.2s ease,
         background 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
+        color 0.2s ease;
 }
 
 .create-account:hover {
-    background: #f8e8ec;
+    border-color: #df96a8;
 
-    border-color: #a85a76;
+    background:
+        rgba(221, 143, 162, 0.08);
 
-    color: #a14b6b;
+    color: #efb1be;
 }
 
 
@@ -1248,319 +917,149 @@
    REGISTER
    ========================================================= */
 
-.register-prompt {
-    display: flex;
+.register-text {
+    margin-top: 21px;
 
-    align-items: center;
-    justify-content: center;
-
-    gap: 5px;
-
-    margin-top: 17px;
-
-    color: #766970;
+    color: #d2c0c5;
 
     font-size: 9px;
+
+    text-align: center;
 }
 
-.register-prompt a {
-    color: #b24f72;
+.register-text a {
+    margin-left: 5px;
+
+    color: #e39aaa;
 
     font-weight: 700;
 
     text-decoration: none;
 }
 
-.register-prompt a:hover {
-    text-decoration: underline;
-}
-
 
 /* =========================================================
-   LARGE DESKTOP
-   ========================================================= */
-
-@media (min-width: 1500px) {
-
-    .tasktide-visual {
-        width: 59%;
-    }
-
-    .tasktide-login-area {
-        width: 41%;
-    }
-
-    .login-card {
-        width: 515px;
-
-        padding:
-            48px
-            52px
-            38px;
-    }
-
-    .workflow-card {
-        width: 250px;
-    }
-}
-
-
-/* =========================================================
-   LAPTOP
+   RESPONSIVE
    ========================================================= */
 
 @media (max-width: 1200px) {
 
-    .tasktide-visual {
+    .login-visual {
         width: 55%;
     }
 
-    .tasktide-login-area {
+    .login-form-area {
         width: 45%;
+
+        padding: 25px;
+    }
+
+    .visual-content {
+        padding-left: 45px;
+        padding-right: 30px;
+    }
+
+    .visual-hero h1 {
+        font-size: 43px;
+    }
+
+    .workflow-points {
+        right: -30px;
+
+        transform: scale(0.8);
+
+        transform-origin: top right;
+    }
+
+    .login-card {
+        padding:
+            38px
+            36px
+            34px;
+    }
+}
+
+
+@media (max-width: 900px) {
+
+    .login-visual {
+        width: 48%;
+    }
+
+    .login-form-area {
+        width: 52%;
+    }
+
+    .visual-hero {
+        margin-top: 70px;
+    }
+
+    .visual-hero h1 {
+        font-size: 36px;
+    }
+
+    .workflow-points {
+        display: none;
+    }
+}
+
+
+@media (max-width: 720px) {
+
+    .tasktide-login-page {
+        overflow-y: auto;
+
+        min-height: 100vh;
+
+        height: auto;
+    }
+
+    .login-visual {
+        display: none;
+    }
+
+    .login-form-area {
+        width: 100%;
+        min-height: 100vh;
 
         padding: 20px;
     }
 
     .login-card {
-        padding:
-            35px
-            34px
-            30px;
-    }
-
-    .workflow-card {
-        width: 205px;
-        height: 66px;
-    }
-
-    .workflow-icon {
-        width: 33px;
-        height: 33px;
-
-        font-size: 15px;
-    }
-
-    .workflow-card strong {
-        font-size: 11px;
-    }
-
-    .workflow-card span {
-        font-size: 7px;
-    }
-
-    .journey-ring {
-        width: 340px;
-        height: 440px;
+        width: min(450px, 100%);
     }
 }
 
 
-/* =========================================================
-   TABLET
-   ========================================================= */
+@media (max-width: 480px) {
 
-@media (max-width: 900px) {
-
-    .tasktide-visual {
-        width: 50%;
-    }
-
-    .tasktide-login-area {
-        width: 50%;
-    }
-
-    .visual-message h2 {
-        font-size: 29px;
-    }
-
-    .workflow-card {
-        width: 180px;
-    }
-
-    .workflow-projects {
-        right: 0;
-    }
-
-    .workflow-sprints {
-        right: -20px;
-    }
-
-    .workflow-tasks {
-        right: -15px;
-    }
-
-    .workflow-teams {
-        right: -20px;
+    .login-form-area {
+        padding: 12px;
     }
 
     .login-card {
-        padding:
-            31px
-            27px
-            28px;
-    }
-}
-
-
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
-@media (max-width: 700px) {
-
-    .tasktide-auth-page {
-        height: auto;
-
-        min-height: 100vh;
-
-        display: block;
-
-        overflow-y: auto;
-    }
-
-    .tasktide-visual {
-        width: 100%;
-
-        height: 270px;
-
-        min-height: 270px;
-    }
-
-    .visual-brand {
-        top: 25px;
-        left: 25px;
-    }
-
-    .brand-name {
-        font-size: 28px;
-    }
-
-    .brand-tagline {
-        font-size: 7px;
-
-        letter-spacing: 1.2px;
-    }
-
-    .visual-message {
-        top: 108px;
-        left: 25px;
-    }
-
-    .visual-kicker {
-        font-size: 7px;
-    }
-
-    .visual-message h2 {
-        font-size: 24px;
-    }
-
-    .visual-message h2 br:nth-of-type(2) {
-        display: none;
-    }
-
-    .visual-message p {
-        display: none;
-    }
-
-    .journey-scene {
-        width: 60%;
-
-        height: 100%;
-
-        right: -4%;
-
-        bottom: -12%;
-    }
-
-    .journey-ring {
-        width: 220px;
-        height: 300px;
-    }
-
-    .workflow-card {
-        display: none;
-    }
-
-    .visual-motto {
-        left: 25px;
-        bottom: 20px;
-
-        font-size: 7px;
-    }
-
-    .tasktide-login-area {
-        width: 100%;
-
-        min-height: calc(100vh - 270px);
-
-        height: auto;
-
-        padding:
-            24px
-            15px;
-    }
-
-    .login-card {
-        width: min(440px, 100%);
-
         padding:
             30px
-            22px
-            27px;
-    }
-}
+            20px
+            26px;
 
-
-/* =========================================================
-   SMALL MOBILE
-   ========================================================= */
-
-@media (max-width: 420px) {
-
-    .tasktide-visual {
-        height: 235px;
-
-        min-height: 235px;
+        border-radius: 17px;
     }
 
-    .visual-message {
-        top: 100px;
+    .card-brand .brand-name {
+        font-size: 32px;
     }
 
-    .visual-message h2 {
-        font-size: 21px;
-    }
-
-    .tasktide-login-area {
-        min-height: calc(100vh - 235px);
-
-        padding:
-            15px
-            10px;
-    }
-
-    .login-card {
-        padding:
-            27px
-            18px
-            23px;
-
-        border-radius: 19px;
-    }
-
-    .login-brand-name {
-        font-size: 25px;
-    }
-
-    .login-heading h1 {
-        font-size: 25px;
+    .login-heading h2 {
+        font-size: 26px;
     }
 
     .login-input {
         height: 50px;
     }
 
-    .login-submit {
-        height: 50px;
+    .login-options {
+        margin-left: 2px;
+        margin-right: 2px;
     }
 }
