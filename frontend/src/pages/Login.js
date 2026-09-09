@@ -1,14 +1,21 @@
+// src/pages/Login.js
+
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 
 import {
-    MailOutlined,
+    UserOutlined,
     LockOutlined,
     EyeOutlined,
     EyeInvisibleOutlined,
     ArrowRightOutlined,
-    UserAddOutlined
+    UserAddOutlined,
+    FolderOutlined,
+    CalendarOutlined,
+    CheckSquareOutlined,
+    BarChartOutlined,
+    TeamOutlined
 } from "@ant-design/icons";
 
 import api from "../services/api";
@@ -17,20 +24,17 @@ import { login } from "../store/authSlice";
 import "../styles/Auth.css";
 
 export default function Login() {
-
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const [showPassword, setShowPassword] = useState(false);
     const [rememberMe, setRememberMe] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
     const handleLogin = async (event) => {
-
         event.preventDefault();
 
         setError("");
@@ -41,7 +45,6 @@ export default function Login() {
         }
 
         try {
-
             setLoading(true);
 
             const response = await api.post("/auth/login", {
@@ -79,206 +82,222 @@ export default function Login() {
             );
 
             alert("Login successful!");
-
             navigate("/dashboard");
-
         } catch (err) {
-
             console.error("Login error:", err);
 
             setError(
                 err.response?.data?.message ||
                 "Invalid email or password."
             );
-
         } finally {
-
             setLoading(false);
-
         }
     };
 
     return (
+        <div className="tasktide-auth-page">
 
-        <div className="tasktide-login-page">
+            {/* ==================================================
+                LEFT CREATIVE WORKFLOW AREA
+            ================================================== */}
 
-            {/* =================================================
-                LEFT CINEMATIC SIDE
-            ================================================= */}
+            <section className="tasktide-visual">
 
-            <section className="login-visual">
+                <div className="visual-glow visual-glow-one" />
+                <div className="visual-glow visual-glow-two" />
 
-                <div className="visual-overlay" />
+                {/* BRAND */}
 
-                <div className="visual-content">
+                <div className="visual-brand">
 
-                    {/* BRAND */}
-
-                    <div className="visual-brand">
-
-                        <div className="wave-logo">
-                            <span />
-                            <span />
-                            <span />
-                        </div>
-
-                        <div>
-
-                            <div className="brand-name">
-                                Task<span>Tide</span>
-                            </div>
-
-                            <div className="brand-subtitle">
-                                Agile Workflow Orchestrator
-                            </div>
-
-                        </div>
-
+                    <div className="brand-wave">
+                        <span />
+                        <span />
+                        <span />
                     </div>
 
-
-                    {/* HERO TEXT */}
-
-                    <div className="visual-hero">
-
-                        <div className="hero-kicker">
-                            PLAN&nbsp;&nbsp;·&nbsp;&nbsp;TRACK&nbsp;&nbsp;·&nbsp;&nbsp;
-                            COLLABORATE&nbsp;&nbsp;·&nbsp;&nbsp;DELIVER
+                    <div>
+                        <div className="brand-name">
+                            Task<span>Tide</span>
                         </div>
 
-                        <h1>
-                            Your ideas deserve
-                            <br />
-                            a <span>better workflow.</span>
-                        </h1>
-
-                        <p>
-                            TaskTide brings your projects, sprints,
-                            tasks, teams and insights — all in one place.
-                        </p>
-
+                        <div className="brand-tagline">
+                            Agile Workflow Orchestrator
+                        </div>
                     </div>
 
-
-                    {/* DECORATIVE FLOW */}
-
-                    <div className="workflow-points">
-
-                        <div className="flow-card flow-project">
-
-                            <div className="flow-icon">
-                                ◈
-                            </div>
-
-                            <div>
-                                <strong>Projects</strong>
-                                <small>Organize &amp; plan</small>
-                            </div>
-
-                            <ArrowRightOutlined />
-
-                        </div>
+                </div>
 
 
-                        <div className="flow-card flow-sprint">
+                {/* HERO MESSAGE */}
 
-                            <div className="flow-icon">
-                                ✓
-                            </div>
+                <div className="visual-message">
 
-                            <div>
-                                <strong>Sprints</strong>
-                                <small>Track progress</small>
-                            </div>
+                    <span className="visual-kicker">
+                        SMARTER WORKFLOW
+                    </span>
 
-                            <ArrowRightOutlined />
+                    <h2>
+                        Your workflow
+                        <br />
+                        deserves a
+                        <br />
+                        <span>better tomorrow.</span>
+                    </h2>
 
-                        </div>
+                    <div className="visual-line" />
 
+                    <p>
+                        Plan with clarity.
+                        <br />
+                        Execute with confidence.
+                    </p>
 
-                        <div className="flow-card flow-team">
-
-                            <div className="flow-icon">
-                                ●●
-                            </div>
-
-                            <div>
-                                <strong>Teams</strong>
-                                <small>Work together</small>
-                            </div>
-
-                            <ArrowRightOutlined />
-
-                        </div>
+                </div>
 
 
-                        <div className="flow-card flow-report">
+                {/* ==================================================
+                    ABSTRACT JOURNEY
+                ================================================== */}
 
-                            <div className="flow-icon">
-                                ▮▮▮
-                            </div>
+                <div className="journey-scene">
 
-                            <div>
-                                <strong>Reports</strong>
-                                <small>Gain insights</small>
-                            </div>
+                    <div className="sun" />
 
-                            <ArrowRightOutlined />
+                    <div className="mountain mountain-back" />
+                    <div className="mountain mountain-front" />
 
-                        </div>
+                    <div className="journey-ring" />
 
+                    <div className="journey-road road-one" />
+                    <div className="journey-road road-two" />
+
+                    <div className="journey-person">
+                        <div className="person-head" />
+                        <div className="person-body" />
+                        <div className="person-leg left" />
+                        <div className="person-leg right" />
                     </div>
 
+                </div>
 
-                    {/* BOTTOM */}
 
-                    <div className="visual-bottom">
+                {/* ==================================================
+                    FLOATING WORKFLOW CARDS
+                ================================================== */}
 
-                        <span>Plan</span>
-                        <i>•</i>
-                        <span>Track</span>
-                        <i>•</i>
-                        <span>Collaborate</span>
-                        <i>•</i>
-                        <span>Deliver</span>
-
+                <div className="workflow-card workflow-projects">
+                    <div className="workflow-icon">
+                        <FolderOutlined />
                     </div>
 
+                    <div>
+                        <strong>Projects</strong>
+                        <span>Plan & Organize</span>
+                    </div>
+
+                    <ArrowRightOutlined className="workflow-arrow" />
+                </div>
+
+
+                <div className="workflow-card workflow-sprints">
+                    <div className="workflow-icon">
+                        <CalendarOutlined />
+                    </div>
+
+                    <div>
+                        <strong>Sprints</strong>
+                        <span>Iterate & Improve</span>
+                    </div>
+
+                    <ArrowRightOutlined className="workflow-arrow" />
+                </div>
+
+
+                <div className="workflow-card workflow-tasks">
+                    <div className="workflow-icon">
+                        <CheckSquareOutlined />
+                    </div>
+
+                    <div>
+                        <strong>Tasks</strong>
+                        <span>Assign & Track</span>
+                    </div>
+
+                    <ArrowRightOutlined className="workflow-arrow" />
+                </div>
+
+
+                <div className="workflow-card workflow-reports">
+                    <div className="workflow-icon">
+                        <BarChartOutlined />
+                    </div>
+
+                    <div>
+                        <strong>Reports</strong>
+                        <span>Gain Insights</span>
+                    </div>
+
+                    <ArrowRightOutlined className="workflow-arrow" />
+                </div>
+
+
+                <div className="workflow-card workflow-teams">
+                    <div className="workflow-icon">
+                        <TeamOutlined />
+                    </div>
+
+                    <div>
+                        <strong>Teams</strong>
+                        <span>Build Together</span>
+                    </div>
+
+                    <ArrowRightOutlined className="workflow-arrow" />
+                </div>
+
+
+                {/* ==================================================
+                    BOTTOM MOTTO
+                ================================================== */}
+
+                <div className="visual-motto">
+                    <span>PLAN</span>
+                    <i />
+                    <span>EXECUTE</span>
+                    <i />
+                    <span>SUCCEED</span>
                 </div>
 
             </section>
 
 
-            {/* =================================================
-                RIGHT LOGIN SIDE
-            ================================================= */}
+            {/* ==================================================
+                RIGHT LOGIN AREA
+            ================================================== */}
 
-            <section className="login-form-area">
+            <section className="tasktide-login-area">
 
                 <div className="login-card">
 
-                    {/* CARD BRAND */}
+                    {/* LOGIN LOGO */}
 
-                    <div className="card-brand">
+                    <div className="login-logo">
 
-                        <div className="wave-logo small">
-
+                        <div className="login-wave">
                             <span />
                             <span />
                             <span />
-
                         </div>
 
                         <div>
-
-                            <div className="brand-name">
+                            <div className="login-brand-name">
                                 Task<span>Tide</span>
                             </div>
 
-                            <div className="brand-subtitle">
+                            <div className="login-brand-subtitle">
                                 Agile Workflow Orchestrator
                             </div>
-
                         </div>
 
                     </div>
@@ -288,14 +307,12 @@ export default function Login() {
 
                     <div className="login-heading">
 
-                        <h2>
-                            Welcome Back
-                        </h2>
+                        <h1>Welcome Back</h1>
 
                         <p>
-                            Sign in to continue your journey
+                            Sign in to your account and continue
                             <br />
-                            towards greater productivity.
+                            your project journey.
                         </p>
 
                     </div>
@@ -304,7 +321,7 @@ export default function Login() {
                     {/* FORM */}
 
                     <form
-                        className="tasktide-login-form"
+                        className="login-form"
                         onSubmit={handleLogin}
                     >
 
@@ -312,12 +329,12 @@ export default function Login() {
 
                         <div className="login-input">
 
-                            <MailOutlined />
+                            <UserOutlined />
 
                             <input
                                 type="email"
-                                placeholder="Username or Email"
                                 value={email}
+                                placeholder="Username or Email"
                                 onChange={(event) => {
                                     setEmail(event.target.value);
                                     setError("");
@@ -340,8 +357,8 @@ export default function Login() {
                                         ? "text"
                                         : "password"
                                 }
-                                placeholder="Password"
                                 value={password}
+                                placeholder="Password"
                                 onChange={(event) => {
                                     setPassword(event.target.value);
                                     setError("");
@@ -351,11 +368,9 @@ export default function Login() {
 
                             <button
                                 type="button"
-                                className="eye-button"
+                                className="password-toggle"
                                 onClick={() =>
-                                    setShowPassword(
-                                        !showPassword
-                                    )
+                                    setShowPassword(!showPassword)
                                 }
                                 aria-label={
                                     showPassword
@@ -363,13 +378,11 @@ export default function Login() {
                                         : "Show password"
                                 }
                             >
-
                                 {showPassword ? (
                                     <EyeInvisibleOutlined />
                                 ) : (
                                     <EyeOutlined />
                                 )}
-
                             </button>
 
                         </div>
@@ -388,7 +401,7 @@ export default function Login() {
 
                         <div className="login-options">
 
-                            <label>
+                            <label className="remember-option">
 
                                 <input
                                     type="checkbox"
@@ -400,16 +413,14 @@ export default function Login() {
                                     }
                                 />
 
-                                <span>
-                                    Remember me
-                                </span>
+                                <span>Remember me</span>
 
                             </label>
 
 
                             <button
                                 type="button"
-                                className="forgot-link"
+                                className="forgot-button"
                                 onClick={() =>
                                     alert(
                                         "Password recovery will be available soon."
@@ -426,7 +437,7 @@ export default function Login() {
 
                         <button
                             type="submit"
-                            className="login-button"
+                            className="login-submit"
                             disabled={loading}
                         >
 
@@ -448,13 +459,15 @@ export default function Login() {
                         <div className="login-divider">
 
                             <span />
+
                             <em>OR</em>
+
                             <span />
 
                         </div>
 
 
-                        {/* REGISTER */}
+                        {/* CREATE ACCOUNT */}
 
                         <Link
                             to="/register"
@@ -470,9 +483,13 @@ export default function Login() {
                         </Link>
 
 
-                        <div className="register-text">
+                        {/* REGISTER */}
 
-                            Don't have an account?
+                        <div className="register-prompt">
+
+                            <span>
+                                Don't have an account?
+                            </span>
 
                             <Link to="/register">
                                 Register
