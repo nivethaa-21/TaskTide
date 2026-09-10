@@ -1,6 +1,5 @@
 import React from "react";
 import {
-    SearchOutlined,
     LogoutOutlined,
     UserOutlined
 } from "@ant-design/icons";
@@ -55,7 +54,6 @@ export default function Navbar() {
         }
 
         return "Workspace";
-
     };
 
 
@@ -71,7 +69,6 @@ export default function Navbar() {
         localStorage.removeItem("user");
 
         navigate("/login");
-
     };
 
 
@@ -79,8 +76,7 @@ export default function Navbar() {
        USER
        ===================================================== */
 
-    const storedUser =
-        localStorage.getItem("user");
+    const storedUser = localStorage.getItem("user");
 
     let currentUser = null;
 
@@ -115,7 +111,6 @@ export default function Navbar() {
     return (
 
         <header className="tasktide-navbar">
-
 
             {/* =================================================
                BRAND
@@ -171,28 +166,6 @@ export default function Navbar() {
                ================================================= */}
 
             <div className="tasktide-navbar-right">
-
-
-                {/* Search */}
-
-                <button
-                    className="tasktide-search-button"
-                    onClick={() => navigate("/projects")}
-                    title="Search workspace"
-                >
-
-                    <SearchOutlined />
-
-                    <span>
-                        Search workspace
-                    </span>
-
-                    <kbd>
-                        /
-                    </kbd>
-
-                </button>
-
 
                 {/* User */}
 
