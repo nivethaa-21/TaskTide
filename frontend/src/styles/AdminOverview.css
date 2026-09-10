@@ -1,0 +1,650 @@
+/* =========================================================
+   TASKTIDE — ADMIN OVERVIEW
+   Aubergine • Dusty Rose • Champagne
+   ========================================================= */
+
+.overview-page {
+    min-height: 100%;
+    padding: 28px 34px 40px;
+    background: #faf6f2;
+    color: #3d2437;
+}
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+
+.overview-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 22px;
+}
+
+.overview-kicker {
+    display: inline-block;
+    color: #987687;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.overview-intro h1 {
+    margin: 10px 0 7px;
+    color: #371b32;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -1.4px;
+    line-height: 1.05;
+}
+
+.overview-intro p {
+    margin: 0;
+    color: #88727e;
+    font-size: 13px;
+}
+
+.overview-admin-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid #d9c2cc;
+    border-radius: 9px;
+    background: #fffaf7;
+    color: #633e52;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.overview-admin-link:hover {
+    background: #ead7df;
+    border-color: #bd94a6;
+}
+
+/* =========================================================
+   COMMAND STRIP
+   ========================================================= */
+
+.overview-command {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    overflow: hidden;
+    margin-bottom: 17px;
+    border: 1px solid #e7d8dc;
+    border-radius: 15px;
+    background: #fffaf7;
+    box-shadow: 0 7px 24px rgba(62, 31, 50, 0.045);
+}
+
+.command-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 88px;
+    padding: 16px 20px;
+}
+
+.command-item + .command-item {
+    border-left: 1px solid #eee2e5;
+}
+
+.command-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #ead7df;
+    color: #70455b;
+    font-size: 15px;
+}
+
+.command-item small {
+    display: block;
+    margin-bottom: 5px;
+    color: #9a7c8a;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.command-item strong {
+    color: #42243a;
+    font-size: 22px;
+}
+
+/* =========================================================
+   MAIN GRID
+   ========================================================= */
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.75fr);
+    gap: 17px;
+    margin-bottom: 17px;
+}
+
+.overview-projects,
+.overview-delivery {
+    border: 1px solid #e7d8dc;
+    border-radius: 16px;
+    background: #fffaf7;
+    box-shadow: 0 7px 24px rgba(62, 31, 50, 0.045);
+}
+
+.overview-projects {
+    padding: 21px;
+}
+
+.overview-delivery {
+    padding: 21px;
+}
+
+/* =========================================================
+   SECTION HEAD
+   ========================================================= */
+
+.overview-section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.overview-section-head span {
+    display: block;
+    margin-bottom: 5px;
+    color: #9a7c8a;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.overview-section-head h2 {
+    margin: 0;
+    color: #43243a;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.overview-section-head > svg {
+    color: #95687e;
+    font-size: 17px;
+}
+
+.overview-section-head button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    background: transparent;
+    color: #71465b;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+/* =========================================================
+   PROJECT LIST
+   ========================================================= */
+
+.overview-project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.overview-project {
+    display: grid;
+    grid-template-columns: 38px minmax(120px, 1fr) minmax(130px, 0.8fr) 16px;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #eee2e4;
+    border-radius: 10px;
+    background: #fcf8f5;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.overview-project:hover {
+    border-color: #c7a1b0;
+    background: #f9efef;
+    transform: translateX(2px);
+}
+
+.project-number {
+    color: #a17c8c;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.project-info {
+    min-width: 0;
+}
+
+.project-info strong {
+    display: block;
+    overflow: hidden;
+    color: #47273d;
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.project-info span {
+    display: block;
+    margin-top: 3px;
+    color: #99828c;
+    font-size: 9px;
+}
+
+.project-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.project-progress-bar {
+    flex: 1;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #e9dfe2;
+}
+
+.project-progress-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #805269;
+    transition: width 0.4s ease;
+}
+
+.project-progress-wrap strong {
+    min-width: 29px;
+    color: #694257;
+    font-size: 9px;
+    text-align: right;
+}
+
+.overview-project > svg {
+    color: #a17a8d;
+    font-size: 10px;
+}
+
+/* =========================================================
+   EMPTY
+   ========================================================= */
+
+.overview-empty {
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #d8c3cc;
+    border-radius: 11px;
+    background: #fcf8f5;
+    color: #947b87;
+}
+
+.overview-empty svg {
+    margin-bottom: 8px;
+    font-size: 23px;
+}
+
+.overview-empty p {
+    margin: 0;
+    font-size: 10px;
+}
+
+/* =========================================================
+   DELIVERY / RHYTHM
+   ========================================================= */
+
+.rhythm-circle {
+    width: 155px;
+    height: 155px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px auto 17px;
+    border: 12px solid #ead7df;
+    border-top-color: #795069;
+    border-right-color: #956a7e;
+    border-radius: 50%;
+}
+
+.rhythm-circle > div {
+    text-align: center;
+}
+
+.rhythm-circle strong {
+    display: block;
+    color: #42243a;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.rhythm-circle span {
+    display: block;
+    margin-top: 6px;
+    color: #927986;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.rhythm-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #eee2e5;
+}
+
+.rhythm-summary div {
+    padding: 12px 5px;
+    text-align: center;
+}
+
+.rhythm-summary div + div {
+    border-left: 1px solid #eee2e5;
+}
+
+.rhythm-summary span {
+    display: block;
+    color: #967f89;
+    font-size: 8px;
+}
+
+.rhythm-summary strong {
+    display: block;
+    margin-top: 4px;
+    color: #4a2a40;
+    font-size: 16px;
+}
+
+/* =========================================================
+   LOWER AREA
+   ========================================================= */
+
+.overview-lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.7fr);
+    gap: 17px;
+}
+
+/* =========================================================
+   SIGNAL CARD
+   ========================================================= */
+
+.signal-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 125px;
+    padding: 20px;
+    border: 1px solid #e7d8dc;
+    border-radius: 16px;
+    background: #4a2b40;
+    color: #fffaf7;
+    box-shadow: 0 8px 25px rgba(62, 31, 50, 0.09);
+}
+
+.signal-icon {
+    width: 45px;
+    height: 45px;
+    flex: 0 0 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #ead7df;
+    color: #623c51;
+    font-size: 18px;
+}
+
+.signal-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.signal-content > span {
+    display: block;
+    margin-bottom: 6px;
+    color: #d9beca;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.signal-content h2 {
+    margin: 0;
+    color: #fffaf7;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.signal-content p {
+    margin: 6px 0 0;
+    color: #d8c4cc;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.signal-card > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 9px 11px;
+    border: 1px solid #8c687b;
+    border-radius: 8px;
+    background: transparent;
+    color: #fffaf7;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.signal-card > button:hover {
+    background: #654054;
+}
+
+/* =========================================================
+   TEAM SNAPSHOT
+   ========================================================= */
+
+.team-snapshot {
+    padding: 20px;
+    border: 1px solid #e7d8dc;
+    border-radius: 16px;
+    background: #fffaf7;
+    box-shadow: 0 7px 24px rgba(62, 31, 50, 0.045);
+}
+
+.team-snapshot > span {
+    display: block;
+    margin-bottom: 16px;
+    color: #9a7c8a;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.team-counts {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 17px;
+}
+
+.team-counts strong {
+    display: block;
+    color: #43243a;
+    font-size: 25px;
+}
+
+.team-counts small {
+    display: block;
+    margin-top: 3px;
+    color: #927b86;
+    font-size: 9px;
+}
+
+.team-snapshot button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid #ddc9d1;
+    border-radius: 8px;
+    background: #fbf5f2;
+    color: #633e52;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.team-snapshot button:hover {
+    background: #ead7df;
+}
+
+/* =========================================================
+   NON ADMIN
+   ========================================================= */
+
+.overview-simple {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.overview-simple h2 {
+    margin: 0;
+    color: #43243a;
+}
+
+.overview-simple p {
+    color: #8c7782;
+    font-size: 13px;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1050px) {
+    .overview-grid,
+    .overview-lower {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 850px) {
+    .overview-page {
+        padding: 22px 20px 35px;
+    }
+
+    .overview-command {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .command-item:nth-child(3) {
+        border-left: none;
+        border-top: 1px solid #eee2e5;
+    }
+
+    .command-item:nth-child(4) {
+        border-top: 1px solid #eee2e5;
+    }
+
+    .overview-intro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .overview-admin-link {
+        align-self: flex-start;
+    }
+}
+
+@media (max-width: 620px) {
+    .overview-page {
+        padding: 18px 14px 30px;
+    }
+
+    .overview-intro h1 {
+        font-size: 30px;
+    }
+
+    .overview-command {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .command-item {
+        padding: 13px;
+    }
+
+    .overview-project {
+        grid-template-columns: 30px minmax(100px, 1fr) 80px 12px;
+        gap: 8px;
+    }
+
+    .project-progress-wrap {
+        gap: 4px;
+    }
+
+    .signal-card {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .signal-card > button {
+        margin-left: 61px;
+    }
+}
+
+@media (max-width: 430px) {
+    .overview-command {
+        grid-template-columns: 1fr;
+    }
+
+    .command-item + .command-item {
+        border-left: none;
+        border-top: 1px solid #eee2e5;
+    }
+
+    .overview-project {
+        grid-template-columns: 28px 1fr 12px;
+    }
+
+    .project-progress-wrap {
+        grid-column: 2 / 3;
+    }
+
+    .overview-project > svg {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .rhythm-circle {
+        width: 135px;
+        height: 135px;
+    }
+
+    .signal-card > button {
+        margin-left: 0;
+    }
+}
