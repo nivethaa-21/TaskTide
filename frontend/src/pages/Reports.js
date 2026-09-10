@@ -4,6 +4,7 @@ import React, {
     useMemo,
     useState
 } from "react";
+
 import {
     BarChartOutlined,
     CheckCircleOutlined,
@@ -88,7 +89,10 @@ export default function Reports() {
                     : []
             );
         } catch (error) {
-            console.error("Reports loading error:", error);
+            console.error(
+                "Reports loading error:",
+                error
+            );
 
             alert(
                 error?.response?.data?.message ||
@@ -123,9 +127,9 @@ export default function Reports() {
 
             const monthMatch =
                 !selectedMonth ||
-                String(task?.dueDate || "").startsWith(
-                    selectedMonth
-                );
+                String(
+                    task?.dueDate || ""
+                ).startsWith(selectedMonth);
 
             return (
                 projectMatch &&
@@ -148,7 +152,8 @@ export default function Reports() {
         ).length;
 
         const inProgress = filteredTasks.filter(
-            (task) => task.status === "IN_PROGRESS"
+            (task) =>
+                task.status === "IN_PROGRESS"
         ).length;
 
         const review = filteredTasks.filter(
@@ -194,7 +199,8 @@ export default function Reports() {
             key: status,
             label: STATUS_LABELS[status],
             count: filteredTasks.filter(
-                (task) => task.status === status
+                (task) =>
+                    task.status === status
             ).length
         }));
     }, [filteredTasks]);
@@ -231,7 +237,8 @@ export default function Reports() {
                 };
             })
             .filter(
-                (project) => project.total > 0
+                (project) =>
+                    project.total > 0
             );
     }, [projects, filteredTasks]);
 
@@ -267,7 +274,8 @@ export default function Reports() {
                 };
             })
             .filter(
-                (sprint) => sprint.total > 0
+                (sprint) =>
+                    sprint.total > 0
             );
     }, [sprints, filteredTasks]);
 
@@ -279,24 +287,9 @@ export default function Reports() {
         return Math.max(
             8,
             Math.round(
-                (count / statistics.total) * 150
+                (count / statistics.total) *
+                    150
             )
-        );
-    };
-
-    const getProjectName = (task) => {
-        return (
-            task?.sprint?.project?.name ||
-            "Unknown project"
-        );
-    };
-
-    const getAssignedName = (task) => {
-        return (
-            task?.assignedTo?.fullName ||
-            task?.assignedTo?.username ||
-            task?.assignedTo?.email ||
-            "Unassigned"
         );
     };
 
@@ -339,6 +332,7 @@ export default function Reports() {
             <section className="reports-filter-bar">
 
                 <div className="filter-heading">
+
                     <BarChartOutlined />
 
                     <div>
@@ -350,6 +344,7 @@ export default function Reports() {
                             Adjust the view using live project data.
                         </span>
                     </div>
+
                 </div>
 
 
@@ -361,21 +356,26 @@ export default function Reports() {
                             setSelectedProject(
                                 e.target.value
                             );
-                            setSelectedSprint("ALL");
+
+                            setSelectedSprint(
+                                "ALL"
+                            );
                         }}
                     >
                         <option value="ALL">
                             All Projects
                         </option>
 
-                        {projects.map((project) => (
-                            <option
-                                key={project.id}
-                                value={project.id}
-                            >
-                                {project.name}
-                            </option>
-                        ))}
+                        {projects.map(
+                            (project) => (
+                                <option
+                                    key={project.id}
+                                    value={project.id}
+                                >
+                                    {project.name}
+                                </option>
+                            )
+                        )}
                     </select>
 
 
@@ -403,14 +403,20 @@ export default function Reports() {
                                             selectedProject
                                         )
                             )
-                            .map((sprint) => (
-                                <option
-                                    key={sprint.id}
-                                    value={sprint.id}
-                                >
-                                    {sprint.name}
-                                </option>
-                            ))}
+                            .map(
+                                (sprint) => (
+                                    <option
+                                        key={
+                                            sprint.id
+                                        }
+                                        value={
+                                            sprint.id
+                                        }
+                                    >
+                                        {sprint.name}
+                                    </option>
+                                )
+                            )}
                     </select>
 
 
@@ -428,6 +434,8 @@ export default function Reports() {
 
             </section>
 
+
+            {/* LOADING */}
 
             {loading ? (
                 <div className="reports-loading">
@@ -448,7 +456,7 @@ export default function Reports() {
             ) : (
                 <>
 
-                    {/* KPI ROW */}
+                    {/* KPI */}
 
                     <section className="reports-kpi-grid">
 
@@ -488,7 +496,8 @@ export default function Reports() {
                             </strong>
 
                             <small>
-                                {statistics.completion}% completion
+                                {statistics.completion}%
+                                completion
                             </small>
 
                         </div>
@@ -538,7 +547,7 @@ export default function Reports() {
                     </section>
 
 
-                    {/* MAIN ANALYTICS */}
+                    {/* ANALYTICS */}
 
                     <section className="reports-main-grid">
 
@@ -571,11 +580,15 @@ export default function Reports() {
                                     (item) => (
                                         <div
                                             className="status-bar-item"
-                                            key={item.key}
+                                            key={
+                                                item.key
+                                            }
                                         >
 
                                             <div className="bar-value">
-                                                {item.count}
+                                                {
+                                                    item.count
+                                                }
                                             </div>
 
                                             <div className="bar-track">
@@ -592,7 +605,9 @@ export default function Reports() {
                                             </div>
 
                                             <span>
-                                                {item.label}
+                                                {
+                                                    item.label
+                                                }
                                             </span>
 
                                         </div>
@@ -638,7 +653,9 @@ export default function Reports() {
                                     </div>
 
                                     <strong>
-                                        {statistics.high}
+                                        {
+                                            statistics.high
+                                        }
                                     </strong>
 
                                 </div>
@@ -655,7 +672,9 @@ export default function Reports() {
                                     </div>
 
                                     <strong>
-                                        {statistics.medium}
+                                        {
+                                            statistics.medium
+                                        }
                                     </strong>
 
                                 </div>
@@ -672,7 +691,9 @@ export default function Reports() {
                                     </div>
 
                                     <strong>
-                                        {statistics.low}
+                                        {
+                                            statistics.low
+                                        }
                                     </strong>
 
                                 </div>
@@ -720,9 +741,11 @@ export default function Reports() {
                         </div>
 
 
-                        {projectProgress.length === 0 ? (
+                        {projectProgress.length ===
+                        0 ? (
                             <div className="reports-empty">
-                                No project task data is available for this filter.
+                                No project task data is
+                                available for this filter.
                             </div>
                         ) : (
                             <div className="project-report-list">
@@ -731,18 +754,29 @@ export default function Reports() {
                                     (project) => (
                                         <div
                                             className="project-report-row"
-                                            key={project.id}
+                                            key={
+                                                project.id
+                                            }
                                         >
 
                                             <div className="project-report-name">
 
                                                 <strong>
-                                                    {project.name}
+                                                    {
+                                                        project.name
+                                                    }
                                                 </strong>
 
                                                 <span>
-                                                    {project.completed} of{" "}
-                                                    {project.total} tasks completed
+                                                    {
+                                                        project.completed
+                                                    }{" "}
+                                                    of{" "}
+                                                    {
+                                                        project.total
+                                                    }{" "}
+                                                    tasks
+                                                    completed
                                                 </span>
 
                                             </div>
@@ -761,7 +795,10 @@ export default function Reports() {
 
 
                                             <strong className="project-percentage">
-                                                {project.percentage}%
+                                                {
+                                                    project.percentage
+                                                }
+                                                %
                                             </strong>
 
                                         </div>
@@ -774,9 +811,11 @@ export default function Reports() {
                     </section>
 
 
-                    {/* SPRINT OVERVIEW */}
+                    {/* BOTTOM */}
 
                     <section className="reports-bottom-grid">
+
+                        {/* SPRINT */}
 
                         <div className="report-panel sprint-report-panel">
 
@@ -797,9 +836,11 @@ export default function Reports() {
                             </div>
 
 
-                            {sprintOverview.length === 0 ? (
+                            {sprintOverview.length ===
+                            0 ? (
                                 <div className="reports-empty">
-                                    No sprint data is available.
+                                    No sprint data is
+                                    available.
                                 </div>
                             ) : (
                                 <div className="sprint-report-list">
@@ -808,20 +849,28 @@ export default function Reports() {
                                         (sprint) => (
                                             <div
                                                 className="sprint-report-item"
-                                                key={sprint.id}
+                                                key={
+                                                    sprint.id
+                                                }
                                             >
 
                                                 <div className="sprint-report-top">
 
                                                     <strong>
-                                                        {sprint.name}
+                                                        {
+                                                            sprint.name
+                                                        }
                                                     </strong>
 
                                                     <span>
-                                                        {sprint.percentage}%
+                                                        {
+                                                            sprint.percentage
+                                                        }
+                                                        %
                                                     </span>
 
                                                 </div>
+
 
                                                 <div className="sprint-mini-track">
 
@@ -833,9 +882,16 @@ export default function Reports() {
 
                                                 </div>
 
+
                                                 <small>
-                                                    {sprint.completed} /{" "}
-                                                    {sprint.total} completed
+                                                    {
+                                                        sprint.completed
+                                                    }{" "}
+                                                    /{" "}
+                                                    {
+                                                        sprint.total
+                                                    }{" "}
+                                                    completed
                                                 </small>
 
                                             </div>
@@ -848,7 +904,7 @@ export default function Reports() {
                         </div>
 
 
-                        {/* WORKSPACE SNAPSHOT */}
+                        {/* WORKSPACE */}
 
                         <div className="report-panel workspace-panel">
 
@@ -873,7 +929,9 @@ export default function Reports() {
 
                                 <div>
                                     <strong>
-                                        {projects.length}
+                                        {
+                                            projects.length
+                                        }
                                     </strong>
 
                                     <span>
@@ -884,7 +942,9 @@ export default function Reports() {
 
                                 <div>
                                     <strong>
-                                        {sprints.length}
+                                        {
+                                            sprints.length
+                                        }
                                     </strong>
 
                                     <span>
@@ -895,7 +955,9 @@ export default function Reports() {
 
                                 <div>
                                     <strong>
-                                        {users.length}
+                                        {
+                                            users.length
+                                        }
                                     </strong>
 
                                     <span>
@@ -906,7 +968,9 @@ export default function Reports() {
 
                                 <div>
                                     <strong>
-                                        {tasks.length}
+                                        {
+                                            tasks.length
+                                        }
                                     </strong>
 
                                     <span>
@@ -922,9 +986,11 @@ export default function Reports() {
                                 <CheckCircleOutlined />
 
                                 <p>
-                                    Report values are calculated
-                                    directly from your current
-                                    backend workspace data.
+                                    Report values are
+                                    calculated directly
+                                    from your current
+                                    backend workspace
+                                    data.
                                 </p>
 
                             </div>
