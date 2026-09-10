@@ -1,67 +1,43 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-    Button,
-    Form,
-    Input,
-    Modal,
-    Select,
-    Spin,
-    Tag,
-    message
-} from "antd";
-import {
-    ArrowLeftOutlined,
-    DeleteOutlined,
-    EditOutlined,
-    PlusOutlined,
-    ReloadOutlined,
+    UserOutlined,
     SearchOutlined,
-    TeamOutlined
+    ReloadOutlined,
+    PlusOutlined,
+    EditOutlined,
+    DeleteOutlined,
+    TeamOutlined,
+    SafetyOutlined,
+    CrownOutlined
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
 
 import api from "../services/api";
 import "../styles/TeamManagement.css";
 
-const ROLE_OPTIONS = [
-    {
-        value: "ROLE_ADMIN",
-        label: "Admin"
-    },
-    {
-        value: "ROLE_MANAGER",
-        label: "Manager"
-    },
-    {
-        value: "ROLE_MEMBER",
-        label: "Member"
-    }
-];
+const EMPTY_FORM = {
+    fullName: "",
+    username: "",
+    email: "",
+    password: "",
+    role: "MEMBER"
+};
 
 export default function TeamManagement() {
-    const navigate = useNavigate();
-
     const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
-
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("ALL");
 
-    const [modalOpen, setModalOpen] = useState(false);
-    const [editingUser, setEditingUser] = useState(null);
+    const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
-    const [form] = Form.useForm();
+    const [modalOpen, setModalOpen] = useState(false);
+    const [editingUser, setEditingUser] = useState(null);
+    const [form, setForm] = useState(EMPTY_FORM);
 
-    const loadUsers = async (isRefresh = false) => {
-        if (isRefresh) {
-            setRefreshing(true);
-        } else {
-            setLoading(true);
-        }
-
+    const loadUsers = useCallback(async () => {
         try {
+            setLoading(true);
+
             const response = await api.get("/users");
 
             setUsers(
@@ -70,219 +46,159 @@ export default function TeamManagement() {
                     : []
             );
         } catch (error) {
-            console.error("Failed to load users:", error);
+            console.error("Team loading error:", error);
 
-            if (error.response?.status === 403) {
-                message.error(
-                    "You do not have permission to view team members."
-                );
-            } else {
-                message.error(
-                    "Unable to load team members."
-                );
-            }
+            alert(
+                error?.response?.data?.message ||
+                "Unable to load team members."
+            );
         } finally {
             setLoading(false);
-            setRefreshing(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         loadUsers();
-    }, []);
-
-    const getName = (user) => {
-        return (
-            user.fullName ||
-            user.username ||
-            user.name ||
-            user.email ||
-            "Unnamed User"
-        );
-    };
-
-    const getInitials = (user) => {
-        const name = getName(user).trim();
-
-        if (!name) {
-            return "U";
-        }
-
-        const parts = name.split(/\s+/);
-
-        if (parts.length === 1) {
-            return parts[0]
-                .substring(0, 2)
-                .toUpperCase();
-        }
-
-        return (
-            parts[0][0] +
-            parts[parts.length - 1][0]
-        ).toUpperCase();
-    };
-
-    const getRole = (user) => {
-        if (user.role) {
-            return user.role;
-        }
-
-        if (Array.isArray(user.roles) && user.roles.length > 0) {
-            return user.roles[0];
-        }
-
-        return "ROLE_MEMBER";
-    };
-
-    const getRoleLabel = (role) => {
-        const cleanRole = String(role)
-            .replace("ROLE_", "");
-
-        return (
-            cleanRole.charAt(0) +
-            cleanRole.slice(1).toLowerCase()
-        );
-    };
+    }, [loadUsers]);
 
     const filteredUsers = useMemo(() => {
-        const keyword = search
-            .trim()
-            .toLowerCase();
+        const value = search.trim().toLowerCase();
 
         return users.filter((user) => {
-            const name = getName(user).toLowerCase();
-            const username = String(
-                user.username || ""
-            ).toLowerCase();
-            const email = String(
-                user.email || ""
-            ).toLowerCase();
-
             const matchesSearch =
-                !keyword ||
-                name.includes(keyword) ||
-                username.includes(keyword) ||
-                email.includes(keyword);
+                !value ||
+                String(user?.fullName || "")
+                    .toLowerCase()
+                    .includes(value) ||
+                String(user?.username || "")
+                    .toLowerCase()
+                    .includes(value) ||
+                String(user?.email || "")
+                    .toLowerCase()
+                    .includes(value);
 
             const matchesRole =
                 roleFilter === "ALL" ||
-                getRole(user) === roleFilter;
+                String(user?.role || "")
+                    .toUpperCase() === roleFilter;
 
-            return (
-                matchesSearch &&
-                matchesRole
-            );
+            return matchesSearch && matchesRole;
         });
     }, [users, search, roleFilter]);
 
     const adminCount = users.filter(
         (user) =>
-            getRole(user) === "ROLE_ADMIN"
+            String(user?.role || "").toUpperCase() ===
+            "ADMIN"
     ).length;
 
     const managerCount = users.filter(
         (user) =>
-            getRole(user) === "ROLE_MANAGER"
+            String(user?.role || "").toUpperCase() ===
+            "MANAGER"
     ).length;
 
     const memberCount = users.filter(
         (user) =>
-            getRole(user) === "ROLE_MEMBER"
+            String(user?.role || "").toUpperCase() ===
+            "MEMBER"
     ).length;
 
     const openCreateModal = () => {
         setEditingUser(null);
-
-        form.resetFields();
-
-        form.setFieldsValue({
-            role: "ROLE_MEMBER"
-        });
-
+        setForm(EMPTY_FORM);
         setModalOpen(true);
     };
 
     const openEditModal = (user) => {
         setEditingUser(user);
 
-        form.setFieldsValue({
-            username: user.username || "",
-            fullName: user.fullName || "",
-            email: user.email || "",
+        setForm({
+            fullName: user?.fullName || "",
+            username: user?.username || "",
+            email: user?.email || "",
             password: "",
-            role: getRole(user)
+            role: user?.role || "MEMBER"
         });
 
         setModalOpen(true);
     };
 
     const closeModal = () => {
+        if (saving) return;
+
         setModalOpen(false);
         setEditingUser(null);
-        form.resetFields();
+        setForm(EMPTY_FORM);
     };
 
-    const handleSave = async (values) => {
-        setSaving(true);
+    const handleChange = (event) => {
+        const { name, value } = event.target;
+
+        setForm((current) => ({
+            ...current,
+            [name]: value
+        }));
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+
+        if (
+            !form.fullName.trim() ||
+            !form.username.trim() ||
+            !form.email.trim()
+        ) {
+            alert(
+                "Please fill in name, username and email."
+            );
+            return;
+        }
+
+        if (!editingUser && !form.password.trim()) {
+            alert("Please enter a password.");
+            return;
+        }
 
         try {
-            if (editingUser) {
-                const payload = {
-                    username: values.username,
-                    fullName: values.fullName,
-                    email: values.email,
-                    password:
-                        values.password ||
-                        editingUser.password ||
-                        "",
-                    role: values.role
-                };
+            setSaving(true);
 
+            const payload = {
+                fullName: form.fullName.trim(),
+                username: form.username.trim(),
+                email: form.email.trim(),
+                role: form.role
+            };
+
+            if (form.password.trim()) {
+                payload.password = form.password;
+            }
+
+            if (editingUser) {
                 await api.put(
                     `/users/${editingUser.id}`,
                     payload
                 );
 
-                message.success(
-                    "Team member updated successfully."
-                );
+                alert("Team member updated successfully.");
             } else {
-                const payload = {
-                    username: values.username,
-                    fullName: values.fullName,
-                    email: values.email,
-                    password: values.password,
-                    role: values.role
-                };
+                await api.post("/users", payload);
 
-                await api.post(
-                    "/users",
-                    payload
-                );
-
-                message.success(
-                    "Team member added successfully."
-                );
+                alert("Team member created successfully.");
             }
 
             closeModal();
             await loadUsers();
         } catch (error) {
-            console.error(
-                "Save user error:",
-                error
-            );
+            console.error("Team save error:", error);
 
-            if (error.response?.status === 403) {
-                message.error(
-                    "You do not have permission to modify team members."
-                );
-            } else if (error.response?.status === 400) {
-                message.error(
-                    "Please check the entered information."
+            if (error?.response?.status === 403) {
+                alert(
+                    "You do not have permission to perform this action."
                 );
             } else {
-                message.error(
+                alert(
+                    error?.response?.data?.message ||
                     "Unable to save team member."
                 );
             }
@@ -291,174 +207,235 @@ export default function TeamManagement() {
         }
     };
 
-    const handleDelete = (user) => {
-        Modal.confirm({
-            title: "Remove team member?",
-            content: `Remove ${getName(user)} from TaskTide?`,
-            okText: "Remove",
-            okType: "danger",
-            cancelText: "Cancel",
+    const handleDelete = async (user) => {
+        const confirmed = window.confirm(
+            `Delete ${user?.fullName || user?.username || "this user"}?`
+        );
 
-            async onOk() {
-                try {
-                    await api.delete(
-                        `/users/${user.id}`
-                    );
+        if (!confirmed) return;
 
-                    message.success(
-                        "Team member removed successfully."
-                    );
+        try {
+            await api.delete(`/users/${user.id}`);
 
-                    await loadUsers();
-                } catch (error) {
-                    console.error(
-                        "Delete user error:",
-                        error
-                    );
+            alert("Team member deleted successfully.");
 
-                    if (error.response?.status === 403) {
-                        message.error(
-                            "You do not have permission to remove team members."
-                        );
-                    } else {
-                        message.error(
-                            "Unable to remove team member."
-                        );
-                    }
-                }
+            await loadUsers();
+        } catch (error) {
+            console.error("Team delete error:", error);
+
+            if (error?.response?.status === 403) {
+                alert(
+                    "You do not have permission to delete users."
+                );
+            } else {
+                alert(
+                    error?.response?.data?.message ||
+                    "Unable to delete team member."
+                );
             }
-        });
+        }
     };
 
-    if (loading) {
-        return (
-            <div className="team-loading">
-                <Spin size="large" />
-                <p>Loading team workspace...</p>
-            </div>
-        );
-    }
+    const getInitials = (user) => {
+        const name =
+            user?.fullName ||
+            user?.username ||
+            user?.email ||
+            "U";
+
+        const parts = name
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        if (parts.length >= 2) {
+            return (
+                parts[0][0] +
+                parts[parts.length - 1][0]
+            ).toUpperCase();
+        }
+
+        return name.substring(0, 2).toUpperCase();
+    };
+
+    const getRoleClass = (role) => {
+        const value = String(role || "MEMBER")
+            .toLowerCase();
+
+        return `role-${value}`;
+    };
 
     return (
-        <div className="team-page">
+        <div className="tasktide-team-page">
 
-            <div className="team-header">
+            {/* HEADER */}
+
+            <div className="team-page-header">
 
                 <div className="team-heading">
 
-                    <Button
-                        type="text"
-                        icon={<ArrowLeftOutlined />}
-                        className="team-back-button"
-                        onClick={() =>
-                            navigate("/dashboard")
-                        }
-                    >
-                        Dashboard
-                    </Button>
+                    <div className="team-eyebrow">
+                        WORKSPACE PEOPLE
+                    </div>
 
-                    <span className="team-eyebrow">
-                        PEOPLE & COLLABORATION
-                    </span>
-
-                    <h1>Team Management</h1>
+                    <h1>
+                        Team Management
+                    </h1>
 
                     <p>
                         Manage the people who plan,
-                        build and deliver your projects.
+                        build and deliver work in
+                        your TaskTide workspace.
                     </p>
 
                 </div>
 
                 <div className="team-header-actions">
 
-                    <Button
-                        icon={<ReloadOutlined />}
-                        loading={refreshing}
-                        onClick={() =>
-                            loadUsers(true)
-                        }
+                    <button
+                        className="team-refresh-button"
+                        onClick={loadUsers}
+                        disabled={loading}
                     >
+                        <ReloadOutlined />
                         Refresh
-                    </Button>
+                    </button>
 
-                    <Button
-                        type="primary"
-                        icon={<PlusOutlined />}
-                        className="add-member-button"
+                    <button
+                        className="team-add-button"
                         onClick={openCreateModal}
                     >
-                        Add Member
-                    </Button>
+                        <PlusOutlined />
+                        Add member
+                    </button>
 
                 </div>
 
             </div>
 
-            <div className="team-summary">
 
-                <div className="team-summary-card">
+            {/* ROLE SUMMARY */}
 
-                    <div className="team-summary-icon">
-                        <TeamOutlined />
-                    </div>
+            <section className="team-summary">
+
+                <div className="team-summary-intro">
+                    <TeamOutlined />
 
                     <div>
-                        <span>TOTAL PEOPLE</span>
-                        <strong>{users.length}</strong>
+                        <strong>
+                            Your workspace
+                        </strong>
+
+                        <span>
+                            {users.length} people
+                            currently registered
+                        </span>
                     </div>
+                </div>
+
+
+                <div className="team-role-summary">
+
+                    <button
+                        className={
+                            roleFilter === "ALL"
+                                ? "summary-role active"
+                                : "summary-role"
+                        }
+                        onClick={() =>
+                            setRoleFilter("ALL")
+                        }
+                    >
+                        <strong>
+                            {users.length}
+                        </strong>
+
+                        <span>
+                            All
+                        </span>
+                    </button>
+
+
+                    <button
+                        className={
+                            roleFilter === "ADMIN"
+                                ? "summary-role active"
+                                : "summary-role"
+                        }
+                        onClick={() =>
+                            setRoleFilter("ADMIN")
+                        }
+                    >
+                        <CrownOutlined />
+
+                        <strong>
+                            {adminCount}
+                        </strong>
+
+                        <span>
+                            Admin
+                        </span>
+                    </button>
+
+
+                    <button
+                        className={
+                            roleFilter === "MANAGER"
+                                ? "summary-role active"
+                                : "summary-role"
+                        }
+                        onClick={() =>
+                            setRoleFilter("MANAGER")
+                        }
+                    >
+                        <SafetyOutlined />
+
+                        <strong>
+                            {managerCount}
+                        </strong>
+
+                        <span>
+                            Managers
+                        </span>
+                    </button>
+
+
+                    <button
+                        className={
+                            roleFilter === "MEMBER"
+                                ? "summary-role active"
+                                : "summary-role"
+                        }
+                        onClick={() =>
+                            setRoleFilter("MEMBER")
+                        }
+                    >
+                        <UserOutlined />
+
+                        <strong>
+                            {memberCount}
+                        </strong>
+
+                        <span>
+                            Members
+                        </span>
+                    </button>
 
                 </div>
 
-                <div className="team-summary-card">
+            </section>
 
-                    <div className="team-summary-icon">
-                        <span>A</span>
-                    </div>
 
-                    <div>
-                        <span>ADMINS</span>
-                        <strong>{adminCount}</strong>
-                    </div>
+            {/* TOOLBAR */}
 
-                </div>
-
-                <div className="team-summary-card">
-
-                    <div className="team-summary-icon">
-                        <span>M</span>
-                    </div>
-
-                    <div>
-                        <span>MANAGERS</span>
-                        <strong>{managerCount}</strong>
-                    </div>
-
-                </div>
-
-                <div className="team-summary-card">
-
-                    <div className="team-summary-icon">
-                        <span>T</span>
-                    </div>
-
-                    <div>
-                        <span>MEMBERS</span>
-                        <strong>{memberCount}</strong>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div className="team-toolbar">
+            <section className="team-toolbar">
 
                 <div className="team-search">
 
                     <SearchOutlined />
 
-                    <Input
-                        bordered={false}
+                    <input
+                        type="text"
                         placeholder="Search by name, username or email..."
                         value={search}
                         onChange={(event) =>
@@ -470,277 +447,405 @@ export default function TeamManagement() {
 
                 </div>
 
-                <Select
+
+                <select
                     value={roleFilter}
-                    onChange={setRoleFilter}
-                    options={[
-                        {
-                            value: "ALL",
-                            label: "All roles"
-                        },
-                        ...ROLE_OPTIONS
-                    ]}
-                />
+                    onChange={(event) =>
+                        setRoleFilter(
+                            event.target.value
+                        )
+                    }
+                >
+                    <option value="ALL">
+                        All roles
+                    </option>
 
-            </div>
+                    <option value="ADMIN">
+                        Admin
+                    </option>
 
-            <div className="team-list">
+                    <option value="MANAGER">
+                        Manager
+                    </option>
 
-                <div className="team-list-heading">
+                    <option value="MEMBER">
+                        Member
+                    </option>
+                </select>
+
+            </section>
+
+
+            {/* MEMBERS */}
+
+            <section className="team-members-section">
+
+                <div className="team-section-heading">
 
                     <div>
-                        <span>TEAM DIRECTORY</span>
+                        <span>
+                            DIRECTORY
+                        </span>
 
                         <h2>
-                            {filteredUsers.length} people
+                            Team members
                         </h2>
                     </div>
 
+                    <strong>
+                        {filteredUsers.length}
+                    </strong>
+
                 </div>
 
-                {filteredUsers.length === 0 ? (
+
+                {loading ? (
+
+                    <div className="team-loading">
+
+                        <div className="team-loading-mark">
+                            T
+                        </div>
+
+                        <strong>
+                            Loading team...
+                        </strong>
+
+                        <span>
+                            Getting the latest workspace members.
+                        </span>
+
+                    </div>
+
+                ) : filteredUsers.length === 0 ? (
 
                     <div className="team-empty">
 
-                        <TeamOutlined />
+                        <div className="team-empty-icon">
+                            <TeamOutlined />
+                        </div>
 
-                        <strong>
-                            No team members found
-                        </strong>
+                        <h3>
+                            No members found
+                        </h3>
 
                         <p>
-                            Try changing your search
-                            or role filter.
+                            Try changing your search or
+                            role filter.
                         </p>
 
                     </div>
 
                 ) : (
 
-                    <div className="member-grid">
+                    <div className="team-member-list">
 
-                        {filteredUsers.map((user) => {
+                        {filteredUsers.map((user) => (
 
-                            const role = getRole(user);
+                            <article
+                                className="team-member-card"
+                                key={user.id}
+                            >
 
-                            return (
-                                <div
-                                    className="member-card"
-                                    key={user.id}
-                                >
+                                <div className="member-identity">
 
-                                    <div className="member-card-top">
-
-                                        <div className="member-avatar">
-                                            {getInitials(user)}
-                                        </div>
-
-                                        <Tag
-                                            className={`member-role role-${String(
-                                                role
-                                            )
-                                                .replace(
-                                                    "ROLE_",
-                                                    ""
-                                                )
-                                                .toLowerCase()}`}
-                                        >
-                                            {getRoleLabel(role)}
-                                        </Tag>
-
+                                    <div className="member-avatar">
+                                        {getInitials(user)}
                                     </div>
 
-                                    <div className="member-info">
+                                    <div className="member-name-block">
 
                                         <h3>
-                                            {getName(user)}
+                                            {user?.fullName ||
+                                                user?.username ||
+                                                "Unnamed user"}
                                         </h3>
 
                                         <span>
-                                            {user.username
-                                                ? `@${user.username}`
-                                                : "TaskTide member"}
+                                            @{user?.username ||
+                                                "unknown"}
                                         </span>
-
-                                        <p>
-                                            {user.email ||
-                                                "No email available"}
-                                        </p>
-
-                                    </div>
-
-                                    <div className="member-actions">
-
-                                        <Button
-                                            icon={<EditOutlined />}
-                                            onClick={() =>
-                                                openEditModal(user)
-                                            }
-                                        >
-                                            Edit
-                                        </Button>
-
-                                        <Button
-                                            danger
-                                            icon={<DeleteOutlined />}
-                                            onClick={() =>
-                                                handleDelete(user)
-                                            }
-                                        >
-                                            Remove
-                                        </Button>
 
                                     </div>
 
                                 </div>
-                            );
-                        })}
+
+
+                                <div className="member-email">
+
+                                    <span>
+                                        EMAIL
+                                    </span>
+
+                                    <strong>
+                                        {user?.email ||
+                                            "No email"}
+                                    </strong>
+
+                                </div>
+
+
+                                <div className="member-role">
+
+                                    <span>
+                                        ROLE
+                                    </span>
+
+                                    <div
+                                        className={`role-badge ${getRoleClass(
+                                            user?.role
+                                        )}`}
+                                    >
+                                        {user?.role ||
+                                            "MEMBER"}
+                                    </div>
+
+                                </div>
+
+
+                                <div className="member-actions">
+
+                                    <button
+                                        className="member-edit"
+                                        onClick={() =>
+                                            openEditModal(
+                                                user
+                                            )
+                                        }
+                                        title="Edit member"
+                                    >
+                                        <EditOutlined />
+                                    </button>
+
+                                    <button
+                                        className="member-delete"
+                                        onClick={() =>
+                                            handleDelete(
+                                                user
+                                            )
+                                        }
+                                        title="Delete member"
+                                    >
+                                        <DeleteOutlined />
+                                    </button>
+
+                                </div>
+
+                            </article>
+
+                        ))}
 
                     </div>
 
                 )}
 
-            </div>
+            </section>
 
-            <Modal
-                title={
-                    editingUser
-                        ? "Edit Team Member"
-                        : "Add Team Member"
-                }
-                open={modalOpen}
-                onCancel={closeModal}
-                footer={null}
-                destroyOnClose
-                width={580}
-            >
 
-                <Form
-                    form={form}
-                    layout="vertical"
-                    onFinish={handleSave}
+            {/* MODAL */}
+
+            {modalOpen && (
+
+                <div
+                    className="team-modal-overlay"
+                    onMouseDown={(event) => {
+                        if (
+                            event.target ===
+                            event.currentTarget
+                        ) {
+                            closeModal();
+                        }
+                    }}
                 >
 
-                    <div className="team-form-grid">
+                    <div className="team-modal">
 
-                        <Form.Item
-                            name="fullName"
-                            label="Full name"
-                            rules={[
-                                {
-                                    required: true,
-                                    message:
-                                        "Please enter the full name."
-                                }
-                            ]}
-                        >
-                            <Input placeholder="Enter full name" />
-                        </Form.Item>
+                        <div className="team-modal-header">
 
-                        <Form.Item
-                            name="username"
-                            label="Username"
-                            rules={[
-                                {
-                                    required: true,
-                                    message:
-                                        "Please enter a username."
-                                }
-                            ]}
+                            <div>
+
+                                <span>
+                                    {editingUser
+                                        ? "EDIT MEMBER"
+                                        : "NEW MEMBER"}
+                                </span>
+
+                                <h2>
+                                    {editingUser
+                                        ? "Update team member"
+                                        : "Add team member"}
+                                </h2>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={closeModal}
+                            >
+                                ×
+                            </button>
+
+                        </div>
+
+
+                        <form
+                            onSubmit={handleSubmit}
+                            className="team-form"
                         >
-                            <Input placeholder="Enter username" />
-                        </Form.Item>
+
+                            <div className="team-form-grid">
+
+                                <div className="team-form-field">
+
+                                    <label>
+                                        Full name
+                                    </label>
+
+                                    <input
+                                        name="fullName"
+                                        value={
+                                            form.fullName
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        placeholder="Enter full name"
+                                    />
+
+                                </div>
+
+
+                                <div className="team-form-field">
+
+                                    <label>
+                                        Username
+                                    </label>
+
+                                    <input
+                                        name="username"
+                                        value={
+                                            form.username
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        placeholder="Enter username"
+                                    />
+
+                                </div>
+
+
+                                <div className="team-form-field full">
+
+                                    <label>
+                                        Email address
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={
+                                            form.email
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        placeholder="name@example.com"
+                                    />
+
+                                </div>
+
+
+                                <div className="team-form-field">
+
+                                    <label>
+                                        Password
+                                    </label>
+
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        value={
+                                            form.password
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        placeholder={
+                                            editingUser
+                                                ? "Leave blank to keep current"
+                                                : "Enter password"
+                                        }
+                                    />
+
+                                </div>
+
+
+                                <div className="team-form-field">
+
+                                    <label>
+                                        Role
+                                    </label>
+
+                                    <select
+                                        name="role"
+                                        value={
+                                            form.role
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                    >
+                                        <option value="MEMBER">
+                                            MEMBER
+                                        </option>
+
+                                        <option value="MANAGER">
+                                            MANAGER
+                                        </option>
+
+                                        <option value="ADMIN">
+                                            ADMIN
+                                        </option>
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+
+                            <div className="team-modal-actions">
+
+                                <button
+                                    type="button"
+                                    className="team-cancel"
+                                    onClick={closeModal}
+                                    disabled={saving}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="team-save"
+                                    disabled={saving}
+                                >
+                                    {saving
+                                        ? "Saving..."
+                                        : editingUser
+                                            ? "Update member"
+                                            : "Create member"}
+                                </button>
+
+                            </div>
+
+                        </form>
 
                     </div>
 
-                    <Form.Item
-                        name="email"
-                        label="Email"
-                        rules={[
-                            {
-                                required: true,
-                                message:
-                                    "Please enter an email."
-                            },
-                            {
-                                type: "email",
-                                message:
-                                    "Please enter a valid email."
-                            }
-                        ]}
-                    >
-                        <Input placeholder="name@example.com" />
-                    </Form.Item>
+                </div>
 
-                    <Form.Item
-                        name="password"
-                        label={
-                            editingUser
-                                ? "New password"
-                                : "Password"
-                        }
-                        rules={
-                            editingUser
-                                ? []
-                                : [
-                                      {
-                                          required: true,
-                                          message:
-                                              "Please enter a password."
-                                      },
-                                      {
-                                          min: 6,
-                                          message:
-                                              "Password must be at least 6 characters."
-                                      }
-                                  ]
-                        }
-                    >
-                        <Input.Password
-                            placeholder={
-                                editingUser
-                                    ? "Leave blank to keep current password"
-                                    : "Enter password"
-                            }
-                        />
-                    </Form.Item>
-
-                    <Form.Item
-                        name="role"
-                        label="Role"
-                        rules={[
-                            {
-                                required: true,
-                                message:
-                                    "Please select a role."
-                            }
-                        ]}
-                    >
-                        <Select options={ROLE_OPTIONS} />
-                    </Form.Item>
-
-                    <div className="team-form-actions">
-
-                        <Button onClick={closeModal}>
-                            Cancel
-                        </Button>
-
-                        <Button
-                            type="primary"
-                            htmlType="submit"
-                            loading={saving}
-                            className="save-member-button"
-                        >
-                            {editingUser
-                                ? "Save Changes"
-                                : "Add Member"}
-                        </Button>
-
-                    </div>
-
-                </Form>
-
-            </Modal>
+            )}
 
         </div>
     );
