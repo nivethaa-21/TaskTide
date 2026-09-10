@@ -1,542 +1,586 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-    ProjectOutlined,
-    CheckCircleOutlined,
-    TeamOutlined,
-    FileDoneOutlined,
     ArrowRightOutlined,
+    CheckCircleOutlined,
     ClockCircleOutlined,
+    ProjectOutlined,
+    TeamOutlined,
+    ThunderboltOutlined,
     CalendarOutlined,
-    ReloadOutlined
+    RightOutlined,
+    PlusOutlined
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 
 import api from "../services/api";
+
 import "../styles/Dashboard.css";
 
 export default function Dashboard() {
+
     const navigate = useNavigate();
 
     const [projects, setProjects] = useState([]);
+    const [sprints, setSprints] = useState([]);
     const [tasks, setTasks] = useState([]);
     const [users, setUsers] = useState([]);
-    const [sprints, setSprints] = useState([]);
+
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
 
     const loadDashboard = async () => {
+
         try {
+
             setLoading(true);
-            setError("");
 
             const [
                 projectsResponse,
+                sprintsResponse,
                 tasksResponse,
-                usersResponse,
-                sprintsResponse
+                usersResponse
             ] = await Promise.all([
                 api.get("/projects"),
+                api.get("/sprints"),
                 api.get("/tasks"),
-                api.get("/users"),
-                api.get("/sprints")
+                api.get("/users")
             ]);
 
-            setProjects(
-                Array.isArray(projectsResponse.data)
-                    ? projectsResponse.data
-                    : []
+            setProjects(projectsResponse.data || []);
+            setSprints(sprintsResponse.data || []);
+            setTasks(tasksResponse.data || []);
+            setUsers(usersResponse.data || []);
+
+        } catch (error) {
+
+            console.error(
+                "Dashboard loading error:",
+                error
             );
 
-            setTasks(
-                Array.isArray(tasksResponse.data)
-                    ? tasksResponse.data
-                    : []
-            );
-
-            setUsers(
-                Array.isArray(usersResponse.data)
-                    ? usersResponse.data
-                    : []
-            );
-
-            setSprints(
-                Array.isArray(sprintsResponse.data)
-                    ? sprintsResponse.data
-                    : []
-            );
-        } catch (err) {
-            console.error("Dashboard loading error:", err);
-
-            setError(
-                err.response?.data?.message ||
-                "Unable to load dashboard data."
-            );
         } finally {
+
             setLoading(false);
+
         }
     };
+
 
     useEffect(() => {
         loadDashboard();
     }, []);
 
+
     /* =====================================================
-       TASK COUNTS
+       CALCULATIONS
        ===================================================== */
 
-    const taskCounts = useMemo(() => {
-        const counts = {
-            todo: 0,
-            inProgress: 0,
-            review: 0,
-            done: 0
+    const taskStats = useMemo(() => {
+
+        const total = tasks.length;
+
+        const todo = tasks.filter(
+            task => task.status === "TODO"
+        ).length;
+
+        const progress = tasks.filter(
+            task => task.status === "IN_PROGRESS"
+        ).length;
+
+        const review = tasks.filter(
+            task => task.status === "REVIEW"
+        ).length;
+
+        const done = tasks.filter(
+            task => task.status === "DONE"
+        ).length;
+
+        return {
+            total,
+            todo,
+            progress,
+            review,
+            done
         };
 
-        tasks.forEach((task) => {
-            const status = String(task.status || "").toUpperCase();
-
-            if (status === "TODO") {
-                counts.todo++;
-            } else if (
-                status === "IN_PROGRESS" ||
-                status === "IN PROGRESS"
-            ) {
-                counts.inProgress++;
-            } else if (status === "REVIEW") {
-                counts.review++;
-            } else if (status === "DONE") {
-                counts.done++;
-            }
-        });
-
-        return counts;
     }, [tasks]);
 
-    const openTasks = useMemo(
-        () => tasks.filter(
-            (task) => String(task.status || "").toUpperCase() !== "DONE"
-        ).length,
-        [tasks]
-    );
 
-    const totalTasks = tasks.length;
+    const completionRate = useMemo(() => {
 
-    const completionRate =
-        totalTasks > 0
-            ? Math.round((taskCounts.done / totalTasks) * 100)
-            : 0;
+        if (!tasks.length) {
+            return 0;
+        }
+
+        return Math.round(
+            (taskStats.done / tasks.length) * 100
+        );
+
+    }, [tasks, taskStats.done]);
+
 
     /* =====================================================
-       CURRENT SPRINT
+       ACTIVE SPRINT
        ===================================================== */
 
-    const currentSprint = useMemo(() => {
-        if (sprints.length === 0) {
+    const activeSprint = useMemo(() => {
+
+        if (!sprints.length) {
             return null;
         }
 
         const today = new Date();
 
-        const activeSprint = sprints.find((sprint) => {
+        const active = sprints.find(sprint => {
+
             if (!sprint.startDate || !sprint.endDate) {
                 return false;
             }
 
-            const start = new Date(sprint.startDate);
-            const end = new Date(sprint.endDate);
+            const start = new Date(
+                sprint.startDate
+            );
 
-            return today >= start && today <= end;
+            const end = new Date(
+                sprint.endDate
+            );
+
+            return (
+                today >= start &&
+                today <= end
+            );
+
         });
 
-        if (activeSprint) {
-            return activeSprint;
-        }
+        return active || sprints[0];
 
-        return [...sprints].sort((a, b) => {
-            return (
-                new Date(b.startDate || 0) -
-                new Date(a.startDate || 0)
-            );
-        })[0];
     }, [sprints]);
 
+
     /* =====================================================
-       CURRENT SPRINT TASKS
+       SPRINT TASKS
        ===================================================== */
 
-    const currentSprintTasks = useMemo(() => {
-        if (!currentSprint) {
+    const activeSprintTasks = useMemo(() => {
+
+        if (!activeSprint) {
             return [];
         }
 
         return tasks.filter(
-            (task) =>
-                String(task.sprint?.id) === String(currentSprint.id)
+            task =>
+                task.sprint?.id === activeSprint.id
         );
-    }, [tasks, currentSprint]);
 
-    const sprintDoneCount = currentSprintTasks.filter(
-        (task) =>
-            String(task.status || "").toUpperCase() === "DONE"
+    }, [tasks, activeSprint]);
+
+
+    const sprintDone = activeSprintTasks.filter(
+        task => task.status === "DONE"
     ).length;
 
+
     const sprintProgress =
-        currentSprintTasks.length > 0
+        activeSprintTasks.length > 0
             ? Math.round(
-                (sprintDoneCount / currentSprintTasks.length) * 100
+                (sprintDone /
+                    activeSprintTasks.length) *
+                100
             )
             : 0;
 
-    const sprintTaskCounts = useMemo(() => {
-        const counts = {
-            todo: 0,
-            inProgress: 0,
-            review: 0,
-            done: 0
-        };
-
-        currentSprintTasks.forEach((task) => {
-            const status = String(task.status || "").toUpperCase();
-
-            if (status === "TODO") {
-                counts.todo++;
-            } else if (
-                status === "IN_PROGRESS" ||
-                status === "IN PROGRESS"
-            ) {
-                counts.inProgress++;
-            } else if (status === "REVIEW") {
-                counts.review++;
-            } else if (status === "DONE") {
-                counts.done++;
-            }
-        });
-
-        return counts;
-    }, [currentSprintTasks]);
 
     /* =====================================================
-       RECENT TASKS
+       PRIORITY
        ===================================================== */
 
-    const recentTasks = useMemo(() => {
+    const highPriorityTasks = tasks.filter(
+        task =>
+            task.priority === "HIGH" &&
+            task.status !== "DONE"
+    );
+
+
+    /* =====================================================
+       UPCOMING TASKS
+       ===================================================== */
+
+    const upcomingTasks = useMemo(() => {
+
         return [...tasks]
-            .sort((a, b) => {
-                const dateA =
-                    new Date(a.dueDate || 0).getTime();
+            .filter(
+                task =>
+                    task.status !== "DONE" &&
+                    task.dueDate
+            )
+            .sort(
+                (a, b) =>
+                    new Date(a.dueDate) -
+                    new Date(b.dueDate)
+            )
+            .slice(0, 4);
 
-                const dateB =
-                    new Date(b.dueDate || 0).getTime();
-
-                return dateB - dateA;
-            })
-            .slice(0, 3);
     }, [tasks]);
 
-    const getProjectName = (task) => {
-        return (
-            task.sprint?.project?.name ||
-            "Project"
+
+    /* =====================================================
+       PROJECT PROGRESS
+       ===================================================== */
+
+    const projectProgress = projects.map(project => {
+
+        const projectSprints = sprints.filter(
+            sprint =>
+                sprint.project?.id === project.id
         );
-    };
 
-    const getStatusIcon = (status) => {
-        const value = String(status || "").toUpperCase();
+        const projectTasks = tasks.filter(task =>
+            projectSprints.some(
+                sprint =>
+                    sprint.id === task.sprint?.id
+            )
+        );
 
-        if (value === "DONE") {
-            return <CheckCircleOutlined />;
-        }
+        const completed = projectTasks.filter(
+            task => task.status === "DONE"
+        ).length;
 
-        if (value === "REVIEW") {
-            return <CalendarOutlined />;
-        }
+        const progress =
+            projectTasks.length > 0
+                ? Math.round(
+                    (completed /
+                        projectTasks.length) *
+                    100
+                )
+                : 0;
 
-        return <FileDoneOutlined />;
-    };
+        return {
+            ...project,
+            taskCount: projectTasks.length,
+            progress
+        };
 
-    const getStatusText = (status) => {
-        const value = String(status || "").toUpperCase();
+    });
 
-        if (value === "DONE") {
-            return "Task completed";
-        }
-
-        if (value === "IN_PROGRESS") {
-            return "Task in progress";
-        }
-
-        if (value === "REVIEW") {
-            return "Task under review";
-        }
-
-        return "Task planned";
-    };
 
     /* =====================================================
-       METRICS
+       HELPERS
        ===================================================== */
 
-    const metrics = [
-        {
-            label: "Projects",
-            value: projects.length,
-            note: `${projects.length === 1 ? "1 project" : `${projects.length} projects`} in workspace`,
-            icon: <ProjectOutlined />
-        },
-        {
-            label: "Open tasks",
-            value: openTasks,
-            note: `${totalTasks} total tasks`,
-            icon: <FileDoneOutlined />
-        },
-        {
-            label: "Completed",
-            value: taskCounts.done,
-            note: `${completionRate}% completion`,
-            icon: <CheckCircleOutlined />
-        },
-        {
-            label: "Members",
-            value: users.length,
-            note: "Workspace members",
-            icon: <TeamOutlined />
-        }
-    ];
+    const formatDate = (date) => {
 
-    /* =====================================================
-       OPEN SPRINT
-       ===================================================== */
-
-    const openSprint = () => {
-        if (!currentSprint?.project?.id) {
-            return;
+        if (!date) {
+            return "No date";
         }
 
-        navigate(`/board/${currentSprint.project.id}`);
+        return new Date(date).toLocaleDateString(
+            "en-IN",
+            {
+                day: "2-digit",
+                month: "short"
+            }
+        );
+
     };
 
-    /* =====================================================
-       RENDER
-       ===================================================== */
+
+    const getInitial = (value) => {
+
+        if (!value) {
+            return "?";
+        }
+
+        return value
+            .charAt(0)
+            .toUpperCase();
+
+    };
+
 
     return (
-        <div className="dashboard-page">
 
-            {/* HEADER */}
+        <div className="tasktide-dashboard">
 
-            <section className="dashboard-header">
+            {/* =================================================
+               TOP INTRO
+               ================================================= */}
+
+            <section className="dashboard-intro">
 
                 <div>
-                    <span className="dashboard-eyebrow">
-                        WORKSPACE
-                    </span>
+
+                    <div className="dashboard-eyebrow">
+                        WORKSPACE OVERVIEW
+                    </div>
 
                     <h1>
-                        Good morning.
+                        Keep the work
+                        <span> moving.</span>
                     </h1>
 
                     <p>
-                        Here's a quick look at what is happening
-                        across your workspace.
-                    </p>
-                </div>
-
-                <button
-                    className="dashboard-refresh"
-                    onClick={loadDashboard}
-                    disabled={loading}
-                >
-                    <ReloadOutlined spin={loading} />
-                    Refresh
-                </button>
-
-            </section>
-
-
-            {/* ERROR */}
-
-            {error && (
-                <div className="dashboard-error">
-                    {error}
-                </div>
-            )}
-
-
-            {/* METRICS */}
-
-            <section className="dashboard-metrics">
-
-                {metrics.map((item) => (
-
-                    <div
-                        className="metric-card"
-                        key={item.label}
-                    >
-
-                        <div className="metric-icon">
-                            {item.icon}
-                        </div>
-
-                        <div className="metric-content">
-
-                            <span>
-                                {item.label}
-                            </span>
-
-                            <strong>
-                                {loading ? "—" : item.value}
-                            </strong>
-
-                            <small>
-                                {item.note}
-                            </small>
-
-                        </div>
-
-                    </div>
-
-                ))}
-
-            </section>
-
-
-            {/* MAIN GRID */}
-
-            <section className="dashboard-main-grid">
-
-                {/* CURRENT SPRINT */}
-
-                <div className="sprint-card">
-
-                    <div className="panel-heading">
-
-                        <div>
-                            <span>
-                                CURRENT SPRINT
-                            </span>
-
-                            <h2>
-                                {currentSprint
-                                    ? currentSprint.name
-                                    : "No active sprint"}
-                            </h2>
-                        </div>
-
-                        {currentSprint && (
-                            <div className="sprint-status">
-                                {sprintProgress >= 70
-                                    ? "ON TRACK"
-                                    : "IN PROGRESS"}
-                            </div>
-                        )}
-
-                    </div>
-
-
-                    <p className="sprint-description">
-
-                        {currentSprint
-                            ? `${currentSprintTasks.length} task${currentSprintTasks.length === 1 ? "" : "s"} currently belong to this sprint.`
-                            : "Create a sprint for one of your projects to start tracking sprint progress."}
-
+                        Your projects, people and progress —
+                        in one place.
                     </p>
 
-
-                    <div className="sprint-progress">
-
-                        <div className="progress-heading">
-
-                            <span>
-                                Overall progress
-                            </span>
-
-                            <strong>
-                                {sprintProgress}%
-                            </strong>
-
-                        </div>
-
-                        <div className="progress-bar">
-
-                            <div
-                                className="progress-value"
-                                style={{
-                                    width: `${sprintProgress}%`
-                                }}
-                            />
-
-                        </div>
-
-                    </div>
+                </div>
 
 
-                    <div className="sprint-breakdown">
-
-                        <div>
-                            <strong>
-                                {sprintTaskCounts.todo}
-                            </strong>
-                            <span>
-                                Planned
-                            </span>
-                        </div>
-
-                        <div>
-                            <strong>
-                                {sprintTaskCounts.inProgress}
-                            </strong>
-                            <span>
-                                In progress
-                            </span>
-                        </div>
-
-                        <div>
-                            <strong>
-                                {sprintTaskCounts.review}
-                            </strong>
-                            <span>
-                                Review
-                            </span>
-                        </div>
-
-                        <div>
-                            <strong>
-                                {sprintTaskCounts.done}
-                            </strong>
-                            <span>
-                                Done
-                            </span>
-                        </div>
-
-                    </div>
-
+                <div className="dashboard-actions">
 
                     <button
-                        className="sprint-button"
-                        onClick={openSprint}
-                        disabled={!currentSprint?.project?.id}
+                        className="dashboard-refresh"
+                        onClick={loadDashboard}
                     >
-                        Open sprint
-                        <ArrowRightOutlined />
+                        Refresh
+                    </button>
+
+                    <button
+                        className="dashboard-new-project"
+                        onClick={() =>
+                            navigate("/projects")
+                        }
+                    >
+                        <PlusOutlined />
+                        New Project
                     </button>
 
                 </div>
 
+            </section>
 
-                {/* RECENT ACTIVITY */}
 
-                <div className="activity-card">
+            {/* =================================================
+               COMMAND STRIP
+               ================================================= */}
+
+            <section className="dashboard-command">
+
+                <div className="command-main">
+
+                    <div className="command-icon">
+                        <ThunderboltOutlined />
+                    </div>
+
+                    <div>
+
+                        <span>
+                            CURRENT PULSE
+                        </span>
+
+                        <strong>
+                            {loading
+                                ? "Reading workspace..."
+                                : activeSprint
+                                    ? activeSprint.name
+                                    : "No active sprint"}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div className="command-metric">
+
+                    <small>
+                        COMPLETION
+                    </small>
+
+                    <strong>
+                        {completionRate}%
+                    </strong>
+
+                </div>
+
+
+                <div className="command-metric">
+
+                    <small>
+                        OPEN WORK
+                    </small>
+
+                    <strong>
+                        {taskStats.total -
+                            taskStats.done}
+                    </strong>
+
+                </div>
+
+
+                <div className="command-metric">
+
+                    <small>
+                        TEAMS
+                    </small>
+
+                    <strong>
+                        {users.length}
+                    </strong>
+
+                </div>
+
+            </section>
+
+
+            {/* =================================================
+               MAIN GRID
+               ================================================= */}
+
+            <section className="dashboard-grid">
+
+
+                {/* =================================================
+                   WORKFLOW MAP
+                   ================================================= */}
+
+                <div className="dashboard-panel workflow-panel">
 
                     <div className="panel-heading">
 
                         <div>
+
                             <span>
-                                RECENT
+                                WORKFLOW
                             </span>
 
                             <h2>
-                                Activity
+                                Where work stands
                             </h2>
+
+                        </div>
+
+                        <div className="panel-total">
+                            {taskStats.total} tasks
+                        </div>
+
+                    </div>
+
+
+                    <div className="workflow-map">
+
+                        {/* TODO */}
+
+                        <div className="workflow-stage">
+
+                            <div className="stage-number">
+                                {taskStats.todo}
+                            </div>
+
+                            <div className="stage-line">
+                                <span>
+                                    TODO
+                                </span>
+
+                                <small>
+                                    Queue
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                        <div className="workflow-arrow">
+                            <ArrowRightOutlined />
+                        </div>
+
+
+                        {/* IN PROGRESS */}
+
+                        <div className="workflow-stage active">
+
+                            <div className="stage-number">
+                                {taskStats.progress}
+                            </div>
+
+                            <div className="stage-line">
+                                <span>
+                                    IN PROGRESS
+                                </span>
+
+                                <small>
+                                    Building
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                        <div className="workflow-arrow">
+                            <ArrowRightOutlined />
+                        </div>
+
+
+                        {/* REVIEW */}
+
+                        <div className="workflow-stage">
+
+                            <div className="stage-number">
+                                {taskStats.review}
+                            </div>
+
+                            <div className="stage-line">
+                                <span>
+                                    REVIEW
+                                </span>
+
+                                <small>
+                                    Checking
+                                </small>
+                            </div>
+
+                        </div>
+
+
+                        <div className="workflow-arrow">
+                            <ArrowRightOutlined />
+                        </div>
+
+
+                        {/* DONE */}
+
+                        <div className="workflow-stage completed">
+
+                            <div className="stage-number">
+                                {taskStats.done}
+                            </div>
+
+                            <div className="stage-line">
+                                <span>
+                                    DONE
+                                </span>
+
+                                <small>
+                                    Delivered
+                                </small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                {/* =================================================
+                   SPRINT FOCUS
+                   ================================================= */}
+
+                <div className="dashboard-panel sprint-focus">
+
+                    <div className="panel-heading">
+
+                        <div>
+
+                            <span>
+                                SPRINT FOCUS
+                            </span>
+
+                            <h2>
+                                {activeSprint
+                                    ? activeSprint.name
+                                    : "No sprint"}
+                            </h2>
+
                         </div>
 
                         <ClockCircleOutlined />
@@ -544,160 +588,492 @@ export default function Dashboard() {
                     </div>
 
 
-                    <div className="activity-list">
+                    {activeSprint ? (
 
-                        {recentTasks.length === 0 ? (
+                        <>
 
-                            <div className="dashboard-empty">
-                                No tasks available yet.
+                            <div className="sprint-progress-area">
+
+                                <div className="sprint-ring">
+
+                                    <strong>
+                                        {sprintProgress}%
+                                    </strong>
+
+                                    <span>
+                                        done
+                                    </span>
+
+                                </div>
+
+
+                                <div className="sprint-info">
+
+                                    <p>
+                                        {activeSprint.startDate
+                                            ? formatDate(
+                                                activeSprint.startDate
+                                            )
+                                            : "--"}
+
+                                        <span>
+                                            →
+                                        </span>
+
+                                        {activeSprint.endDate
+                                            ? formatDate(
+                                                activeSprint.endDate
+                                            )
+                                            : "--"}
+                                    </p>
+
+                                    <strong>
+                                        {sprintDone}
+                                        <span>
+                                            /
+                                            {activeSprintTasks.length}
+                                        </span>
+                                    </strong>
+
+                                    <small>
+                                        tasks completed
+                                    </small>
+
+                                </div>
+
                             </div>
 
-                        ) : (
 
-                            recentTasks.map((task) => (
+                            <button
+                                className="panel-link"
+                                onClick={() => {
 
-                                <div
-                                    className="activity-row"
+                                    if (
+                                        activeSprint.project?.id
+                                    ) {
+                                        navigate(
+                                            `/board/${activeSprint.project.id}`
+                                        );
+                                    }
+
+                                }}
+                            >
+                                Open sprint board
+                                <RightOutlined />
+                            </button>
+
+                        </>
+
+                    ) : (
+
+                        <div className="empty-state">
+                            No sprint data available.
+                        </div>
+
+                    )}
+
+                </div>
+
+
+                {/* =================================================
+                   PRIORITY QUEUE
+                   ================================================= */}
+
+                <div className="dashboard-panel priority-panel">
+
+                    <div className="panel-heading">
+
+                        <div>
+
+                            <span>
+                                ATTENTION
+                            </span>
+
+                            <h2>
+                                Priority queue
+                            </h2>
+
+                        </div>
+
+                        <span className="priority-count">
+                            {highPriorityTasks.length}
+                        </span>
+
+                    </div>
+
+
+                    {highPriorityTasks.length === 0 ? (
+
+                        <div className="clear-state">
+
+                            <CheckCircleOutlined />
+
+                            <strong>
+                                Everything is under control.
+                            </strong>
+
+                            <span>
+                                No unfinished high-priority tasks.
+                            </span>
+
+                        </div>
+
+                    ) : (
+
+                        <div className="priority-list">
+
+                            {highPriorityTasks
+                                .slice(0, 4)
+                                .map(task => (
+
+                                    <button
+                                        key={task.id}
+                                        className="priority-item"
+                                        onClick={() =>
+                                            navigate(
+                                                `/task/${task.id}`
+                                            )
+                                        }
+                                    >
+
+                                        <div className="priority-mark">
+                                            !
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+                                                {task.title}
+                                            </strong>
+
+                                            <span>
+                                                {task.assignedTo
+                                                    ?.fullName ||
+                                                    task.assignedTo
+                                                        ?.username ||
+                                                    "Unassigned"}
+                                            </span>
+
+                                        </div>
+
+                                        <RightOutlined />
+
+                                    </button>
+
+                                ))}
+
+                        </div>
+
+                    )}
+
+                </div>
+
+
+                {/* =================================================
+                   UPCOMING
+                   ================================================= */}
+
+                <div className="dashboard-panel upcoming-panel">
+
+                    <div className="panel-heading">
+
+                        <div>
+
+                            <span>
+                                UPCOMING
+                            </span>
+
+                            <h2>
+                                Next to move
+                            </h2>
+
+                        </div>
+
+                        <CalendarOutlined />
+
+                    </div>
+
+
+                    {upcomingTasks.length === 0 ? (
+
+                        <div className="empty-state">
+                            No upcoming tasks.
+                        </div>
+
+                    ) : (
+
+                        <div className="upcoming-list">
+
+                            {upcomingTasks.map(task => (
+
+                                <button
                                     key={task.id}
+                                    className="upcoming-item"
+                                    onClick={() =>
+                                        navigate(
+                                            `/task/${task.id}`
+                                        )
+                                    }
                                 >
 
-                                    <div className="activity-icon">
-                                        {getStatusIcon(task.status)}
-                                    </div>
-
-                                    <div className="activity-text">
+                                    <div className="date-box">
 
                                         <strong>
-                                            {getStatusText(task.status)}
+                                            {new Date(
+                                                task.dueDate
+                                            ).getDate()}
                                         </strong>
 
                                         <span>
-                                            {task.title} · {getProjectName(task)}
+                                            {new Date(
+                                                task.dueDate
+                                            ).toLocaleDateString(
+                                                "en-IN",
+                                                {
+                                                    month: "short"
+                                                }
+                                            )}
                                         </span>
 
                                     </div>
 
-                                    <time>
-                                        {task.dueDate || "—"}
-                                    </time>
 
+                                    <div className="upcoming-task">
+
+                                        <strong>
+                                            {task.title}
+                                        </strong>
+
+                                        <span>
+                                            {task.status?.replace(
+                                                "_",
+                                                " "
+                                            )}
+                                        </span>
+
+                                    </div>
+
+
+                                    <RightOutlined />
+
+                                </button>
+
+                            ))}
+
+                        </div>
+
+                    )}
+
+                </div>
+
+
+                {/* =================================================
+                   PROJECTS
+                   ================================================= */}
+
+                <div className="dashboard-panel projects-panel">
+
+                    <div className="panel-heading">
+
+                        <div>
+
+                            <span>
+                                PROJECT LANDSCAPE
+                            </span>
+
+                            <h2>
+                                Projects in motion
+                            </h2>
+
+                        </div>
+
+                        <button
+                            className="panel-view-all"
+                            onClick={() =>
+                                navigate("/projects")
+                            }
+                        >
+                            View all
+                            <ArrowRightOutlined />
+                        </button>
+
+                    </div>
+
+
+                    {projectProgress.length === 0 ? (
+
+                        <div className="empty-state">
+                            No projects available.
+                        </div>
+
+                    ) : (
+
+                        <div className="project-landscape">
+
+                            {projectProgress
+                                .slice(0, 4)
+                                .map(project => (
+
+                                    <button
+                                        key={project.id}
+                                        className="project-line"
+                                        onClick={() =>
+                                            navigate(
+                                                "/projects"
+                                            )
+                                        }
+                                    >
+
+                                        <div className="project-name">
+
+                                            <div className="project-dot">
+                                                {getInitial(
+                                                    project.name
+                                                )}
+                                            </div>
+
+                                            <div>
+
+                                                <strong>
+                                                    {project.name}
+                                                </strong>
+
+                                                <span>
+                                                    {project.taskCount}
+                                                    {" "}
+                                                    tasks
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        <div className="project-progress">
+
+                                            <div className="progress-track">
+
+                                                <div
+                                                    className="progress-fill"
+                                                    style={{
+                                                        width:
+                                                            `${project.progress}%`
+                                                    }}
+                                                />
+
+                                            </div>
+
+                                            <strong>
+                                                {project.progress}%
+                                            </strong>
+
+                                        </div>
+
+                                    </button>
+
+                                ))}
+
+                        </div>
+
+                    )}
+
+                </div>
+
+
+                {/* =================================================
+                   WORKSPACE PEOPLE
+                   ================================================= */}
+
+                <div className="dashboard-panel people-panel">
+
+                    <div className="panel-heading">
+
+                        <div>
+
+                            <span>
+                                WORKSPACE
+                            </span>
+
+                            <h2>
+                                People
+                            </h2>
+
+                        </div>
+
+                        <TeamOutlined />
+
+                    </div>
+
+
+                    <div className="people-summary">
+
+                        <div className="people-number">
+                            {users.length}
+                        </div>
+
+                        <div>
+                            <strong>
+                                workspace members
+                            </strong>
+
+                            <span>
+                                Collaborating on
+                                {" "}
+                                {projects.length}
+                                {" "}
+                                {projects.length === 1
+                                    ? "project"
+                                    : "projects"}
+                            </span>
+                        </div>
+
+                    </div>
+
+
+                    <div className="avatar-stack">
+
+                        {users
+                            .slice(0, 6)
+                            .map(user => (
+
+                                <div
+                                    key={user.id}
+                                    className="dashboard-avatar"
+                                    title={
+                                        user.fullName ||
+                                        user.username
+                                    }
+                                >
+                                    {getInitial(
+                                        user.fullName ||
+                                        user.username
+                                    )}
                                 </div>
 
-                            ))
+                            ))}
+
+                        {users.length > 6 && (
+
+                            <div className="dashboard-avatar more">
+                                +{users.length - 6}
+                            </div>
 
                         )}
 
                     </div>
+
+
+                    <button
+                        className="panel-link"
+                        onClick={() =>
+                            navigate("/teams")
+                        }
+                    >
+                        View team
+                        <RightOutlined />
+                    </button>
 
                 </div>
-
-            </section>
-
-
-            {/* WORKFLOW */}
-
-            <section className="workflow-card">
-
-                <div className="workflow-heading">
-
-                    <div>
-                        <span>
-                            WORKFLOW
-                        </span>
-
-                        <h2>
-                            Task progress
-                        </h2>
-                    </div>
-
-                    <span className="workflow-total">
-                        {totalTasks} {totalTasks === 1 ? "task" : "tasks"}
-                    </span>
-
-                </div>
-
-
-                {totalTasks === 0 ? (
-
-                    <div className="dashboard-empty">
-                        No tasks available.
-                    </div>
-
-                ) : (
-
-                    <div className="workflow-track">
-
-                        {taskCounts.todo > 0 && (
-                            <div
-                                className="workflow-segment planned"
-                                style={{
-                                    flex: taskCounts.todo
-                                }}
-                            >
-                                <strong>
-                                    {taskCounts.todo}
-                                </strong>
-
-                                <span>
-                                    Planned
-                                </span>
-                            </div>
-                        )}
-
-                        {taskCounts.inProgress > 0 && (
-                            <div
-                                className="workflow-segment progress"
-                                style={{
-                                    flex: taskCounts.inProgress
-                                }}
-                            >
-                                <strong>
-                                    {taskCounts.inProgress}
-                                </strong>
-
-                                <span>
-                                    In progress
-                                </span>
-                            </div>
-                        )}
-
-                        {taskCounts.review > 0 && (
-                            <div
-                                className="workflow-segment review"
-                                style={{
-                                    flex: taskCounts.review
-                                }}
-                            >
-                                <strong>
-                                    {taskCounts.review}
-                                </strong>
-
-                                <span>
-                                    Review
-                                </span>
-                            </div>
-                        )}
-
-                        {taskCounts.done > 0 && (
-                            <div
-                                className="workflow-segment done"
-                                style={{
-                                    flex: taskCounts.done
-                                }}
-                            >
-                                <strong>
-                                    {taskCounts.done}
-                                </strong>
-
-                                <span>
-                                    Done
-                                </span>
-                            </div>
-                        )}
-
-                    </div>
-
-                )}
 
             </section>
 
