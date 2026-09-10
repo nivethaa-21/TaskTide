@@ -33,6 +33,7 @@ const STATUS_LABELS = {
 };
 
 export default function Reports() {
+
     const [projects, setProjects] = useState([]);
     const [sprints, setSprints] = useState([]);
     const [tasks, setTasks] = useState([]);
@@ -49,8 +50,14 @@ export default function Reports() {
 
     const [loading, setLoading] = useState(true);
 
+    /* =====================================================
+       LOAD REPORT DATA
+       ===================================================== */
+
     const loadReports = useCallback(async () => {
+
         try {
+
             setLoading(true);
 
             const [
@@ -88,7 +95,9 @@ export default function Reports() {
                     ? userResponse.data
                     : []
             );
+
         } catch (error) {
+
             console.error(
                 "Reports loading error:",
                 error
@@ -98,32 +107,102 @@ export default function Reports() {
                 error?.response?.data?.message ||
                 "Unable to load reports."
             );
+
         } finally {
+
             setLoading(false);
+
         }
+
     }, []);
 
     useEffect(() => {
         loadReports();
     }, [loadReports]);
 
+    /* =====================================================
+       HELPER FUNCTIONS
+       ===================================================== */
+
+    const getTaskProjectId = (task) => {
+
+        return (
+            task?.sprint?.project?.id ??
+            task?.project?.id ??
+            task?.sprint?.projectId ??
+            task?.projectId
+        );
+
+    };
+
+    const getTaskSprintId = (task) => {
+
+        return (
+            task?.sprint?.id ??
+            task?.sprintId
+        );
+
+    };
+
+    const getSprintProjectId = (sprint) => {
+
+        return (
+            sprint?.project?.id ??
+            sprint?.projectId
+        );
+
+    };
+
+    /* =====================================================
+       AVAILABLE SPRINTS
+       ===================================================== */
+
+    const availableSprints = useMemo(() => {
+
+        if (selectedProject === "ALL") {
+            return sprints;
+        }
+
+        return sprints.filter((sprint) => {
+
+            const sprintProjectId =
+                getSprintProjectId(sprint);
+
+            return (
+                Number(sprintProjectId) ===
+                Number(selectedProject)
+            );
+
+        });
+
+    }, [
+        sprints,
+        selectedProject
+    ]);
+
+    /* =====================================================
+       FILTERED TASKS
+       ===================================================== */
+
     const filteredTasks = useMemo(() => {
+
         return tasks.filter((task) => {
+
             const projectId =
-                task?.sprint?.project?.id;
+                getTaskProjectId(task);
 
             const sprintId =
-                task?.sprint?.id;
+                getTaskSprintId(task);
 
             const projectMatch =
                 selectedProject === "ALL" ||
                 Number(projectId) ===
-                    Number(selectedProject);
+                Number(selectedProject);
 
             const sprintMatch =
                 selectedSprint === "ALL" ||
                 Number(sprintId) ===
-                    Number(selectedSprint);
+                Number(selectedSprint);
 
             const monthMatch =
                 !selectedMonth ||
@@ -136,7 +215,9 @@ export default function Reports() {
                 sprintMatch &&
                 monthMatch
             );
+
         });
+
     }, [
         tasks,
         selectedProject,
@@ -144,37 +225,77 @@ export default function Reports() {
         selectedMonth
     ]);
 
+    /* =====================================================
+       STATISTICS
+       ===================================================== */
+
     const statistics = useMemo(() => {
-        const total = filteredTasks.length;
 
-        const done = filteredTasks.filter(
-            (task) => task.status === "DONE"
-        ).length;
+        const total =
+            filteredTasks.length;
 
-        const inProgress = filteredTasks.filter(
-            (task) =>
-                task.status === "IN_PROGRESS"
-        ).length;
+        const done =
+            filteredTasks.filter(
+                (task) =>
+                    String(task?.status)
+                        .toUpperCase() ===
+                    "DONE"
+            ).length;
 
-        const review = filteredTasks.filter(
-            (task) => task.status === "REVIEW"
-        ).length;
+        const inProgress =
+            filteredTasks.filter(
+                (task) =>
+                    String(task?.status)
+                        .toUpperCase() ===
+                    "IN_PROGRESS"
+            ).length;
 
-        const todo = filteredTasks.filter(
-            (task) => task.status === "TODO"
-        ).length;
+        const review =
+            filteredTasks.filter(
+                (task) =>
+                    String(task?.status)
+                        .toUpperCase() ===
+                    "REVIEW"
+            ).length;
 
-        const high = filteredTasks.filter(
-            (task) => task.priority === "HIGH"
-        ).length;
+        const todo =
+            filteredTasks.filter(
+                (task) =>
+                    String(task?.status)
+                        .toUpperCase() ===
+                    "TODO"
+            ).length;
 
-        const medium = filteredTasks.filter(
-            (task) => task.priority === "MEDIUM"
-        ).length;
+        const high =
+            filteredTasks.filter(
+                (task) =>
+                    String(task?.priority)
+                        .toUpperCase() ===
+                    "HIGH"
+            ).length;
 
-        const low = filteredTasks.filter(
-            (task) => task.priority === "LOW"
-        ).length;
+        const medium =
+            filteredTasks.filter(
+                (task) =>
+                    String(task?.priority)
+                        .toUpperCase() ===
+                    "MEDIUM"
+            ).length;
+
+        const low =
+            filteredTasks.filter(
+                (task) =>
+                    String(task?.priority)
+                        .toUpperCase() ===
+                    "LOW"
+            ).length;
+
+        const completion =
+            total === 0
+                ? 0
+                : Math.round(
+                    (done / total) * 100
+                );
 
         return {
             total,
@@ -185,101 +306,185 @@ export default function Reports() {
             high,
             medium,
             low,
-            completion:
-                total === 0
-                    ? 0
-                    : Math.round(
-                          (done / total) * 100
-                      )
+            completion
         };
+
     }, [filteredTasks]);
+
+    /* =====================================================
+       STATUS DATA
+       ===================================================== */
 
     const statusData = useMemo(() => {
+
         return STATUS_ORDER.map((status) => ({
+
             key: status,
-            label: STATUS_LABELS[status],
-            count: filteredTasks.filter(
-                (task) =>
-                    task.status === status
-            ).length
+
+            label:
+                STATUS_LABELS[status],
+
+            count:
+                filteredTasks.filter(
+                    (task) =>
+                        String(task?.status)
+                            .toUpperCase() ===
+                        status
+                ).length
+
         }));
+
     }, [filteredTasks]);
 
+    /* =====================================================
+       PROJECT PROGRESS
+       ===================================================== */
+
     const projectProgress = useMemo(() => {
+
         return projects
+
             .map((project) => {
+
                 const projectTasks =
                     filteredTasks.filter(
                         (task) =>
                             Number(
-                                task?.sprint?.project?.id
-                            ) === Number(project.id)
+                                getTaskProjectId(task)
+                            ) ===
+                            Number(project.id)
                     );
 
                 const completed =
                     projectTasks.filter(
                         (task) =>
-                            task.status === "DONE"
+                            String(task?.status)
+                                .toUpperCase() ===
+                            "DONE"
                     ).length;
 
+                const total =
+                    projectTasks.length;
+
                 return {
+
                     ...project,
-                    total: projectTasks.length,
+
+                    total,
+
                     completed,
+
                     percentage:
-                        projectTasks.length === 0
+                        total === 0
                             ? 0
                             : Math.round(
-                                  (completed /
-                                      projectTasks.length) *
-                                      100
-                              )
+                                (completed / total) *
+                                100
+                            )
+
                 };
+
             })
+
             .filter(
                 (project) =>
                     project.total > 0
             );
-    }, [projects, filteredTasks]);
+
+    }, [
+        projects,
+        filteredTasks
+    ]);
+
+    /* =====================================================
+       SPRINT OVERVIEW
+       ===================================================== */
 
     const sprintOverview = useMemo(() => {
+
         return sprints
+
+            .filter((sprint) => {
+
+                if (
+                    selectedProject ===
+                    "ALL"
+                ) {
+                    return true;
+                }
+
+                return (
+                    Number(
+                        getSprintProjectId(
+                            sprint
+                        )
+                    ) ===
+                    Number(selectedProject)
+                );
+
+            })
+
             .map((sprint) => {
+
                 const sprintTasks =
                     filteredTasks.filter(
                         (task) =>
                             Number(
-                                task?.sprint?.id
-                            ) === Number(sprint.id)
+                                getTaskSprintId(
+                                    task
+                                )
+                            ) ===
+                            Number(sprint.id)
                     );
 
                 const completed =
                     sprintTasks.filter(
                         (task) =>
-                            task.status === "DONE"
+                            String(task?.status)
+                                .toUpperCase() ===
+                            "DONE"
                     ).length;
 
+                const total =
+                    sprintTasks.length;
+
                 return {
+
                     ...sprint,
-                    total: sprintTasks.length,
+
+                    total,
+
                     completed,
+
                     percentage:
-                        sprintTasks.length === 0
+                        total === 0
                             ? 0
                             : Math.round(
-                                  (completed /
-                                      sprintTasks.length) *
-                                      100
-                              )
+                                (completed / total) *
+                                100
+                            )
+
                 };
+
             })
+
             .filter(
                 (sprint) =>
                     sprint.total > 0
             );
-    }, [sprints, filteredTasks]);
+
+    }, [
+        sprints,
+        filteredTasks,
+        selectedProject
+    ]);
+
+    /* =====================================================
+       BAR HEIGHT
+       ===================================================== */
 
     const getBarHeight = (count) => {
+
         if (statistics.total === 0) {
             return 0;
         }
@@ -287,13 +492,20 @@ export default function Reports() {
         return Math.max(
             8,
             Math.round(
-                (count / statistics.total) *
-                    150
+                (count /
+                    statistics.total) *
+                150
             )
         );
+
     };
 
+    /* =====================================================
+       RENDER
+       ===================================================== */
+
     return (
+
         <div className="tasktide-reports-page">
 
             {/* HEADER */}
@@ -301,6 +513,7 @@ export default function Reports() {
             <div className="reports-header">
 
                 <div>
+
                     <div className="reports-eyebrow">
                         WORKSPACE INTELLIGENCE
                     </div>
@@ -314,14 +527,21 @@ export default function Reports() {
                         workload and sprint performance
                         from your live workspace data.
                     </p>
+
                 </div>
 
                 <button
                     className="reports-refresh-button"
                     onClick={loadReports}
+                    disabled={loading}
                 >
+
                     <ReloadOutlined />
-                    Refresh
+
+                    {loading
+                        ? "Refreshing..."
+                        : "Refresh"}
+
                 </button>
 
             </div>
@@ -336,13 +556,16 @@ export default function Reports() {
                     <BarChartOutlined />
 
                     <div>
+
                         <strong>
                             Analyse workspace
                         </strong>
 
                         <span>
-                            Adjust the view using live project data.
+                            Adjust the view using live
+                            project data.
                         </span>
+
                     </div>
 
                 </div>
@@ -350,9 +573,12 @@ export default function Reports() {
 
                 <div className="report-filters">
 
+                    {/* PROJECT */}
+
                     <select
                         value={selectedProject}
                         onChange={(e) => {
+
                             setSelectedProject(
                                 e.target.value
                             );
@@ -360,24 +586,37 @@ export default function Reports() {
                             setSelectedSprint(
                                 "ALL"
                             );
+
                         }}
                     >
+
                         <option value="ALL">
                             All Projects
                         </option>
 
                         {projects.map(
                             (project) => (
+
                                 <option
-                                    key={project.id}
-                                    value={project.id}
+                                    key={
+                                        project.id
+                                    }
+                                    value={
+                                        project.id
+                                    }
                                 >
-                                    {project.name}
+                                    {
+                                        project.name
+                                    }
                                 </option>
+
                             )
                         )}
+
                     </select>
 
+
+                    {/* SPRINT */}
 
                     <select
                         value={selectedSprint}
@@ -387,42 +626,40 @@ export default function Reports() {
                             )
                         }
                     >
+
                         <option value="ALL">
                             All Sprints
                         </option>
 
-                        {sprints
-                            .filter(
-                                (sprint) =>
-                                    selectedProject ===
-                                        "ALL" ||
-                                    Number(
-                                        sprint?.project?.id
-                                    ) ===
-                                        Number(
-                                            selectedProject
-                                        )
+                        {availableSprints.map(
+                            (sprint) => (
+
+                                <option
+                                    key={
+                                        sprint.id
+                                    }
+                                    value={
+                                        sprint.id
+                                    }
+                                >
+                                    {
+                                        sprint.name
+                                    }
+                                </option>
+
                             )
-                            .map(
-                                (sprint) => (
-                                    <option
-                                        key={
-                                            sprint.id
-                                        }
-                                        value={
-                                            sprint.id
-                                        }
-                                    >
-                                        {sprint.name}
-                                    </option>
-                                )
-                            )}
+                        )}
+
                     </select>
 
 
+                    {/* MONTH */}
+
                     <input
                         type="month"
-                        value={selectedMonth}
+                        value={
+                            selectedMonth
+                        }
                         onChange={(e) =>
                             setSelectedMonth(
                                 e.target.value
@@ -438,6 +675,7 @@ export default function Reports() {
             {/* LOADING */}
 
             {loading ? (
+
                 <div className="reports-loading">
 
                     <div className="reports-loading-mark">
@@ -453,7 +691,9 @@ export default function Reports() {
                     </p>
 
                 </div>
+
             ) : (
+
                 <>
 
                     {/* KPI */}
@@ -471,7 +711,9 @@ export default function Reports() {
                             </span>
 
                             <strong>
-                                {statistics.total}
+                                {
+                                    statistics.total
+                                }
                             </strong>
 
                             <small>
@@ -492,12 +734,16 @@ export default function Reports() {
                             </span>
 
                             <strong>
-                                {statistics.done}
+                                {
+                                    statistics.done
+                                }
                             </strong>
 
                             <small>
-                                {statistics.completion}%
-                                completion
+                                {
+                                    statistics.completion
+                                }
+                                % completion
                             </small>
 
                         </div>
@@ -514,7 +760,9 @@ export default function Reports() {
                             </span>
 
                             <strong>
-                                {statistics.inProgress}
+                                {
+                                    statistics.inProgress
+                                }
                             </strong>
 
                             <small>
@@ -535,7 +783,9 @@ export default function Reports() {
                             </span>
 
                             <strong>
-                                {statistics.high}
+                                {
+                                    statistics.high
+                                }
                             </strong>
 
                             <small>
@@ -558,6 +808,7 @@ export default function Reports() {
                             <div className="panel-heading">
 
                                 <div>
+
                                     <span>
                                         DELIVERY FLOW
                                     </span>
@@ -565,10 +816,13 @@ export default function Reports() {
                                     <h2>
                                         Work by status
                                     </h2>
+
                                 </div>
 
                                 <strong>
-                                    {statistics.completion}%
+                                    {
+                                        statistics.completion
+                                    }%
                                 </strong>
 
                             </div>
@@ -578,6 +832,7 @@ export default function Reports() {
 
                                 {statusData.map(
                                     (item) => (
+
                                         <div
                                             className="status-bar-item"
                                             key={
@@ -594,11 +849,14 @@ export default function Reports() {
                                             <div className="bar-track">
 
                                                 <div
-                                                    className={`status-bar ${item.key.toLowerCase()}`}
+                                                    className={
+                                                        `status-bar ${item.key.toLowerCase()}`
+                                                    }
                                                     style={{
-                                                        height: `${getBarHeight(
-                                                            item.count
-                                                        )}px`
+                                                        height:
+                                                            `${getBarHeight(
+                                                                item.count
+                                                            )}px`
                                                     }}
                                                 />
 
@@ -611,6 +869,7 @@ export default function Reports() {
                                             </span>
 
                                         </div>
+
                                     )
                                 )}
 
@@ -626,6 +885,7 @@ export default function Reports() {
                             <div className="panel-heading">
 
                                 <div>
+
                                     <span>
                                         WORKLOAD
                                     </span>
@@ -633,6 +893,7 @@ export default function Reports() {
                                     <h2>
                                         Priority mix
                                     </h2>
+
                                 </div>
 
                                 <FlagOutlined />
@@ -645,11 +906,13 @@ export default function Reports() {
                                 <div className="priority-row">
 
                                     <div>
+
                                         <span className="priority-dot high-dot" />
 
                                         <strong>
                                             High
                                         </strong>
+
                                     </div>
 
                                     <strong>
@@ -664,11 +927,13 @@ export default function Reports() {
                                 <div className="priority-row">
 
                                     <div>
+
                                         <span className="priority-dot medium-dot" />
 
                                         <strong>
                                             Medium
                                         </strong>
+
                                     </div>
 
                                     <strong>
@@ -683,11 +948,13 @@ export default function Reports() {
                                 <div className="priority-row">
 
                                     <div>
+
                                         <span className="priority-dot low-dot" />
 
                                         <strong>
                                             Low
                                         </strong>
+
                                     </div>
 
                                     <strong>
@@ -708,9 +975,11 @@ export default function Reports() {
                                 </span>
 
                                 <strong>
-                                    {statistics.high +
+                                    {
+                                        statistics.high +
                                         statistics.medium +
-                                        statistics.low}
+                                        statistics.low
+                                    }
                                 </strong>
 
                             </div>
@@ -727,6 +996,7 @@ export default function Reports() {
                         <div className="panel-heading">
 
                             <div>
+
                                 <span>
                                     PROJECT LANDSCAPE
                                 </span>
@@ -734,6 +1004,7 @@ export default function Reports() {
                                 <h2>
                                     Delivery progress
                                 </h2>
+
                             </div>
 
                             <ProjectOutlined />
@@ -743,15 +1014,19 @@ export default function Reports() {
 
                         {projectProgress.length ===
                         0 ? (
+
                             <div className="reports-empty">
                                 No project task data is
                                 available for this filter.
                             </div>
+
                         ) : (
+
                             <div className="project-report-list">
 
                                 {projectProgress.map(
                                     (project) => (
+
                                         <div
                                             className="project-report-row"
                                             key={
@@ -770,12 +1045,12 @@ export default function Reports() {
                                                 <span>
                                                     {
                                                         project.completed
-                                                    }{" "}
-                                                    of{" "}
+                                                    }
+                                                    {" "}of{" "}
                                                     {
                                                         project.total
-                                                    }{" "}
-                                                    tasks
+                                                    }
+                                                    {" "}tasks
                                                     completed
                                                 </span>
 
@@ -787,7 +1062,8 @@ export default function Reports() {
                                                 <div
                                                     className="project-progress-fill"
                                                     style={{
-                                                        width: `${project.percentage}%`
+                                                        width:
+                                                            `${project.percentage}%`
                                                     }}
                                                 />
 
@@ -795,17 +1071,20 @@ export default function Reports() {
 
 
                                             <strong className="project-percentage">
+
                                                 {
                                                     project.percentage
-                                                }
-                                                %
+                                                }%
+
                                             </strong>
 
                                         </div>
+
                                     )
                                 )}
 
                             </div>
+
                         )}
 
                     </section>
@@ -822,6 +1101,7 @@ export default function Reports() {
                             <div className="panel-heading">
 
                                 <div>
+
                                     <span>
                                         SPRINT PERFORMANCE
                                     </span>
@@ -829,6 +1109,7 @@ export default function Reports() {
                                     <h2>
                                         Sprint overview
                                     </h2>
+
                                 </div>
 
                                 <ClockCircleOutlined />
@@ -838,15 +1119,19 @@ export default function Reports() {
 
                             {sprintOverview.length ===
                             0 ? (
+
                                 <div className="reports-empty">
                                     No sprint data is
                                     available.
                                 </div>
+
                             ) : (
+
                                 <div className="sprint-report-list">
 
                                     {sprintOverview.map(
                                         (sprint) => (
+
                                             <div
                                                 className="sprint-report-item"
                                                 key={
@@ -865,8 +1150,7 @@ export default function Reports() {
                                                     <span>
                                                         {
                                                             sprint.percentage
-                                                        }
-                                                        %
+                                                        }%
                                                     </span>
 
                                                 </div>
@@ -876,7 +1160,8 @@ export default function Reports() {
 
                                                     <div
                                                         style={{
-                                                            width: `${sprint.percentage}%`
+                                                            width:
+                                                                `${sprint.percentage}%`
                                                         }}
                                                     />
 
@@ -886,19 +1171,21 @@ export default function Reports() {
                                                 <small>
                                                     {
                                                         sprint.completed
-                                                    }{" "}
-                                                    /{" "}
+                                                    }
+                                                    {" "}/{" "}
                                                     {
                                                         sprint.total
-                                                    }{" "}
-                                                    completed
+                                                    }
+                                                    {" "}completed
                                                 </small>
 
                                             </div>
+
                                         )
                                     )}
 
                                 </div>
+
                             )}
 
                         </div>
@@ -911,6 +1198,7 @@ export default function Reports() {
                             <div className="panel-heading">
 
                                 <div>
+
                                     <span>
                                         WORKSPACE
                                     </span>
@@ -918,6 +1206,7 @@ export default function Reports() {
                                     <h2>
                                         Current snapshot
                                     </h2>
+
                                 </div>
 
                                 <TeamOutlined />
@@ -928,6 +1217,7 @@ export default function Reports() {
                             <div className="workspace-stats">
 
                                 <div>
+
                                     <strong>
                                         {
                                             projects.length
@@ -937,10 +1227,12 @@ export default function Reports() {
                                     <span>
                                         Projects
                                     </span>
+
                                 </div>
 
 
                                 <div>
+
                                     <strong>
                                         {
                                             sprints.length
@@ -950,10 +1242,12 @@ export default function Reports() {
                                     <span>
                                         Sprints
                                     </span>
+
                                 </div>
 
 
                                 <div>
+
                                     <strong>
                                         {
                                             users.length
@@ -963,10 +1257,12 @@ export default function Reports() {
                                     <span>
                                         Members
                                     </span>
+
                                 </div>
 
 
                                 <div>
+
                                     <strong>
                                         {
                                             tasks.length
@@ -976,6 +1272,7 @@ export default function Reports() {
                                     <span>
                                         Total tasks
                                     </span>
+
                                 </div>
 
                             </div>
@@ -1000,6 +1297,7 @@ export default function Reports() {
                     </section>
 
                 </>
+
             )}
 
         </div>
