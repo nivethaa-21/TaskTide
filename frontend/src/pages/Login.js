@@ -1,14 +1,6 @@
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
-import {
-    UserOutlined,
-    LockOutlined,
-    EyeOutlined,
-    EyeInvisibleOutlined,
-    ArrowRightOutlined,
-    UserAddOutlined
-} from "@ant-design/icons";
 
 import api from "../services/api";
 import { login } from "../store/authSlice";
@@ -21,7 +13,6 @@ export default function Login() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
     const [rememberMe, setRememberMe] = useState(false);
     const [loading, setLoading] = useState(false);
 
@@ -72,6 +63,7 @@ export default function Login() {
 
             alert("Login successful!");
             navigate("/dashboard");
+
         } catch (error) {
             console.error("Login error:", error);
 
@@ -79,6 +71,7 @@ export default function Login() {
                 error?.response?.data?.message ||
                 "Invalid Email or Password"
             );
+
         } finally {
             setLoading(false);
         }
@@ -87,11 +80,7 @@ export default function Login() {
     return (
         <div className="tasktide-auth-page">
 
-            {/* =================================================
-                BACKGROUND IMAGE
-                Image must be inside /public
-            ================================================= */}
-
+            {/* Generated visual background */}
             <div
                 className="tasktide-login-background"
                 style={{
@@ -100,10 +89,7 @@ export default function Login() {
                 }}
             />
 
-            {/* =================================================
-                REAL LOGIN FORM
-            ================================================= */}
-
+            {/* Functional layer */}
             <div className="tasktide-login-overlay">
 
                 <form
@@ -112,161 +98,76 @@ export default function Login() {
                 >
 
                     {/* EMAIL */}
-
-                    <div className="tasktide-input-wrap">
-
-                        <UserOutlined className="tasktide-input-icon" />
-
-                        <input
-                            type="text"
-                            aria-label="Username or Email"
-                            placeholder="Username or Email"
-                            value={email}
-                            onChange={(event) =>
-                                setEmail(event.target.value)
-                            }
-                            autoComplete="username"
-                        />
-
-                    </div>
-
+                    <input
+                        className="tasktide-real-email"
+                        type="text"
+                        aria-label="Username or Email"
+                        value={email}
+                        onChange={(event) =>
+                            setEmail(event.target.value)
+                        }
+                        autoComplete="username"
+                    />
 
                     {/* PASSWORD */}
+                    <input
+                        className="tasktide-real-password"
+                        type="password"
+                        aria-label="Password"
+                        value={password}
+                        onChange={(event) =>
+                            setPassword(event.target.value)
+                        }
+                        autoComplete="current-password"
+                    />
 
-                    <div className="tasktide-input-wrap">
+                    {/* REMEMBER ME */}
+                    <input
+                        className="tasktide-real-remember"
+                        type="checkbox"
+                        aria-label="Remember me"
+                        checked={rememberMe}
+                        onChange={(event) =>
+                            setRememberMe(event.target.checked)
+                        }
+                    />
 
-                        <LockOutlined className="tasktide-input-icon" />
-
-                        <input
-                            type={
-                                showPassword
-                                    ? "text"
-                                    : "password"
-                            }
-                            aria-label="Password"
-                            placeholder="Password"
-                            value={password}
-                            onChange={(event) =>
-                                setPassword(event.target.value)
-                            }
-                            autoComplete="current-password"
-                        />
-
-                        <button
-                            type="button"
-                            className="tasktide-eye-button"
-                            aria-label={
-                                showPassword
-                                    ? "Hide password"
-                                    : "Show password"
-                            }
-                            onClick={() =>
-                                setShowPassword(
-                                    (previous) => !previous
-                                )
-                            }
-                        >
-                            {showPassword ? (
-                                <EyeInvisibleOutlined />
-                            ) : (
-                                <EyeOutlined />
-                            )}
-                        </button>
-
-                    </div>
-
-
-                    {/* OPTIONS */}
-
-                    <div className="tasktide-login-options">
-
-                        <label className="tasktide-remember">
-
-                            <input
-                                type="checkbox"
-                                checked={rememberMe}
-                                onChange={(event) =>
-                                    setRememberMe(
-                                        event.target.checked
-                                    )
-                                }
-                            />
-
-                            <span>Remember me</span>
-
-                        </label>
-
-                        <button
-                            type="button"
-                            className="tasktide-forgot"
-                            onClick={() =>
-                                alert(
-                                    "Password reset is not available yet."
-                                )
-                            }
-                        >
-                            Forgot password?
-                        </button>
-
-                    </div>
-
-
-                    {/* LOGIN BUTTON */}
-
+                    {/* FORGOT PASSWORD */}
                     <button
-                        type="submit"
-                        className="tasktide-login-button"
-                        disabled={loading}
+                        type="button"
+                        className="tasktide-real-forgot"
+                        onClick={() =>
+                            alert(
+                                "Password reset is not available yet."
+                            )
+                        }
+                        aria-label="Forgot password"
                     >
-
-                        <span>
-                            {loading
-                                ? "Signing in..."
-                                : "Login"}
-                        </span>
-
-                        {!loading && (
-                            <ArrowRightOutlined />
-                        )}
-
+                        Forgot password?
                     </button>
 
+                    {/* LOGIN BUTTON
+                        The actual visible button is already
+                        part of the generated background. */}
+                    <button
+                        type="submit"
+                        className="tasktide-real-submit"
+                        disabled={loading}
+                        aria-label="Login"
+                    >
+                        {loading ? "Signing in..." : "Login"}
+                    </button>
 
-                    {/* DIVIDER */}
-
-                    <div className="tasktide-divider">
-
-                        <span />
-
-                        <b>OR</b>
-
-                        <span />
-
-                    </div>
-
-
-                    {/* CREATE ACCOUNT */}
-
+                    {/* REGISTER LINK
+                        Small transparent clickable area over
+                        the Register text in the image. */}
                     <Link
                         to="/register"
-                        className="tasktide-create-account"
+                        className="tasktide-real-register"
+                        aria-label="Register"
                     >
-                        <UserAddOutlined />
-                        <span>Create an account</span>
+                        Register
                     </Link>
-
-
-                    {/* REGISTER */}
-
-                    <p className="tasktide-register-text">
-
-                        Don't have an account?
-
-                        <Link to="/register">
-                            Register
-                        </Link>
-
-                    </p>
 
                 </form>
 
