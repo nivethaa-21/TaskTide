@@ -1,13 +1,19 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
+
 import {
     ArrowRightOutlined,
     CheckCircleOutlined,
     ClockCircleOutlined,
-    ExclamationCircleOutlined,
     FireOutlined,
     ReloadOutlined,
     RocketOutlined,
 } from "@ant-design/icons";
+
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -19,54 +25,9 @@ export default function MemberDashboardView() {
     const navigate = useNavigate();
 
     const [tasks, setTasks] = useState([]);
-    const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const token = localStorage.getItem("token");
-
-    const config = useMemo(
-        () => ({
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        }),
-        [token]
-    );
-
-    const loadData = async () => {
-        setLoading(true);
-
-        try {
-            const [tasksResponse, projectsResponse] =
-                await Promise.all([
-                    axios.get(`${API}/tasks`, config),
-                    axios.get(`${API}/projects`, config),
-                ]);
-
-            setTasks(
-                Array.isArray(tasksResponse.data)
-                    ? tasksResponse.data
-                    : []
-            );
-
-            setProjects(
-                Array.isArray(projectsResponse.data)
-                    ? projectsResponse.data
-                    : []
-            );
-        } catch (error) {
-            console.error(
-                "Unable to load member dashboard:",
-                error
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        loadData();
-    }, []);
 
     const user = useMemo(() => {
         try {
@@ -78,7 +39,42 @@ export default function MemberDashboardView() {
         }
     }, []);
 
-    const currentUserId = user?.id;
+    const config = useMemo(
+        () => ({
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }),
+        [token]
+    );
+
+    const loadData = useCallback(async () => {
+        setLoading(true);
+
+        try {
+            const response = await axios.get(
+                `${API}/tasks`,
+                config
+            );
+
+            setTasks(
+                Array.isArray(response.data)
+                    ? response.data
+                    : []
+            );
+        } catch (error) {
+            console.error(
+                "Unable to load member dashboard:",
+                error
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, [config]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
 
     const normalizeStatus = (value) =>
         String(value || "")
@@ -88,23 +84,41 @@ export default function MemberDashboardView() {
     const normalizePriority = (value) =>
         String(value || "").toUpperCase();
 
-    /*
-     * Only show tasks belonging to the logged-in member.
-     */
-    const myTasks = useMemo(() => {
-        return tasks.filter((task) => {
-            const assigneeId =
-                task.assignee?.id ??
-                task.assignedTo?.id ??
-                task.user?.id ??
-                task.assigneeId ??
-                task.userId;
+    const currentUserId = user?.id;
 
-            return (
-                String(assigneeId) === String(currentUserId)
-            );
-        });
-    }, [tasks, currentUserId]);
+    const myTasks = tasks.filter((task) => {
+        const assignee =
+            task.assignee ||
+            task.assignedTo ||
+            task.user ||
+            null;
+
+        const assigneeId =
+            assignee?.id ||
+            task.assigneeId ||
+            task.assignedToId ||
+            task.userId;
+
+        const assigneeUsername =
+            assignee?.username ||
+            task.assigneeUsername ||
+            "";
+
+        const assigneeEmail =
+            assignee?.email ||
+            task.assigneeEmail ||
+            "";
+
+        return (
+            (currentUserId &&
+                String(assigneeId) ===
+                    String(currentUserId)) ||
+            (user?.username &&
+                assigneeUsername === user.username) ||
+            (user?.email &&
+                assigneeEmail === user.email)
+        );
+    });
 
     const completedTasks = myTasks.filter((task) => {
         const status = normalizeStatus(task.status);
@@ -169,32 +183,29 @@ export default function MemberDashboardView() {
             (a, b) =>
                 new Date(getDueDate(a)) -
                 new Date(getDueDate(b))
-        );
+        )
+        .slice(0, 5);
 
     const focusTask =
         activeTasks[0] ||
         urgentTasks[0] ||
         todoTasks[0] ||
-        myTasks[0];
+        myTasks[0] ||
+        null;
 
     const personalProgress =
         myTasks.length > 0
             ? Math.round(
-                  (completedTasks.length / myTasks.length) * 100
+                  (completedTasks.length /
+                      myTasks.length) *
+                      100
               )
             : 0;
 
-    const getProjectName = (task) => {
-        return (
-            task.project?.name ||
-            task.projectName ||
-            "No project"
-        );
-    };
-
-    const getTaskTitle = (task) => {
-        return task.title || task.name || "Untitled task";
-    };
+    const getProjectName = (task) =>
+        task.project?.name ||
+        task.projectName ||
+        "No project";
 
     const formatDate = (value) => {
         if (!value) return "No deadline";
@@ -211,39 +222,55 @@ export default function MemberDashboardView() {
         });
     };
 
-    const getInitial = () => {
-        return (
-            user?.fullName?.charAt(0) ||
-            user?.username?.charAt(0) ||
-            "M"
-        ).toUpperCase();
+    const getTaskStatus = (task) => {
+        const status = normalizeStatus(task.status);
+
+        if (
+            status === "DONE" ||
+            status === "COMPLETED" ||
+            status === "CLOSED"
+        ) {
+            return "DONE";
+        }
+
+        if (
+            status === "IN_PROGRESS" ||
+            status === "INPROGRESS" ||
+            status === "DOING"
+        ) {
+            return "IN PROGRESS";
+        }
+
+        if (
+            status === "REVIEW" ||
+            status === "IN_REVIEW" ||
+            status === "TESTING"
+        ) {
+            return "REVIEW";
+        }
+
+        return "TODO";
     };
 
     return (
         <div className="member-dashboard">
             {/* HEADER */}
-
             <section className="member-header">
-                <div className="member-welcome">
-                    <div className="member-avatar">
-                        {getInitial()}
+                <div>
+                    <div className="member-eyebrow">
+                        MY WORKSPACE
                     </div>
 
-                    <div>
-                        <span>MY WORKSPACE</span>
+                    <h1>
+                        {user?.fullName ||
+                            user?.username ||
+                            "Your work"}
+                    </h1>
 
-                        <h1>
-                            Hi,{" "}
-                            {user?.fullName ||
-                                user?.username ||
-                                "there"}
-                            .
-                        </h1>
-
-                        <p>
-                            Here's what needs your attention today.
-                        </p>
-                    </div>
+                    <p>
+                        Your tasks, priorities and delivery
+                        progress — all in one focused space.
+                    </p>
                 </div>
 
                 <button
@@ -256,50 +283,37 @@ export default function MemberDashboardView() {
                 </button>
             </section>
 
-            {/* PERSONAL PROGRESS */}
-
-            <section className="member-focus-area">
+            {/* CURRENT FOCUS */}
+            <section className="member-focus-layout">
                 <div className="member-focus-card">
-                    <div className="member-focus-label">
+                    <div className="member-card-label">
                         YOUR CURRENT FOCUS
                     </div>
 
                     {focusTask ? (
                         <>
-                            <div className="member-focus-title">
+                            <div className="member-focus-content">
                                 <div>
-                                    <span>
-                                        {getProjectName(focusTask)}
+                                    <span className="member-focus-status">
+                                        {getTaskStatus(focusTask)}
                                     </span>
 
                                     <h2>
-                                        {getTaskTitle(focusTask)}
+                                        {focusTask.title ||
+                                            focusTask.name ||
+                                            "Untitled task"}
                                     </h2>
+
+                                    <p>
+                                        {getProjectName(
+                                            focusTask
+                                        )}
+                                    </p>
                                 </div>
 
-                                <RocketOutlined />
-                            </div>
-
-                            <div className="member-focus-meta">
-                                <span>
-                                    <ClockCircleOutlined />
-                                    {getDueDate(focusTask)
-                                        ? `Due ${formatDate(
-                                              getDueDate(
-                                                  focusTask
-                                              )
-                                          )}`
-                                        : "No deadline"}
-                                </span>
-
-                                <span>
-                                    {normalizeStatus(
-                                        focusTask.status
-                                    ).replace(
-                                        /_/g,
-                                        " "
-                                    )}
-                                </span>
+                                <div className="member-focus-icon">
+                                    <RocketOutlined />
+                                </div>
                             </div>
 
                             <button
@@ -310,21 +324,21 @@ export default function MemberDashboardView() {
                                     )
                                 }
                             >
-                                Continue task
+                                Open task
                                 <ArrowRightOutlined />
                             </button>
                         </>
                     ) : (
-                        <div className="member-no-focus">
+                        <div className="member-empty-focus">
                             <CheckCircleOutlined />
 
                             <div>
                                 <strong>
-                                    You're all caught up.
+                                    You're all clear.
                                 </strong>
 
                                 <p>
-                                    No assigned work needs your
+                                    No assigned tasks need your
                                     attention right now.
                                 </p>
                             </div>
@@ -332,21 +346,21 @@ export default function MemberDashboardView() {
                     )}
                 </div>
 
+                {/* PROGRESS */}
                 <div className="member-progress-card">
-                    <div className="member-focus-label">
+                    <div className="member-card-label">
                         PERSONAL PROGRESS
                     </div>
 
-                    <div className="member-progress-number">
-                        <strong>{personalProgress}%</strong>
+                    <div className="member-progress-value">
+                        <strong>
+                            {personalProgress}%
+                        </strong>
 
-                        <span>
-                            {completedTasks.length} of{" "}
-                            {myTasks.length} tasks complete
-                        </span>
+                        <span>completed</span>
                     </div>
 
-                    <div className="member-large-progress">
+                    <div className="member-progress-track">
                         <div
                             style={{
                                 width: `${personalProgress}%`,
@@ -354,76 +368,224 @@ export default function MemberDashboardView() {
                         />
                     </div>
 
-                    <div className="member-progress-bottom">
+                    <div className="member-progress-meta">
                         <span>
-                            {activeTasks.length} active
+                            {completedTasks.length} done
                         </span>
 
                         <span>
-                            {todoTasks.length} waiting
-                        </span>
-
-                        <span>
-                            {reviewTasks.length} in review
+                            {myTasks.length} assigned
                         </span>
                     </div>
                 </div>
             </section>
 
-            {/* TODAY'S WORK */}
-
-            <section className="member-work-section">
-                <div className="member-section-title">
-                    <div>
-                        <span>TODAY'S WORK</span>
-                        <h2>Your task queue</h2>
-                    </div>
-
-                    <strong>
-                        {myTasks.length} assigned
-                    </strong>
+            {/* WORK OVERVIEW */}
+            <section className="member-overview">
+                <div className="member-overview-item">
+                    <span>TO DO</span>
+                    <strong>{todoTasks.length}</strong>
+                    <small>waiting</small>
                 </div>
 
-                <div className="member-work-grid">
-                    <div className="member-task-column">
+                <div className="member-overview-item active">
+                    <span>IN PROGRESS</span>
+                    <strong>{activeTasks.length}</strong>
+                    <small>working</small>
+                </div>
+
+                <div className="member-overview-item">
+                    <span>REVIEW</span>
+                    <strong>{reviewTasks.length}</strong>
+                    <small>pending</small>
+                </div>
+
+                <div className="member-overview-item complete">
+                    <span>DONE</span>
+                    <strong>
+                        {completedTasks.length}
+                    </strong>
+                    <small>delivered</small>
+                </div>
+            </section>
+
+            {/* MAIN CONTENT */}
+            <section className="member-content-grid">
+                {/* TODAY'S WORK */}
+                <div className="member-main-column">
+                    <div className="member-section-heading">
+                        <div>
+                            <span>TODAY'S WORK</span>
+                            <h2>Your task queue</h2>
+                        </div>
+
+                        <strong>
+                            {myTasks.length} tasks
+                        </strong>
+                    </div>
+
+                    <div className="member-task-list">
                         {myTasks.length === 0 ? (
                             <div className="member-empty">
                                 <CheckCircleOutlined />
 
-                                <strong>
-                                    No tasks assigned
-                                </strong>
+                                <div>
+                                    <strong>
+                                        No tasks assigned
+                                    </strong>
 
-                                <p>
-                                    Your assigned work will appear
-                                    here.
-                                </p>
+                                    <p>
+                                        New work assigned to you
+                                        will appear here.
+                                    </p>
+                                </div>
                             </div>
                         ) : (
-                            myTasks.slice(0, 6).map((task) => {
-                                const status =
-                                    normalizeStatus(
-                                        task.status
+                            myTasks
+                                .slice(0, 7)
+                                .map((task) => {
+                                    const priority =
+                                        normalizePriority(
+                                            task.priority
+                                        );
+
+                                    const isHigh =
+                                        priority === "HIGH" ||
+                                        priority ===
+                                            "HIGHEST" ||
+                                        priority ===
+                                            "CRITICAL";
+
+                                    return (
+                                        <button
+                                            className="member-task-row"
+                                            key={task.id}
+                                            onClick={() =>
+                                                navigate(
+                                                    `/task/${task.id}`
+                                                )
+                                            }
+                                        >
+                                            <div
+                                                className={`member-task-indicator ${
+                                                    isHigh
+                                                        ? "urgent"
+                                                        : ""
+                                                }`}
+                                            />
+
+                                            <div className="member-task-info">
+                                                <strong>
+                                                    {task.title ||
+                                                        task.name ||
+                                                        "Untitled task"}
+                                                </strong>
+
+                                                <span>
+                                                    {getProjectName(
+                                                        task
+                                                    )}
+                                                </span>
+                                            </div>
+
+                                            <div className="member-task-status">
+                                                {
+                                                    getTaskStatus(
+                                                        task
+                                                    )
+                                                }
+                                            </div>
+
+                                            <ArrowRightOutlined />
+                                        </button>
                                     );
+                                })
+                        )}
+                    </div>
+                </div>
 
-                                const priority =
-                                    normalizePriority(
-                                        task.priority
-                                    );
+                {/* SIDE COLUMN */}
+                <aside className="member-side-column">
+                    {/* PRIORITY */}
+                    <div className="member-side-card">
+                        <div className="member-card-heading">
+                            <div>
+                                <span>PRIORITY</span>
 
-                                const isDone =
-                                    status === "DONE" ||
-                                    status ===
-                                        "COMPLETED" ||
-                                    status === "CLOSED";
+                                <h3>
+                                    <FireOutlined />
+                                    Needs attention
+                                </h3>
+                            </div>
+                        </div>
 
-                                return (
+                        {urgentTasks.length === 0 ? (
+                            <div className="member-small-empty">
+                                <CheckCircleOutlined />
+
+                                <span>
+                                    No urgent tasks.
+                                </span>
+                            </div>
+                        ) : (
+                            <div className="member-urgent-list">
+                                {urgentTasks
+                                    .slice(0, 4)
+                                    .map((task) => (
+                                        <button
+                                            key={task.id}
+                                            onClick={() =>
+                                                navigate(
+                                                    `/task/${task.id}`
+                                                )
+                                            }
+                                        >
+                                            <div>
+                                                <strong>
+                                                    {task.title ||
+                                                        task.name ||
+                                                        "Untitled task"}
+                                                </strong>
+
+                                                <span>
+                                                    {getProjectName(
+                                                        task
+                                                    )}
+                                                </span>
+                                            </div>
+
+                                            <ArrowRightOutlined />
+                                        </button>
+                                    ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* DEADLINES */}
+                    <div className="member-side-card">
+                        <div className="member-card-heading">
+                            <div>
+                                <span>DEADLINES</span>
+
+                                <h3>
+                                    <ClockCircleOutlined />
+                                    Coming up
+                                </h3>
+                            </div>
+                        </div>
+
+                        {upcomingTasks.length === 0 ? (
+                            <div className="member-small-empty">
+                                <CheckCircleOutlined />
+
+                                <span>
+                                    No upcoming deadlines.
+                                </span>
+                            </div>
+                        ) : (
+                            <div className="member-deadline-list">
+                                {upcomingTasks.map((task) => (
                                     <button
-                                        className={`member-task-card ${
-                                            isDone
-                                                ? "completed"
-                                                : ""
-                                        }`}
                                         key={task.id}
                                         onClick={() =>
                                             navigate(
@@ -431,171 +593,48 @@ export default function MemberDashboardView() {
                                             )
                                         }
                                     >
-                                        <div
-                                            className={`member-task-status ${status.toLowerCase()}`}
-                                        >
-                                            {isDone ? (
-                                                <CheckCircleOutlined />
-                                            ) : (
-                                                <span />
-                                            )}
-                                        </div>
-
-                                        <div className="member-task-info">
+                                        <div>
                                             <strong>
-                                                {getTaskTitle(
-                                                    task
-                                                )}
+                                                {task.title ||
+                                                    task.name ||
+                                                    "Untitled task"}
                                             </strong>
 
                                             <span>
-                                                {
-                                                    getProjectName(
-                                                        task
-                                                    )
-                                                }
+                                                {getProjectName(
+                                                    task
+                                                )}
                                             </span>
                                         </div>
 
-                                        <div className="member-task-right">
-                                            {priority ===
-                                                "HIGH" ||
-                                            priority ===
-                                                "HIGHEST" ||
-                                            priority ===
-                                                "CRITICAL" ? (
-                                                <FireOutlined />
-                                            ) : null}
-
-                                            <small>
-                                                {status
-                                                    .replace(
-                                                        /_/g,
-                                                        " "
-                                                    )
-                                                    .toLowerCase()}
-                                            </small>
-
-                                            <ArrowRightOutlined />
-                                        </div>
+                                        <time>
+                                            {formatDate(
+                                                getDueDate(task)
+                                            )}
+                                        </time>
                                     </button>
-                                );
-                            })
+                                ))}
+                            </div>
                         )}
                     </div>
-
-                    {/* RIGHT SIDE */}
-
-                    <aside className="member-side-area">
-                        <div className="member-priority-card">
-                            <div className="member-card-heading">
-                                <span>PRIORITY</span>
-
-                                <h3>
-                                    <FireOutlined />
-                                    {urgentTasks.length} urgent
-                                </h3>
-                            </div>
-
-                            {urgentTasks.length === 0 ? (
-                                <p className="member-muted">
-                                    No urgent tasks assigned to
-                                    you.
-                                </p>
-                            ) : (
-                                <div className="member-urgent-list">
-                                    {urgentTasks
-                                        .slice(0, 4)
-                                        .map((task) => (
-                                            <button
-                                                key={task.id}
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/task/${task.id}`
-                                                    )
-                                                }
-                                            >
-                                                <span>
-                                                    {getTaskTitle(
-                                                        task
-                                                    )}
-                                                </span>
-
-                                                <ArrowRightOutlined />
-                                            </button>
-                                        ))}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="member-deadline-card">
-                            <div className="member-card-heading">
-                                <span>COMING UP</span>
-
-                                <h3>Deadlines</h3>
-                            </div>
-
-                            {upcomingTasks.length === 0 ? (
-                                <p className="member-muted">
-                                    No upcoming deadlines.
-                                </p>
-                            ) : (
-                                <div className="member-deadline-list">
-                                    {upcomingTasks
-                                        .slice(0, 4)
-                                        .map((task) => (
-                                            <button
-                                                key={task.id}
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/task/${task.id}`
-                                                    )
-                                                }
-                                            >
-                                                <div>
-                                                    <strong>
-                                                        {getTaskTitle(
-                                                            task
-                                                        )}
-                                                    </strong>
-
-                                                    <span>
-                                                        {getProjectName(
-                                                            task
-                                                        )}
-                                                    </span>
-                                                </div>
-
-                                                <time>
-                                                    {formatDate(
-                                                        getDueDate(
-                                                            task
-                                                        )
-                                                    )}
-                                                </time>
-                                            </button>
-                                        ))}
-                                </div>
-                            )}
-                        </div>
-                    </aside>
-                </div>
+                </aside>
             </section>
 
             {/* QUICK ACTIONS */}
-
-            <section className="member-bottom-bar">
+            <section className="member-actions">
                 <div>
-                    <span>READY FOR THE NEXT MOVE?</span>
+                    <span>QUICK ACTIONS</span>
 
                     <strong>
-                        Pick a task and keep the sprint moving.
+                        Continue where you left off.
                     </strong>
                 </div>
 
-                <div className="member-actions">
+                <div className="member-action-buttons">
                     <button
-                        onClick={() => navigate("/projects")}
+                        onClick={() =>
+                            navigate("/projects")
+                        }
                     >
                         View projects
                         <ArrowRightOutlined />
@@ -609,8 +648,8 @@ export default function MemberDashboardView() {
                                 )
                             }
                         >
-                            Open my focus
-                            <RocketOutlined />
+                            Continue task
+                            <ArrowRightOutlined />
                         </button>
                     )}
                 </div>
