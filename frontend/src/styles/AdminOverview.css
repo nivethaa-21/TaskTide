@@ -648,3 +648,134 @@
         margin-left: 0;
     }
 }
+/* =========================================
+   WORKSPACE SIGNAL
+   ========================================= */
+
+.workspace-signal {
+    width: 100%;
+    margin: 26px 0 30px;
+    padding: 0;
+    border-top: 1px solid rgba(72, 31, 61, 0.16);
+    border-bottom: 1px solid rgba(72, 31, 61, 0.16);
+    background: transparent;
+}
+
+.signal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 4px 12px;
+}
+
+.signal-heading span {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: #765267;
+}
+
+.signal-heading small {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #a87591;
+}
+
+.signal-data {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid rgba(72, 31, 61, 0.10);
+}
+
+.signal-item {
+    min-height: 105px;
+    padding: 19px 24px 20px;
+    position: relative;
+}
+
+.signal-item:not(:last-child) {
+    border-right: 1px solid rgba(72, 31, 61, 0.12);
+}
+
+.signal-label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #8d657a;
+}
+
+.signal-item strong {
+    display: block;
+    font-size: 32px;
+    line-height: 1;
+    font-weight: 700;
+    color: #35162f;
+    margin-bottom: 7px;
+}
+
+.signal-item small {
+    font-size: 11px;
+    color: #987d8e;
+}
+
+
+/* subtle hover */
+
+.signal-item {
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.signal-item:hover {
+    background: rgba(229, 199, 210, 0.14);
+}
+
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media (max-width: 900px) {
+
+    .signal-data {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .signal-item:nth-child(2) {
+        border-right: none;
+    }
+
+    .signal-item:nth-child(-n + 2) {
+        border-bottom: 1px solid rgba(72, 31, 61, 0.12);
+    }
+}
+
+
+@media (max-width: 560px) {
+
+    .signal-data {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .signal-item {
+        padding: 16px;
+        min-height: 95px;
+    }
+
+    .signal-item strong {
+        font-size: 27px;
+    }
+
+    .signal-item small {
+        font-size: 10px;
+    }
+
+    .signal-heading {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}

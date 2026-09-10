@@ -1,214 +1,119 @@
 import React from "react";
-import {
-    LogoutOutlined,
-    UserOutlined
-} from "@ant-design/icons";
-
-import { useLocation, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
-
+import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../store/authSlice";
 
-
 export default function Navbar() {
-
-    const location = useLocation();
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
+    const reduxUser = useSelector((state) => state.auth.user);
 
-    /* =====================================================
-       PAGE NAME
-       ===================================================== */
+    let storedUser = null;
 
-    const getPageName = () => {
+    try {
+        const data = localStorage.getItem("user");
+        if (data) {
+            storedUser = JSON.parse(data);
+        }
+    } catch (error) {
+        console.error("Unable to read user:", error);
+    }
 
-        const path = location.pathname;
+    const user = reduxUser || storedUser || {};
 
-        if (path === "/dashboard") {
-            return "Dashboard";
+    const role = String(user?.role || "")
+        .replace("ROLE_", "")
+        .toUpperCase();
+
+    /*
+     * Display name priority:
+     * 1. fullName from database
+     * 2. Admin for administrator
+     * 3. username
+     * 4. User
+     */
+    const getDisplayName = () => {
+        if (user?.fullName?.trim()) {
+            return user.fullName.trim();
         }
 
-        if (path === "/projects") {
-            return "Projects";
+        if (role === "ADMIN") {
+            return "Admin";
         }
 
-        if (path.startsWith("/board/")) {
-            return "Sprint Board";
+        if (user?.username?.trim()) {
+            return user.username.trim();
         }
 
-        if (path.startsWith("/task/")) {
-            return "Task Details";
-        }
-
-        if (path === "/reports") {
-            return "Reports";
-        }
-
-        if (path === "/teams") {
-            return "Teams";
-        }
-
-        if (path === "/admin") {
-            return "Administration";
-        }
-
-        return "Workspace";
+        return "User";
     };
 
-
-    /* =====================================================
-       LOGOUT
-       ===================================================== */
+    const displayName = getDisplayName();
 
     const handleLogout = () => {
-
         dispatch(logout());
 
         localStorage.removeItem("token");
         localStorage.removeItem("user");
 
-        navigate("/login");
+        navigate("/");
     };
 
-
-    /* =====================================================
-       USER
-       ===================================================== */
-
-    const storedUser = localStorage.getItem("user");
-
-    let currentUser = null;
-
-    try {
-
-        currentUser = storedUser
-            ? JSON.parse(storedUser)
-            : null;
-
-    } catch (error) {
-
-        currentUser = null;
-
-    }
-
-
-    const displayName =
-        currentUser?.fullName ||
-        currentUser?.username ||
-        "User";
-
-
-    const initials = displayName
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part.charAt(0))
-        .join("")
-        .toUpperCase();
-
-
     return (
-
         <header className="tasktide-navbar">
 
-            {/* =================================================
-               BRAND
-               ================================================= */}
-
-            <div
-                className="tasktide-brand"
-                onClick={() => navigate("/dashboard")}
-            >
+            <div className="tasktide-brand">
 
                 <div className="tasktide-brand-mark">
                     T
                 </div>
 
                 <div className="tasktide-brand-copy">
-
-                    <strong>
-                        TASKTIDE
-                    </strong>
-
-                    <span>
-                        AGILE WORKSPACE
-                    </span>
-
+                    <strong>TASKTIDE</strong>
+                    <span>AGILE WORKSPACE</span>
                 </div>
 
             </div>
 
-
-            {/* =================================================
-               LOCATION / BREADCRUMB
-               ================================================= */}
-
             <div className="tasktide-location">
-
-                <span>
-                    Workspace
-                </span>
-
-                <b>
-                    /
-                </b>
-
-                <strong>
-                    {getPageName()}
-                </strong>
-
+                <span>Workspace</span>
+                <span>/</span>
+                <strong>Dashboard</strong>
             </div>
 
-
-            {/* =================================================
-               RIGHT CONTROLS
-               ================================================= */}
-
             <div className="tasktide-navbar-right">
-
-                {/* User */}
 
                 <div className="tasktide-user">
 
                     <div className="tasktide-user-avatar">
-                        {initials || <UserOutlined />}
+                        {displayName.charAt(0).toUpperCase()}
                     </div>
 
                     <div className="tasktide-user-copy">
-
-                        <strong>
-                            {displayName}
-                        </strong>
-
+                        <strong>{displayName}</strong>
                         <span>
-                            {currentUser?.role
-                                ? String(currentUser.role)
-                                    .replace("ROLE_", "")
-                                    .toLowerCase()
-                                : "workspace user"}
+                            {role === "ADMIN"
+                                ? "Administrator"
+                                : role === "MANAGER"
+                                ? "Manager"
+                                : "Member"}
                         </span>
-
                     </div>
 
                 </div>
 
-
-                {/* Logout */}
-
                 <button
+                    type="button"
                     className="tasktide-logout"
                     onClick={handleLogout}
                     title="Logout"
                 >
-
-                    <LogoutOutlined />
-
+                    ↪
                 </button>
 
             </div>
 
         </header>
-
     );
 }
