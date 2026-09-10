@@ -5,25 +5,16 @@ import {
     ReloadOutlined,
     EditOutlined,
     DeleteOutlined,
-    TeamOutlined,
-    UserOutlined,
-    UserSwitchOutlined
+    TeamOutlined
 } from "@ant-design/icons";
 import { Button, Input, Modal, Spin, Empty, message } from "antd";
 
 import api from "../services/api";
 import "../styles/TeamManagement.css";
 
-const normalizeRole = (role) =>
-    String(role || "")
-        .replace("ROLE_", "")
-        .toUpperCase();
-
 export default function TeamManagement() {
 
     const [teams, setTeams] = useState([]);
-    const [users, setUsers] = useState([]);
-
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
@@ -34,24 +25,22 @@ export default function TeamManagement() {
 
     const [form, setForm] = useState({
         name: "",
-        description: "",
-        managerId: "",
-        memberIds: []
+        description: ""
     });
 
-    const loadData = async () => {
+    const loadTeams = async () => {
 
         setLoading(true);
 
         try {
 
-            const [teamResponse, userResponse] = await Promise.all([
-                api.get("/teams"),
-                api.get("/users")
-            ]);
+            const response = await api.get("/teams");
 
-            setTeams(Array.isArray(teamResponse.data) ? teamResponse.data : []);
-            setUsers(Array.isArray(userResponse.data) ? userResponse.data : []);
+            setTeams(
+                Array.isArray(response.data)
+                    ? response.data
+                    : []
+            );
 
         } catch (error) {
 
@@ -59,7 +48,7 @@ export default function TeamManagement() {
 
             message.error(
                 error?.response?.data?.message ||
-                "Unable to load team workspace."
+                "Unable to load teams."
             );
 
         } finally {
@@ -68,24 +57,8 @@ export default function TeamManagement() {
     };
 
     useEffect(() => {
-        loadData();
+        loadTeams();
     }, []);
-
-    const managers = useMemo(
-        () =>
-            users.filter(
-                (user) => normalizeRole(user.role) === "MANAGER"
-            ),
-        [users]
-    );
-
-    const members = useMemo(
-        () =>
-            users.filter(
-                (user) => normalizeRole(user.role) === "MEMBER"
-            ),
-        [users]
-    );
 
     const filteredTeams = useMemo(() => {
 
@@ -109,9 +82,7 @@ export default function TeamManagement() {
 
         setForm({
             name: "",
-            description: "",
-            managerId: "",
-            memberIds: []
+            description: ""
         });
 
         setModalOpen(true);
@@ -123,9 +94,7 @@ export default function TeamManagement() {
 
         setForm({
             name: team.name || "",
-            description: team.description || "",
-            managerId: "",
-            memberIds: []
+            description: team.description || ""
         });
 
         setModalOpen(true);
@@ -165,7 +134,7 @@ export default function TeamManagement() {
 
             setModalOpen(false);
 
-            await loadData();
+            await loadTeams();
 
         } catch (error) {
 
@@ -184,10 +153,15 @@ export default function TeamManagement() {
     const handleDelete = (team) => {
 
         Modal.confirm({
+
             title: "Delete this team?",
+
             content: `The "${team.name}" team will be removed.`,
+
             okText: "Delete",
+
             okType: "danger",
+
             cancelText: "Cancel",
 
             onOk: async () => {
@@ -196,9 +170,11 @@ export default function TeamManagement() {
 
                     await api.delete(`/teams/${team.id}`);
 
-                    message.success("Team deleted successfully.");
+                    message.success(
+                        "Team deleted successfully."
+                    );
 
-                    await loadData();
+                    await loadTeams();
 
                 } catch (error) {
 
@@ -213,19 +189,6 @@ export default function TeamManagement() {
         });
     };
 
-    const getUserName = (user) =>
-        user?.fullName ||
-        user?.username ||
-        "Workspace member";
-
-    const getInitials = (name) =>
-        String(name || "TM")
-            .split(" ")
-            .map((part) => part.charAt(0))
-            .join("")
-            .slice(0, 2)
-            .toUpperCase();
-
     return (
         <div className="team-page">
 
@@ -237,13 +200,13 @@ export default function TeamManagement() {
 
                     <div className="team-eyebrow">
                         <TeamOutlined />
-                        TEAM MANAGEMENT
+                        TEAMS
                     </div>
 
-                    <h1>Teams that move the work.</h1>
+                    <h1>Teams</h1>
 
                     <p>
-                        Organize your workspace into focused delivery groups.
+                        Create and organize teams for your projects.
                     </p>
 
                 </div>
@@ -256,47 +219,6 @@ export default function TeamManagement() {
                 >
                     Create team
                 </Button>
-
-            </section>
-
-
-            {/* WORKSPACE SUMMARY */}
-
-            <section className="team-summary">
-
-                <div className="team-summary-main">
-
-                    <span className="summary-label">
-                        DELIVERY STRUCTURE
-                    </span>
-
-                    <strong>
-                        {teams.length} {teams.length === 1 ? "team" : "teams"}
-                    </strong>
-
-                    <span>
-                        {users.length} people available across the workspace
-                    </span>
-
-                </div>
-
-                <div className="team-summary-side">
-
-                    <div>
-                        <UserSwitchOutlined />
-                        <span>
-                            {managers.length} managers
-                        </span>
-                    </div>
-
-                    <div>
-                        <UserOutlined />
-                        <span>
-                            {members.length} members
-                        </span>
-                    </div>
-
-                </div>
 
             </section>
 
@@ -318,7 +240,7 @@ export default function TeamManagement() {
 
                 <Button
                     icon={<ReloadOutlined />}
-                    onClick={loadData}
+                    onClick={loadTeams}
                     loading={loading}
                 >
                     Refresh
@@ -327,13 +249,18 @@ export default function TeamManagement() {
             </section>
 
 
-            {/* TEAM AREA */}
+            {/* TEAM LIST */}
 
             {loading ? (
 
                 <div className="team-loading">
+
                     <Spin size="large" />
-                    <span>Loading teams...</span>
+
+                    <span>
+                        Loading teams...
+                    </span>
+
                 </div>
 
             ) : filteredTeams.length === 0 ? (
@@ -372,13 +299,11 @@ export default function TeamManagement() {
                             key={team.id}
                         >
 
-                            {/* TEAM TOP */}
-
                             <div className="team-card-top">
 
-                                <div className="team-number">
+                                <span className="team-number">
                                     {String(index + 1).padStart(2, "0")}
-                                </div>
+                                </span>
 
                                 <div className="team-card-actions">
 
@@ -407,8 +332,6 @@ export default function TeamManagement() {
                             </div>
 
 
-                            {/* TEAM IDENTITY */}
-
                             <div className="team-identity">
 
                                 <div className="team-icon">
@@ -423,92 +346,13 @@ export default function TeamManagement() {
 
                                     <p>
                                         {team.description ||
-                                            "Delivery team"}
+                                            "No description provided."}
                                     </p>
 
                                 </div>
 
                             </div>
 
-
-                            {/* TEAM STRUCTURE */}
-
-                            <div className="team-structure">
-
-                                <div className="structure-block">
-
-                                    <span className="structure-label">
-                                        <UserSwitchOutlined />
-                                        TEAM MANAGER
-                                    </span>
-
-                                    <div className="person-placeholder">
-
-                                        <div className="person-avatar">
-                                            M
-                                        </div>
-
-                                        <div>
-                                            <strong>
-                                                Manager assignment
-                                            </strong>
-
-                                            <small>
-                                                Available in workspace
-                                            </small>
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-
-                                <div className="structure-divider" />
-
-
-                                <div className="structure-block">
-
-                                    <span className="structure-label">
-                                        <UserOutlined />
-                                        TEAM MEMBERS
-                                    </span>
-
-                                    <div className="member-preview">
-
-                                        {members.slice(0, 4).map((user) => (
-
-                                            <div
-                                                className="member-avatar"
-                                                key={user.id}
-                                                title={getUserName(user)}
-                                            >
-                                                {getInitials(
-                                                    getUserName(user)
-                                                )}
-                                            </div>
-
-                                        ))}
-
-                                        {members.length === 0 && (
-                                            <span className="no-members">
-                                                No members available
-                                            </span>
-                                        )}
-
-                                    </div>
-
-                                    {members.length > 0 && (
-                                        <small>
-                                            {members.length} workspace members available
-                                        </small>
-                                    )}
-
-                                </div>
-
-                            </div>
-
-
-                            {/* TEAM FOOTER */}
 
                             <div className="team-card-footer">
 
@@ -530,7 +374,7 @@ export default function TeamManagement() {
             )}
 
 
-            {/* CREATE / EDIT MODAL */}
+            {/* CREATE / EDIT */}
 
             <Modal
                 open={modalOpen}
@@ -567,14 +411,13 @@ export default function TeamManagement() {
                         }
                     />
 
-
                     <label>
                         Description
                     </label>
 
                     <Input.TextArea
                         rows={4}
-                        placeholder="What does this team work on?"
+                        placeholder="Describe what this team works on..."
                         value={form.description}
                         onChange={(event) =>
                             setForm({
@@ -583,27 +426,6 @@ export default function TeamManagement() {
                             })
                         }
                     />
-
-
-                    <div className="future-assignment-note">
-
-                        <UserSwitchOutlined />
-
-                        <div>
-
-                            <strong>
-                                Manager & member assignment
-                            </strong>
-
-                            <p>
-                                The current backend stores team name and
-                                description only. Assignment can be connected
-                                after adding the team-member relationship.
-                            </p>
-
-                        </div>
-
-                    </div>
 
                 </div>
 
