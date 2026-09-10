@@ -28,8 +28,13 @@ export default function Navbar() {
         .toUpperCase();
 
     /*
-     * Administrator must always appear as "Admin".
-     * We intentionally do NOT display admin_role.
+     * ADMIN DISPLAY
+     *
+     * If the logged-in user is ADMIN,
+     * always display "Admin".
+     *
+     * This prevents "admin_role" from
+     * appearing in the interface.
      */
     let displayName = "User";
 
@@ -41,12 +46,17 @@ export default function Navbar() {
         displayName = user.username.trim();
     }
 
-    const roleLabel =
+    const roleName =
         role === "ADMIN"
             ? "Administrator"
             : role === "MANAGER"
             ? "Manager"
             : "Member";
+
+    const avatarLetter =
+        role === "ADMIN"
+            ? "A"
+            : displayName.charAt(0).toUpperCase();
 
     const handleLogout = () => {
         dispatch(logout());
@@ -60,6 +70,8 @@ export default function Navbar() {
     return (
         <header className="tasktide-navbar">
 
+            {/* BRAND */}
+
             <div className="tasktide-brand">
 
                 <div className="tasktide-brand-mark">
@@ -67,35 +79,65 @@ export default function Navbar() {
                 </div>
 
                 <div className="tasktide-brand-copy">
-                    <strong>TASKTIDE</strong>
-                    <span>AGILE WORKSPACE</span>
+
+                    <strong>
+                        TASKTIDE
+                    </strong>
+
+                    <span>
+                        AGILE WORKSPACE
+                    </span>
+
                 </div>
 
             </div>
 
 
+            {/* BREADCRUMB */}
+
             <div className="tasktide-location">
-                <span>Workspace</span>
-                <span>/</span>
-                <strong>Dashboard</strong>
+
+                <span>
+                    Workspace
+                </span>
+
+                <span>
+                    /
+                </span>
+
+                <strong>
+                    Dashboard
+                </strong>
+
             </div>
 
+
+            {/* USER AREA */}
 
             <div className="tasktide-navbar-right">
 
                 <div className="tasktide-user">
 
                     <div className="tasktide-user-avatar">
-                        A
+                        {avatarLetter}
                     </div>
 
                     <div className="tasktide-user-copy">
-                        <strong>{displayName}</strong>
-                        <span>{roleLabel}</span>
+
+                        <strong>
+                            {displayName}
+                        </strong>
+
+                        <span>
+                            {roleName}
+                        </span>
+
                     </div>
 
                 </div>
 
+
+                {/* LOGOUT */}
 
                 <button
                     type="button"
