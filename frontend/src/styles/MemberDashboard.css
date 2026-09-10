@@ -1,26 +1,25 @@
 /* =========================================================
-   TASKTIDE — EMPLOYEE WORKSPACE
-   MEMBER DASHBOARD
+   TASKTIDE — MEMBER WORKSPACE
+   Aubergine / Dusty Rose / Champagne
    ========================================================= */
 
 .member-dashboard {
     min-height: 100%;
-    box-sizing: border-box;
-    padding: 30px 36px 42px;
-    color: #392033;
-
+    padding: 34px 42px 46px;
     background:
         radial-gradient(
-            circle at 88% 5%,
-            rgba(165, 111, 130, 0.16),
-            transparent 26%
+            circle at 88% 8%,
+            rgba(190, 143, 158, 0.16),
+            transparent 28%
         ),
         radial-gradient(
-            circle at 55% 82%,
-            rgba(245, 232, 221, 0.9),
+            circle at 58% 78%,
+            rgba(245, 224, 205, 0.35),
             transparent 30%
         ),
-        #fbf8f6;
+        #faf5f2;
+    color: #38202f;
+    box-sizing: border-box;
 }
 
 
@@ -30,458 +29,313 @@
 
 .member-header {
     display: flex;
-    align-items: flex-start;
     justify-content: space-between;
-
-    padding-bottom: 25px;
-    border-bottom: 1px solid #e4d7dc;
+    align-items: flex-start;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #e5d4d9;
 }
 
 .member-eyebrow {
     position: relative;
-
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 9px;
-
-    margin-bottom: 11px;
-
-    color: #9b657c;
-    font-size: 8px;
-    font-weight: 850;
-    letter-spacing: 0.19em;
+    gap: 10px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    color: #946077;
 }
 
 .member-eyebrow::before {
     content: "";
-
-    width: 27px;
+    width: 28px;
     height: 2px;
-
-    background: #9b657c;
+    background: #9e627b;
 }
 
 .member-header h1 {
-    margin: 0;
-
-    color: #3d2233;
-    font-size: 32px;
-    line-height: 1.05;
+    margin: 10px 0 6px;
+    font-size: clamp(30px, 3vw, 43px);
+    line-height: 1.08;
+    letter-spacing: -1.5px;
     font-weight: 760;
-    letter-spacing: -0.045em;
+    color: #3d2032;
 }
 
 .member-header p {
-    margin: 9px 0 0;
-
-    color: #8d737f;
-    font-size: 11px;
-    line-height: 1.5;
+    margin: 0;
+    color: #866b78;
+    font-size: 13px;
 }
 
-
-/* =========================================================
-   REFRESH
-   ========================================================= */
-
 .member-refresh {
+    margin-top: 4px;
+    border: 1px solid #d9bdc8;
+    background: rgba(255, 251, 248, 0.85);
+    color: #5a2948;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
     display: flex;
     align-items: center;
     gap: 8px;
-
-    padding: 10px 14px;
-
-    border: 1px solid #ddcbd2;
-    border-radius: 9px;
-
-    background: rgba(255, 250, 248, 0.85);
-
-    color: #63344d;
-
-    font-size: 10px;
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .member-refresh:hover {
-    background: #f3e3e8;
-    border-color: #cda8b7;
+    background: #f1dce3;
+    border-color: #b98398;
     transform: translateY(-1px);
 }
 
 .member-refresh:disabled {
     opacity: 0.55;
-    cursor: default;
-    transform: none;
+    cursor: not-allowed;
 }
 
 
 /* =========================================================
-   CURRENT FOCUS AREA
+   FOCUS + PROGRESS
    ========================================================= */
 
 .member-focus-layout {
     display: grid;
-
-    grid-template-columns:
-        minmax(0, 1.65fr)
-        minmax(260px, 0.8fr);
-
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
     gap: 18px;
-
-    margin-top: 27px;
+    margin-top: 25px;
 }
 
 
-/* =========================================================
-   FOCUS CARD
-   ========================================================= */
+/* CURRENT FOCUS */
 
 .member-focus-card {
     position: relative;
-
-    min-height: 205px;
-    padding: 25px 27px;
-
     overflow: hidden;
-
-    border: 1px solid #63344d;
-    border-radius: 18px;
-
+    min-height: 245px;
+    padding: 27px 30px;
+    border-radius: 20px;
     background:
-        radial-gradient(
-            circle at 91% 12%,
-            rgba(245, 232, 221, 0.12),
-            transparent 24%
-        ),
         linear-gradient(
             135deg,
-            #4b2038 0%,
-            #63344d 58%,
-            #74445d 100%
+            #4d233c 0%,
+            #5f2c49 58%,
+            #713d59 100%
         );
-
     color: #fff8f4;
+    box-shadow: 0 16px 35px rgba(72, 32, 54, 0.12);
+}
 
-    box-shadow:
-        0 15px 35px rgba(67, 31, 49, 0.12);
+.member-focus-card::before {
+    content: "";
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    border: 1px solid rgba(255, 235, 225, 0.12);
+    border-radius: 50%;
+    right: -70px;
+    top: -85px;
 }
 
 .member-focus-card::after {
     content: "";
-
     position: absolute;
-
-    width: 170px;
-    height: 170px;
-
-    right: -55px;
-    bottom: -90px;
-
-    border: 1px solid rgba(245, 232, 221, 0.13);
+    width: 150px;
+    height: 150px;
+    border: 1px solid rgba(255, 235, 225, 0.08);
     border-radius: 50%;
+    right: -35px;
+    bottom: -75px;
 }
 
 .member-card-label {
-    color: #d9afbf;
-
-    font-size: 8px;
-    font-weight: 850;
-    letter-spacing: 0.18em;
+    position: relative;
+    z-index: 2;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ddb8c6;
 }
-
-
-/* =========================================================
-   FOCUS CONTENT
-   ========================================================= */
 
 .member-focus-content {
     position: relative;
-    z-index: 1;
-
+    z-index: 2;
+    margin-top: 27px;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-
-    gap: 25px;
-
-    margin-top: 23px;
+    gap: 20px;
 }
 
 .member-focus-status {
     display: inline-flex;
-    align-items: center;
-
     padding: 5px 9px;
-
-    border: 1px solid rgba(245, 232, 221, 0.25);
     border-radius: 20px;
-
-    background: rgba(245, 232, 221, 0.08);
-
-    color: #f1d6df;
-
-    font-size: 7px;
-    font-weight: 850;
-    letter-spacing: 0.12em;
+    background: rgba(245, 213, 224, 0.13);
+    border: 1px solid rgba(245, 213, 224, 0.2);
+    color: #efd2dc;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
 }
 
 .member-focus-content h2 {
-    max-width: 650px;
-
-    margin: 10px 0 5px;
-
-    color: #fff9f5;
-
-    font-size: 24px;
-    line-height: 1.16;
-    font-weight: 720;
-    letter-spacing: -0.025em;
+    margin: 12px 0 6px;
+    max-width: 610px;
+    font-size: clamp(21px, 2vw, 28px);
+    line-height: 1.18;
+    letter-spacing: -0.5px;
+    color: #fff8f4;
 }
 
 .member-focus-content p {
     margin: 0;
-
-    color: #d8b9c5;
-
-    font-size: 10px;
+    color: #d9bac6;
+    font-size: 12px;
 }
 
-
-/* =========================================================
-   FOCUS ICON
-   ========================================================= */
-
 .member-focus-icon {
-    width: 48px;
-    height: 48px;
-
-    flex-shrink: 0;
-
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    border: 1px solid rgba(245, 232, 221, 0.25);
-    border-radius: 14px;
-
-    background: rgba(245, 232, 221, 0.08);
-
-    color: #f1d5bd;
-
-    font-size: 20px;
+    background: rgba(255, 245, 238, 0.1);
+    border: 1px solid rgba(255, 245, 238, 0.14);
+    color: #f1d6b5;
+    font-size: 22px;
 }
-
-
-/* =========================================================
-   OPEN TASK
-   ========================================================= */
 
 .member-open-task {
     position: relative;
-    z-index: 2;
-
+    z-index: 3;
+    margin-top: 25px;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 15px;
+    background: #f1d5b5;
+    color: #4b263a;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 9px;
-
-    margin-top: 23px;
-
-    padding: 10px 14px;
-
-    border: 0;
-    border-radius: 8px;
-
-    background: #f3d8bd;
-
-    color: #482437;
-
-    font-size: 9px;
-    font-weight: 800;
-
-    cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .member-open-task:hover {
-    background: #f8e6d5;
+    background: #f7e2ca;
     transform: translateX(2px);
 }
 
 
-/* =========================================================
-   EMPTY FOCUS
-   ========================================================= */
+/* EMPTY FOCUS */
 
 .member-empty-focus {
     position: relative;
     z-index: 2;
-
+    min-height: 150px;
     display: flex;
     align-items: center;
-    gap: 13px;
-
-    min-height: 120px;
-
-    color: #f8e8df;
+    gap: 15px;
 }
 
 .member-empty-focus > svg {
-    color: #e9c7d4;
-    font-size: 27px;
+    font-size: 29px;
+    color: #e7c5a6;
 }
 
 .member-empty-focus strong {
     display: block;
-
-    font-size: 16px;
+    font-size: 18px;
+    color: #fff7f2;
 }
 
 .member-empty-focus p {
     margin: 5px 0 0;
-
-    color: #d8b9c5;
-    font-size: 10px;
+    font-size: 12px;
+    color: #d7bac5;
 }
 
 
-/* =========================================================
-   PERSONAL PROGRESS
-   ========================================================= */
+/* PERSONAL PROGRESS */
 
 .member-progress-card {
     position: relative;
-
-    min-height: 205px;
-    padding: 25px 26px;
-
     overflow: hidden;
-
-    border: 1px solid #e0c8d0;
-    border-radius: 18px;
-
-    background:
-        linear-gradient(
-            145deg,
-            #f3dedf,
-            #e8c7d1
-        );
-
-    box-shadow:
-        0 15px 30px rgba(91, 48, 69, 0.07);
+    min-height: 245px;
+    padding: 27px 28px;
+    border-radius: 20px;
+    background: #ead0d7;
+    border: 1px solid #dfbec9;
+    color: #3c2131;
 }
 
 .member-progress-card::after {
     content: "";
-
     position: absolute;
-
-    width: 145px;
-    height: 145px;
-
-    right: -75px;
-    top: -65px;
-
-    border: 1px solid rgba(99, 52, 77, 0.10);
+    width: 180px;
+    height: 180px;
+    border: 1px solid rgba(91, 42, 70, 0.08);
     border-radius: 50%;
+    right: -75px;
+    top: -70px;
 }
 
 .member-progress-card .member-card-label {
-    color: #865269;
+    color: #88556d;
 }
-
-
-/* =========================================================
-   PROGRESS VALUE
-   ========================================================= */
 
 .member-progress-value {
     position: relative;
-    z-index: 1;
-
+    z-index: 2;
     display: flex;
     align-items: baseline;
-    gap: 9px;
-
-    margin-top: 24px;
+    gap: 8px;
+    margin-top: 29px;
 }
 
 .member-progress-value strong {
-    color: #5d3048;
-
-    font-size: 49px;
-    line-height: 0.9;
-    font-weight: 780;
-    letter-spacing: -0.065em;
+    font-size: 54px;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: #542942;
 }
 
 .member-progress-value span {
-    color: #86606f;
-    font-size: 10px;
+    font-size: 12px;
+    color: #866576;
 }
-
-
-/* =========================================================
-   PROGRESS TRACK
-   ========================================================= */
 
 .member-progress-track {
     position: relative;
-    z-index: 1;
-
-    width: 100%;
-    height: 7px;
-
-    margin-top: 27px;
-
+    z-index: 2;
+    height: 8px;
+    margin-top: 28px;
     overflow: hidden;
-
     border-radius: 20px;
-
-    background: rgba(91, 48, 69, 0.13);
+    background: rgba(82, 40, 63, 0.12);
 }
 
 .member-progress-track div {
     height: 100%;
-
     border-radius: inherit;
-
-    background:
-        linear-gradient(
-            90deg,
-            #5c2d47,
-            #a66f82
-        );
-
-    transition: width 0.7s ease;
+    background: #5a2948;
+    transition: width 0.5s ease;
 }
-
-
-/* =========================================================
-   PROGRESS META
-   ========================================================= */
 
 .member-progress-meta {
     position: relative;
-    z-index: 1;
-
+    z-index: 2;
+    margin-top: 14px;
     display: flex;
     justify-content: space-between;
-
-    margin-top: 13px;
-
-    color: #85606e;
-
-    font-size: 9px;
+    color: #806070;
+    font-size: 10px;
 }
 
 
@@ -491,82 +345,62 @@
 
 .member-overview {
     display: grid;
-
-    grid-template-columns:
-        repeat(4, 1fr);
-
-    margin-top: 25px;
-
-    border-top: 1px solid #dfd1d6;
-    border-bottom: 1px solid #dfd1d6;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 25px 0 30px;
+    border-top: 1px solid #e4d2d8;
+    border-bottom: 1px solid #e4d2d8;
 }
 
 .member-overview-item {
     position: relative;
-
-    min-height: 82px;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    padding: 12px 20px;
-
-    border-right: 1px solid #e5dadd;
+    padding: 18px 20px 17px;
+    border-right: 1px solid #e4d2d8;
 }
 
 .member-overview-item:last-child {
-    border-right: 0;
+    border-right: none;
 }
 
 .member-overview-item::before {
     content: "";
-
     position: absolute;
-
     left: 0;
     top: 18px;
-    bottom: 18px;
-
-    width: 2px;
-
-    background: #c9a5b3;
-
-    opacity: 0.65;
+    width: 3px;
+    height: 32px;
+    border-radius: 4px;
+    background: #c49aaa;
 }
 
 .member-overview-item.active::before {
-    background: #63344d;
+    background: #6a3853;
 }
 
 .member-overview-item.complete::before {
-    background: #8c5b72;
+    background: #b88a6c;
 }
 
 .member-overview-item span {
-    color: #987384;
-
-    font-size: 7px;
-    font-weight: 850;
-    letter-spacing: 0.15em;
+    display: block;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    color: #936178;
 }
 
 .member-overview-item strong {
-    margin-top: 4px;
-
-    color: #4c283d;
-
-    font-size: 23px;
+    display: block;
+    margin-top: 5px;
+    font-size: 27px;
     line-height: 1;
-    font-weight: 750;
+    color: #4a263b;
 }
 
 .member-overview-item small {
+    display: block;
     margin-top: 4px;
-
-    color: #a0838e;
-
-    font-size: 8px;
+    color: #987c89;
+    font-size: 10px;
 }
 
 
@@ -576,55 +410,40 @@
 
 .member-content-grid {
     display: grid;
-
-    grid-template-columns:
-        minmax(0, 1.65fr)
-        minmax(280px, 0.75fr);
-
-    gap: 25px;
-
-    margin-top: 31px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
+    gap: 28px;
 }
 
 
-/* =========================================================
-   SECTION HEADING
-   ========================================================= */
+/* SECTION HEADING */
 
 .member-section-heading {
     display: flex;
-    align-items: flex-end;
     justify-content: space-between;
-
-    padding-bottom: 12px;
-
-    border-bottom: 1px solid #ddd0d5;
+    align-items: flex-end;
+    padding-bottom: 13px;
+    border-bottom: 1px solid #e2d0d6;
 }
 
 .member-section-heading span {
-    color: #99657a;
-
-    font-size: 8px;
-    font-weight: 850;
-    letter-spacing: 0.18em;
+    display: block;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.9px;
+    color: #966078;
 }
 
 .member-section-heading h2 {
-    margin: 5px 0 0;
-
-    color: #4b293a;
-
-    font-size: 21px;
-    line-height: 1.05;
-    font-weight: 720;
-    letter-spacing: -0.035em;
+    margin: 4px 0 0;
+    font-size: 22px;
+    line-height: 1.15;
+    color: #3e2233;
 }
 
 .member-section-heading > strong {
-    color: #967985;
-
-    font-size: 9px;
-    font-weight: 650;
+    font-size: 11px;
+    color: #987a88;
+    font-weight: 700;
 }
 
 
@@ -633,155 +452,85 @@
    ========================================================= */
 
 .member-task-list {
-    border-bottom: 1px solid #ddd0d5;
+    margin-top: 9px;
 }
 
 .member-task-row {
     width: 100%;
-
     min-height: 70px;
-
-    display: grid;
-
-    grid-template-columns:
-        8px
-        minmax(0, 1fr)
-        92px
-        18px;
-
-    align-items: center;
-
-    gap: 15px;
-
-    padding: 0 5px;
-
-    border: 0;
-    border-bottom: 1px solid #e9e0e3;
-
+    padding: 13px 12px;
+    border: none;
+    border-bottom: 1px solid #eadbe0;
     background: transparent;
-
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto 18px;
+    align-items: center;
+    gap: 14px;
     text-align: left;
-
-    color: #432638;
-
+    color: #412536;
     cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        padding-left 0.2s ease;
-}
-
-.member-task-row:last-child {
-    border-bottom: 0;
+    transition: all 0.18s ease;
 }
 
 .member-task-row:hover {
-    padding-left: 12px;
-
-    background:
-        linear-gradient(
-            90deg,
-            rgba(165, 111, 130, 0.07),
-            transparent
-        );
+    padding-left: 17px;
+    background: rgba(235, 210, 219, 0.27);
 }
-
-
-/* =========================================================
-   TASK INDICATOR
-   ========================================================= */
 
 .member-task-indicator {
     width: 7px;
     height: 7px;
-
     border-radius: 50%;
-
-    background: #b68b9b;
-
-    box-shadow:
-        0 0 0 4px rgba(182, 139, 155, 0.10);
+    background: #aa7187;
 }
 
 .member-task-indicator.urgent {
-    background: #63344d;
-
-    box-shadow:
-        0 0 0 4px rgba(99, 52, 77, 0.11);
+    width: 7px;
+    height: 18px;
+    border-radius: 5px;
+    background: #6b354f;
 }
-
-
-/* =========================================================
-   TASK INFORMATION
-   ========================================================= */
 
 .member-task-info {
     min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 5px;
 }
 
 .member-task-info strong {
+    display: block;
     overflow: hidden;
-
-    color: #4a2939;
-
-    font-size: 11px;
-    font-weight: 700;
-
-    white-space: nowrap;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 750;
+    color: #432536;
 }
 
 .member-task-info span {
+    display: block;
+    margin-top: 4px;
     overflow: hidden;
-
-    color: #9a7f8a;
-
-    font-size: 8px;
-
-    white-space: nowrap;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #987987;
+    font-size: 10px;
 }
-
-
-/* =========================================================
-   TASK STATUS
-   ========================================================= */
 
 .member-task-status {
-    color: #8b6172;
-
-    font-size: 7px;
-    font-weight: 850;
-
-    letter-spacing: 0.08em;
-
+    min-width: 76px;
     text-align: right;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #956079;
 }
 
-
-/* =========================================================
-   TASK ARROW
-   ========================================================= */
-
 .member-task-row > svg {
-    color: #a16d82;
-
     font-size: 10px;
-
-    opacity: 0.45;
-
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
+    color: #b17d91;
+    transition: transform 0.18s ease;
 }
 
 .member-task-row:hover > svg {
-    opacity: 1;
     transform: translateX(3px);
 }
 
@@ -793,154 +542,107 @@
 .member-side-column {
     display: flex;
     flex-direction: column;
-
-    gap: 16px;
+    gap: 17px;
 }
 
-
-/* =========================================================
-   SIDE CARD
-   ========================================================= */
-
 .member-side-card {
-    padding: 19px 20px;
-
-    border: 1px solid #e3d5da;
-    border-radius: 15px;
-
-    background: rgba(255, 250, 248, 0.88);
-
-    box-shadow:
-        0 10px 24px rgba(74, 37, 57, 0.035);
+    padding: 21px 22px;
+    border: 1px solid #e5d3d9;
+    border-radius: 17px;
+    background: rgba(255, 251, 248, 0.82);
+    box-shadow: 0 8px 25px rgba(80, 39, 58, 0.035);
 }
 
 .member-card-heading span {
-    color: #9a667b;
-
-    font-size: 7px;
-    font-weight: 850;
-    letter-spacing: 0.17em;
+    display: block;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    color: #98617a;
 }
 
 .member-card-heading h3 {
-    display: flex;
-    align-items: center;
-
     margin: 6px 0 0;
-
-    color: #4b293a;
-
-    font-size: 14px;
-    font-weight: 720;
+    font-size: 16px;
+    color: #452536;
 }
 
 .member-card-heading h3 svg {
     margin-right: 7px;
-
-    color: #86516a;
-
-    font-size: 13px;
+    color: #8d536c;
 }
 
 
 /* =========================================================
-   SMALL EMPTY
+   PRIORITY
    ========================================================= */
 
 .member-small-empty {
     display: flex;
     align-items: center;
     gap: 8px;
-
     margin-top: 17px;
-
-    color: #917783;
-
-    font-size: 9px;
+    color: #8d7180;
+    font-size: 11px;
 }
 
 .member-small-empty svg {
-    color: #9d6e81;
+    color: #a87086;
 }
 
-
-/* =========================================================
-   PRIORITY LIST
-   ========================================================= */
-
 .member-urgent-list {
-    margin-top: 13px;
+    margin-top: 12px;
 }
 
 .member-urgent-list button {
     width: 100%;
-
+    padding: 11px 0;
+    border: none;
+    border-top: 1px solid #ecdee2;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    gap: 10px;
-
-    padding: 11px 0;
-
-    border: 0;
-    border-top: 1px solid #eee2e5;
-
-    background: transparent;
-
+    gap: 12px;
     text-align: left;
-
-    color: #4c293d;
-
+    color: #4b293c;
     cursor: pointer;
 }
 
 .member-urgent-list button:first-child {
-    border-top: 0;
+    border-top: none;
 }
 
-.member-urgent-list button div {
+.member-urgent-list button:hover strong {
+    color: #8b5069;
+}
+
+.member-urgent-list button > div {
     min-width: 0;
 }
 
 .member-urgent-list button strong {
     display: block;
-
     overflow: hidden;
-
-    color: #4b293a;
-
-    font-size: 9px;
-    font-weight: 700;
-
-    white-space: nowrap;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
 }
 
 .member-urgent-list button span {
     display: block;
-
     margin-top: 3px;
-
-    color: #a0838e;
-
-    font-size: 7px;
-
-    letter-spacing: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+    color: #9b7e8b;
 }
 
 .member-urgent-list button > svg {
-    flex-shrink: 0;
-
-    color: #a16d82;
-
+    flex: 0 0 auto;
     font-size: 9px;
-
-    transition: transform 0.2s ease;
-}
-
-.member-urgent-list button:hover > svg {
-    transform: translateX(3px);
+    color: #b17d91;
 }
 
 
@@ -949,76 +651,52 @@
    ========================================================= */
 
 .member-deadline-list {
-    margin-top: 13px;
+    margin-top: 12px;
 }
 
 .member-deadline-list button {
     width: 100%;
-
+    padding: 11px 0;
+    border: none;
+    border-top: 1px solid #ecdee2;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    gap: 10px;
-
-    padding: 11px 0;
-
-    border: 0;
-    border-top: 1px solid #eee2e5;
-
-    background: transparent;
-
+    gap: 12px;
     text-align: left;
-
     cursor: pointer;
 }
 
 .member-deadline-list button:first-child {
-    border-top: 0;
+    border-top: none;
 }
 
-.member-deadline-list button div {
+.member-deadline-list button > div {
     min-width: 0;
 }
 
 .member-deadline-list button strong {
     display: block;
-
+    max-width: 170px;
     overflow: hidden;
-
-    color: #4b293a;
-
-    font-size: 9px;
-    font-weight: 700;
-
-    white-space: nowrap;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #4a293b;
+    font-size: 11px;
 }
 
 .member-deadline-list button span {
     display: block;
-
     margin-top: 3px;
-
-    color: #a0838e;
-
-    font-size: 7px;
-
-    letter-spacing: 0;
+    color: #9b7e8b;
+    font-size: 9px;
 }
 
-.member-deadline-list time {
-    flex-shrink: 0;
-
-    padding: 4px 7px;
-
-    border-radius: 6px;
-
-    background: #f3e5e8;
-
-    color: #79485f;
-
-    font-size: 7px;
+.member-deadline-list button time {
+    flex: 0 0 auto;
+    color: #8c536a;
+    font-size: 9px;
     font-weight: 800;
 }
 
@@ -1028,43 +706,33 @@
    ========================================================= */
 
 .member-empty {
-    min-height: 180px;
-
+    min-height: 210px;
+    margin-top: 10px;
+    border: 1px dashed #d6bac5;
+    border-radius: 16px;
+    background: rgba(255, 251, 248, 0.65);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-
-    border: 1px dashed #d4bbc5;
-    border-radius: 14px;
-
-    background: rgba(255, 250, 248, 0.55);
-
-    color: #907582;
-
+    flex-direction: column;
     text-align: center;
+    color: #8e7180;
 }
 
 .member-empty svg {
     margin-bottom: 9px;
-
-    color: #9b657c;
-
-    font-size: 25px;
+    font-size: 27px;
+    color: #a66c83;
 }
 
 .member-empty strong {
-    color: #543044;
-
-    font-size: 10px;
+    color: #4d293d;
+    font-size: 14px;
 }
 
 .member-empty p {
     margin: 5px 0 0;
-
-    color: #9c828d;
-
-    font-size: 8px;
+    font-size: 10px;
 }
 
 
@@ -1073,38 +741,29 @@
    ========================================================= */
 
 .member-actions {
+    margin-top: 30px;
+    padding: 19px 22px;
+    border-top: 1px solid #ddc9d0;
+    border-bottom: 1px solid #ddc9d0;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-
-    gap: 25px;
-
-    margin-top: 27px;
-    padding-top: 18px;
-
-    border-top: 1px solid #ddd0d5;
+    align-items: center;
+    gap: 20px;
 }
 
-.member-actions > div:first-child {
-    display: flex;
-    flex-direction: column;
-
-    gap: 5px;
+.member-actions > div:first-child span {
+    display: block;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: #966078;
 }
 
-.member-actions > div:first-child > span {
-    color: #9a667b;
-
-    font-size: 7px;
-    font-weight: 850;
-    letter-spacing: 0.17em;
-}
-
-.member-actions > div:first-child > strong {
-    color: #573044;
-
-    font-size: 11px;
-    font-weight: 650;
+.member-actions > div:first-child strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 13px;
+    color: #4b293c;
 }
 
 .member-action-buttons {
@@ -1113,68 +772,48 @@
 }
 
 .member-action-buttons button {
-    display: inline-flex;
+    border: 1px solid #d4b6c1;
+    border-radius: 9px;
+    background: #fffaf7;
+    color: #5a2948;
+    padding: 9px 13px;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+    display: flex;
     align-items: center;
     gap: 8px;
-
-    padding: 9px 13px;
-
-    border: 1px solid #d4b7c1;
-    border-radius: 8px;
-
-    background: #fffaf8;
-
-    color: #62364d;
-
-    font-size: 8px;
-    font-weight: 750;
-
-    cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
+    transition: all 0.18s ease;
 }
 
 .member-action-buttons button:hover {
-    background: #f2dfe5;
-    border-color: #bd8da0;
-
+    background: #efdde3;
+    border-color: #b98097;
     transform: translateY(-1px);
 }
 
-.member-action-buttons button svg {
-    font-size: 9px;
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+
+.member-dashboard-loading {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #80566b;
 }
 
 
 /* =========================================================
-   SCROLLBAR
+   RESPONSIVE
    ========================================================= */
 
-.member-dashboard ::-webkit-scrollbar {
-    width: 5px;
-}
-
-.member-dashboard ::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.member-dashboard ::-webkit-scrollbar-thumb {
-    background: #d1b1bd;
-    border-radius: 10px;
-}
-
-
-/* =========================================================
-   RESPONSIVE — TABLET
-   ========================================================= */
-
-@media (max-width: 1050px) {
+@media (max-width: 1100px) {
 
     .member-dashboard {
-        padding: 27px 27px 35px;
+        padding: 28px 28px 40px;
     }
 
     .member-focus-layout {
@@ -1187,37 +826,58 @@
 
     .member-side-column {
         display: grid;
-
-        grid-template-columns:
-            1fr 1fr;
-
-        align-items: start;
+        grid-template-columns: 1fr 1fr;
     }
 }
 
 
-/* =========================================================
-   RESPONSIVE — SMALL TABLET
-   ========================================================= */
-
 @media (max-width: 760px) {
 
+    .member-dashboard {
+        padding: 22px 17px 32px;
+    }
+
+    .member-header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .member-refresh {
+        align-self: flex-start;
+    }
+
+    .member-header h1 {
+        font-size: 30px;
+    }
+
+    .member-focus-card,
+    .member-progress-card {
+        min-height: auto;
+        padding: 22px;
+    }
+
     .member-overview {
-        grid-template-columns:
-            1fr 1fr;
+        grid-template-columns: 1fr 1fr;
     }
 
     .member-overview-item:nth-child(2) {
-        border-right: 0;
+        border-right: none;
     }
 
-    .member-overview-item:nth-child(3),
-    .member-overview-item:nth-child(4) {
-        border-top: 1px solid #e5dadd;
+    .member-overview-item:nth-child(-n + 2) {
+        border-bottom: 1px solid #e4d2d8;
+    }
+
+    .member-task-row {
+        grid-template-columns: 8px minmax(0, 1fr) 18px;
+    }
+
+    .member-task-status {
+        display: none;
     }
 
     .member-side-column {
-        grid-template-columns: 1fr;
+        display: flex;
     }
 
     .member-actions {
@@ -1236,92 +896,18 @@
 }
 
 
-/* =========================================================
-   RESPONSIVE — MOBILE
-   ========================================================= */
-
-@media (max-width: 600px) {
+@media (max-width: 480px) {
 
     .member-dashboard {
-        padding: 21px 17px 30px;
-    }
-
-    .member-header {
-        flex-direction: column;
-        gap: 14px;
+        padding: 18px 13px 28px;
     }
 
     .member-header h1 {
-        font-size: 26px;
-    }
-
-    .member-refresh {
-        align-self: flex-start;
-    }
-
-    .member-focus-card,
-    .member-progress-card {
-        padding: 21px;
-    }
-
-    .member-focus-content h2 {
-        font-size: 20px;
-    }
-
-    .member-focus-icon {
-        width: 40px;
-        height: 40px;
-
-        font-size: 16px;
-    }
-
-    .member-progress-value strong {
-        font-size: 42px;
-    }
-
-    .member-task-row {
-        grid-template-columns:
-            7px
-            minmax(0, 1fr)
-            15px;
-
-        gap: 10px;
-    }
-
-    .member-task-status {
-        display: none;
-    }
-
-    .member-overview-item {
-        padding: 12px 14px;
-    }
-
-    .member-overview-item strong {
-        font-size: 20px;
-    }
-}
-
-
-/* =========================================================
-   RESPONSIVE — VERY SMALL
-   ========================================================= */
-
-@media (max-width: 420px) {
-
-    .member-dashboard {
-        padding: 18px 13px 26px;
-    }
-
-    .member-header h1 {
-        font-size: 23px;
+        font-size: 27px;
     }
 
     .member-focus-content {
-        gap: 12px;
-    }
-
-    .member-focus-content h2 {
-        font-size: 18px;
+        flex-direction: column;
     }
 
     .member-focus-icon {
@@ -1329,16 +915,20 @@
     }
 
     .member-overview-item {
-        min-height: 72px;
-        padding: 10px;
+        padding-left: 14px;
+        padding-right: 14px;
     }
 
     .member-overview-item strong {
-        font-size: 18px;
+        font-size: 23px;
+    }
+
+    .member-progress-value strong {
+        font-size: 45px;
     }
 
     .member-actions {
-        gap: 15px;
+        padding: 17px;
     }
 
     .member-action-buttons {
