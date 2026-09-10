@@ -5,9 +5,20 @@ import {
     ReloadOutlined,
     EditOutlined,
     DeleteOutlined,
-    TeamOutlined
+    TeamOutlined,
+    UserAddOutlined,
+    UserDeleteOutlined
 } from "@ant-design/icons";
-import { Button, Input, Modal, Spin, Empty, message } from "antd";
+import {
+    Button,
+    Input,
+    Modal,
+    Spin,
+    Empty,
+    Select,
+    message,
+    Tag
+} from "antd";
 
 import api from "../services/api";
 import "../styles/TeamManagement.css";
@@ -15,6 +26,8 @@ import "../styles/TeamManagement.css";
 export default function TeamManagement() {
 
     const [teams, setTeams] = useState([]);
+    const [users, setUsers] = useState([]);
+
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
@@ -28,53 +41,91 @@ export default function TeamManagement() {
         description: ""
     });
 
-    const loadTeams = async () => {
+    const [memberModalOpen, setMemberModalOpen] = useState(false);
+    const [selectedTeam, setSelectedTeam] = useState(null);
 
-        setLoading(true);
+    const [selectedUser, setSelectedUser] = useState(null);
+    const [selectedRole, setSelectedRole] = useState("MEMBER");
+
+    const [teamMembers, setTeamMembers] = useState([]);
+    const [membersLoading, setMembersLoading] = useState(false);
+
+    // --------------------------------------------------
+    // LOAD TEAMS
+    // --------------------------------------------------
+
+    const loadTeams = async () => {
 
         try {
 
+            setLoading(true);
+
             const response = await api.get("/teams");
 
-            setTeams(
-                Array.isArray(response.data)
-                    ? response.data
-                    : []
-            );
+            setTeams(Array.isArray(response.data) ? response.data : []);
 
         } catch (error) {
 
-            console.error(error);
+            console.error("Unable to load teams:", error);
 
-            message.error(
-                error?.response?.data?.message ||
-                "Unable to load teams."
-            );
+            message.error("Unable to load teams.");
 
         } finally {
+
             setLoading(false);
         }
     };
 
+    // --------------------------------------------------
+    // LOAD USERS
+    // --------------------------------------------------
+
+    const loadUsers = async () => {
+
+        try {
+
+            const response = await api.get("/users");
+
+            setUsers(Array.isArray(response.data) ? response.data : []);
+
+        } catch (error) {
+
+            console.error("Unable to load users:", error);
+
+            message.error("Unable to load users.");
+        }
+    };
+
     useEffect(() => {
+
         loadTeams();
+        loadUsers();
+
     }, []);
+
+    // --------------------------------------------------
+    // SEARCH
+    // --------------------------------------------------
 
     const filteredTeams = useMemo(() => {
 
-        const query = search.trim().toLowerCase();
+        const value = search.trim().toLowerCase();
 
-        if (!query) {
+        if (!value) {
             return teams;
         }
 
         return teams.filter((team) =>
             `${team.name || ""} ${team.description || ""}`
                 .toLowerCase()
-                .includes(query)
+                .includes(value)
         );
 
     }, [teams, search]);
+
+    // --------------------------------------------------
+    // CREATE TEAM
+    // --------------------------------------------------
 
     const openCreate = () => {
 
@@ -88,6 +139,10 @@ export default function TeamManagement() {
         setModalOpen(true);
     };
 
+    // --------------------------------------------------
+    // EDIT TEAM
+    // --------------------------------------------------
+
     const openEdit = (team) => {
 
         setEditingTeam(team);
@@ -100,16 +155,22 @@ export default function TeamManagement() {
         setModalOpen(true);
     };
 
+    // --------------------------------------------------
+    // SAVE TEAM
+    // --------------------------------------------------
+
     const handleSave = async () => {
 
         if (!form.name.trim()) {
+
             message.warning("Please enter a team name.");
+
             return;
         }
 
-        setSaving(true);
-
         try {
+
+            setSaving(true);
 
             const payload = {
                 name: form.name.trim(),
@@ -138,17 +199,19 @@ export default function TeamManagement() {
 
         } catch (error) {
 
-            console.error(error);
+            console.error("Unable to save team:", error);
 
-            message.error(
-                error?.response?.data?.message ||
-                "Unable to save team."
-            );
+            message.error("Unable to save team.");
 
         } finally {
+
             setSaving(false);
         }
     };
+
+    // --------------------------------------------------
+    // DELETE TEAM
+    // --------------------------------------------------
 
     const handleDelete = (team) => {
 
@@ -156,7 +219,8 @@ export default function TeamManagement() {
 
             title: "Delete this team?",
 
-            content: `The "${team.name}" team will be removed.`,
+            content:
+                `The team "${team.name}" will be permanently removed.`,
 
             okText: "Delete",
 
@@ -170,43 +234,188 @@ export default function TeamManagement() {
 
                     await api.delete(`/teams/${team.id}`);
 
-                    message.success(
-                        "Team deleted successfully."
-                    );
+                    message.success("Team deleted successfully.");
 
                     await loadTeams();
 
                 } catch (error) {
 
-                    console.error(error);
+                    console.error("Unable to delete team:", error);
 
-                    message.error(
-                        error?.response?.data?.message ||
-                        "Unable to delete team."
-                    );
+                    message.error("Unable to delete team.");
                 }
             }
         });
     };
 
+    // --------------------------------------------------
+    // OPEN MEMBER MANAGER
+    // --------------------------------------------------
+
+    const openMemberManager = async (team) => {
+
+        setSelectedTeam(team);
+
+        setSelectedUser(null);
+
+        setSelectedRole("MEMBER");
+
+        setMemberModalOpen(true);
+
+        await loadTeamMembers(team.id);
+    };
+
+    // --------------------------------------------------
+    // LOAD TEAM MEMBERS
+    // --------------------------------------------------
+
+    const loadTeamMembers = async (teamId) => {
+
+        try {
+
+            setMembersLoading(true);
+
+            const response = await api.get(
+                `/team-members/team/${teamId}`
+            );
+
+            setTeamMembers(
+                Array.isArray(response.data)
+                    ? response.data
+                    : []
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Unable to load team members:",
+                error
+            );
+
+            message.error("Unable to load team members.");
+
+        } finally {
+
+            setMembersLoading(false);
+        }
+    };
+
+    // --------------------------------------------------
+    // ADD MEMBER
+    // --------------------------------------------------
+
+    const handleAddMember = async () => {
+
+        if (!selectedUser || !selectedTeam) {
+
+            message.warning("Select a user first.");
+
+            return;
+        }
+
+        try {
+
+            const payload = {
+
+                team: {
+                    id: selectedTeam.id
+                },
+
+                user: {
+                    id: selectedUser
+                },
+
+                memberRole: selectedRole
+            };
+
+            await api.post(
+                "/team-members",
+                payload
+            );
+
+            message.success("Member added successfully.");
+
+            setSelectedUser(null);
+
+            await loadTeamMembers(selectedTeam.id);
+
+        } catch (error) {
+
+            console.error(
+                "Unable to add team member:",
+                error
+            );
+
+            message.error("Unable to add team member.");
+        }
+    };
+
+    // --------------------------------------------------
+    // DELETE MEMBER
+    // --------------------------------------------------
+
+    const handleDeleteMember = async (member) => {
+
+        try {
+
+            await api.delete(
+                `/team-members/${member.id}`
+            );
+
+            message.success("Member removed.");
+
+            await loadTeamMembers(selectedTeam.id);
+
+        } catch (error) {
+
+            console.error(
+                "Unable to remove member:",
+                error
+            );
+
+            message.error("Unable to remove member.");
+        }
+    };
+
+    // --------------------------------------------------
+    // AVAILABLE USERS
+    // --------------------------------------------------
+
+    const availableUsers = users.filter((user) => {
+
+        return !teamMembers.some(
+            (member) => member.userId === user.id
+        );
+
+    });
+
+    const teamLead = teamMembers.find(
+        (member) => member.memberRole === "LEAD"
+    );
+
+    const regularMembers = teamMembers.filter(
+        (member) => member.memberRole !== "LEAD"
+    );
+
+    // --------------------------------------------------
+    // UI
+    // --------------------------------------------------
+
     return (
         <div className="team-page">
 
-            {/* HEADER */}
-
-            <section className="team-header">
+            <div className="team-page-header">
 
                 <div>
 
                     <div className="team-eyebrow">
-                        <TeamOutlined />
-                        TEAMS
+                        WORKSPACE STRUCTURE
                     </div>
 
                     <h1>Teams</h1>
 
                     <p>
-                        Create and organize teams for your projects.
+                        Organise people around focused delivery groups.
                     </p>
 
                 </div>
@@ -215,17 +424,13 @@ export default function TeamManagement() {
                     type="primary"
                     icon={<PlusOutlined />}
                     onClick={openCreate}
-                    className="team-create-button"
                 >
-                    Create team
+                    New Team
                 </Button>
 
-            </section>
+            </div>
 
-
-            {/* TOOLBAR */}
-
-            <section className="team-toolbar">
+            <div className="team-toolbar">
 
                 <Input
                     prefix={<SearchOutlined />}
@@ -235,170 +440,133 @@ export default function TeamManagement() {
                         setSearch(event.target.value)
                     }
                     allowClear
-                    className="team-search"
                 />
 
                 <Button
                     icon={<ReloadOutlined />}
                     onClick={loadTeams}
-                    loading={loading}
                 >
                     Refresh
                 </Button>
 
-            </section>
-
-
-            {/* TEAM LIST */}
+            </div>
 
             {loading ? (
 
                 <div className="team-loading">
-
                     <Spin size="large" />
-
-                    <span>
-                        Loading teams...
-                    </span>
-
                 </div>
 
             ) : filteredTeams.length === 0 ? (
 
-                <div className="team-empty">
-
-                    <Empty
-                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                        description={
-                            search
-                                ? "No teams match your search."
-                                : "No teams have been created yet."
-                        }
-                    />
-
-                    {!search && (
-                        <Button
-                            type="primary"
-                            icon={<PlusOutlined />}
-                            onClick={openCreate}
-                        >
-                            Create your first team
-                        </Button>
-                    )}
-
-                </div>
+                <Empty
+                    description={
+                        search
+                            ? "No teams match your search"
+                            : "No teams created yet"
+                    }
+                />
 
             ) : (
 
-                <section className="team-grid">
+                <div className="team-grid">
 
                     {filteredTeams.map((team, index) => (
 
-                        <article
+                        <div
                             className="team-card"
                             key={team.id}
                         >
 
-                            <div className="team-card-top">
+                            <div className="team-card-number">
+                                {String(index + 1).padStart(2, "0")}
+                            </div>
 
-                                <span className="team-number">
-                                    {String(index + 1).padStart(2, "0")}
-                                </span>
+                            <div className="team-card-icon">
+                                <TeamOutlined />
+                            </div>
 
-                                <div className="team-card-actions">
+                            <div className="team-card-content">
 
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            openEdit(team)
-                                        }
-                                        title="Edit team"
-                                    >
-                                        <EditOutlined />
-                                    </button>
+                                <h3>{team.name}</h3>
 
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            handleDelete(team)
-                                        }
-                                        title="Delete team"
-                                    >
-                                        <DeleteOutlined />
-                                    </button>
+                                <p>
+                                    {team.description ||
+                                        "No description provided."}
+                                </p>
+
+                                <div className="team-members-preview">
+
+                                    <span>
+                                        {teamLead
+                                            ? ""
+                                            : ""}
+                                    </span>
 
                                 </div>
 
                             </div>
 
+                            <div className="team-card-actions">
 
-                            <div className="team-identity">
+                                <Button
+                                    type="text"
+                                    icon={<UserAddOutlined />}
+                                    onClick={() =>
+                                        openMemberManager(team)
+                                    }
+                                >
+                                    Members
+                                </Button>
 
-                                <div className="team-icon">
-                                    <TeamOutlined />
-                                </div>
+                                <Button
+                                    type="text"
+                                    icon={<EditOutlined />}
+                                    onClick={() =>
+                                        openEdit(team)
+                                    }
+                                />
 
-                                <div>
-
-                                    <h2>
-                                        {team.name}
-                                    </h2>
-
-                                    <p>
-                                        {team.description ||
-                                            "No description provided."}
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <div className="team-card-footer">
-
-                                <span>
-                                    Team workspace
-                                </span>
-
-                                <span className="team-status">
-                                    ACTIVE
-                                </span>
+                                <Button
+                                    type="text"
+                                    danger
+                                    icon={<DeleteOutlined />}
+                                    onClick={() =>
+                                        handleDelete(team)
+                                    }
+                                />
 
                             </div>
 
-                        </article>
+                        </div>
 
                     ))}
 
-                </section>
+                </div>
             )}
 
-
-            {/* CREATE / EDIT */}
+            {/* CREATE / EDIT TEAM */}
 
             <Modal
-                open={modalOpen}
                 title={
                     editingTeam
-                        ? "Edit team"
-                        : "Create a new team"
+                        ? "Edit Team"
+                        : "Create Team"
                 }
+                open={modalOpen}
                 onCancel={() => setModalOpen(false)}
                 onOk={handleSave}
                 okText={
                     editingTeam
-                        ? "Save changes"
-                        : "Create team"
+                        ? "Save Changes"
+                        : "Create Team"
                 }
                 confirmLoading={saving}
-                centered
             >
 
                 <div className="team-form">
 
-                    <label>
-                        Team name
-                    </label>
+                    <label>Team Name</label>
 
                     <Input
                         placeholder="Example: Frontend Team"
@@ -411,13 +579,11 @@ export default function TeamManagement() {
                         }
                     />
 
-                    <label>
-                        Description
-                    </label>
+                    <label>Description</label>
 
                     <Input.TextArea
                         rows={4}
-                        placeholder="Describe what this team works on..."
+                        placeholder="What does this team work on?"
                         value={form.description}
                         onChange={(event) =>
                             setForm({
@@ -428,6 +594,191 @@ export default function TeamManagement() {
                     />
 
                 </div>
+
+            </Modal>
+
+            {/* TEAM MEMBERS */}
+
+            <Modal
+                title={
+                    selectedTeam
+                        ? `${selectedTeam.name} — People`
+                        : "Team Members"
+                }
+                open={memberModalOpen}
+                onCancel={() =>
+                    setMemberModalOpen(false)
+                }
+                footer={null}
+                width={620}
+            >
+
+                {membersLoading ? (
+
+                    <div className="team-loading">
+                        <Spin />
+                    </div>
+
+                ) : (
+
+                    <>
+
+                        <div className="member-add-section">
+
+                            <div className="member-add-title">
+                                Add someone to this team
+                            </div>
+
+                            <div className="member-add-row">
+
+                                <Select
+                                    showSearch
+                                    value={selectedUser}
+                                    placeholder="Select person"
+                                    optionFilterProp="label"
+                                    onChange={setSelectedUser}
+                                    options={availableUsers.map(
+                                        (user) => ({
+                                            value: user.id,
+                                            label:
+                                                user.fullName ||
+                                                user.username
+                                        })
+                                    )}
+                                    style={{
+                                        flex: 1
+                                    }}
+                                />
+
+                                <Select
+                                    value={selectedRole}
+                                    onChange={setSelectedRole}
+                                    options={[
+                                        {
+                                            value: "LEAD",
+                                            label: "Team Lead"
+                                        },
+                                        {
+                                            value: "MEMBER",
+                                            label: "Team Member"
+                                        }
+                                    ]}
+                                    style={{
+                                        width: 150
+                                    }}
+                                />
+
+                                <Button
+                                    type="primary"
+                                    onClick={handleAddMember}
+                                    icon={<UserAddOutlined />}
+                                >
+                                    Add
+                                </Button>
+
+                            </div>
+
+                        </div>
+
+                        <div className="team-people-section">
+
+                            <div className="people-heading">
+                                Team Lead
+                            </div>
+
+                            {teamLead ? (
+
+                                <div className="person-row">
+
+                                    <div className="person-avatar">
+                                        {teamLead.userName
+                                            ?.charAt(0)
+                                            .toUpperCase()}
+                                    </div>
+
+                                    <div className="person-name">
+                                        {teamLead.userName}
+                                    </div>
+
+                                    <Tag>
+                                        LEAD
+                                    </Tag>
+
+                                    <Button
+                                        type="text"
+                                        danger
+                                        icon={
+                                            <UserDeleteOutlined />
+                                        }
+                                        onClick={() =>
+                                            handleDeleteMember(
+                                                teamLead
+                                            )
+                                        }
+                                    />
+
+                                </div>
+
+                            ) : (
+
+                                <div className="people-empty">
+                                    No team lead assigned.
+                                </div>
+
+                            )}
+
+                            <div className="people-heading">
+                                Team Members
+                            </div>
+
+                            {regularMembers.length > 0 ? (
+
+                                regularMembers.map((member) => (
+
+                                    <div
+                                        className="person-row"
+                                        key={member.id}
+                                    >
+
+                                        <div className="person-avatar">
+                                            {member.userName
+                                                ?.charAt(0)
+                                                .toUpperCase()}
+                                        </div>
+
+                                        <div className="person-name">
+                                            {member.userName}
+                                        </div>
+
+                                        <Button
+                                            type="text"
+                                            danger
+                                            icon={
+                                                <UserDeleteOutlined />
+                                            }
+                                            onClick={() =>
+                                                handleDeleteMember(
+                                                    member
+                                                )
+                                            }
+                                        />
+
+                                    </div>
+
+                                ))
+
+                            ) : (
+
+                                <div className="people-empty">
+                                    No members assigned yet.
+                                </div>
+
+                            )}
+
+                        </div>
+
+                    </>
+                )}
 
             </Modal>
 
