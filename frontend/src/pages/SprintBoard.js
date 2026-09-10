@@ -13,8 +13,7 @@ import {
     ReloadOutlined,
     CalendarOutlined,
     UserOutlined,
-    FlagOutlined,
-
+    FlagOutlined
 } from "@ant-design/icons";
 
 import api from "../services/api";
@@ -24,22 +23,22 @@ const STATUS_COLUMNS = [
     {
         key: "TODO",
         title: "To Do",
-        short: "PLAN"
+        description: "Ready to start"
     },
     {
         key: "IN_PROGRESS",
         title: "In Progress",
-        short: "BUILD"
+        description: "Currently working"
     },
     {
         key: "REVIEW",
         title: "Review",
-        short: "CHECK"
+        description: "Waiting for review"
     },
     {
         key: "DONE",
         title: "Done",
-        short: "SHIP"
+        description: "Completed work"
     }
 ];
 
@@ -47,28 +46,23 @@ export default function SprintBoard() {
     const { id } = useParams();
     const navigate = useNavigate();
 
+    const projectId = Number(id);
+
     const [project, setProject] = useState(null);
     const [sprints, setSprints] = useState([]);
     const [tasks, setTasks] = useState([]);
     const [users, setUsers] = useState([]);
 
-    const [selectedSprintId, setSelectedSprintId] =
-        useState("");
+    const [selectedSprintId, setSelectedSprintId] = useState(null);
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
-    const [sprintModalOpen, setSprintModalOpen] =
-        useState(false);
+    const [sprintModal, setSprintModal] = useState(false);
+    const [taskModal, setTaskModal] = useState(false);
 
-    const [taskModalOpen, setTaskModalOpen] =
-        useState(false);
-
-    const [editingSprint, setEditingSprint] =
-        useState(null);
-
-    const [editingTask, setEditingTask] =
-        useState(null);
+    const [editingSprint, setEditingSprint] = useState(null);
+    const [editingTask, setEditingTask] = useState(null);
 
     const [sprintForm, setSprintForm] = useState({
         name: "",
@@ -82,12 +76,10 @@ export default function SprintBoard() {
         status: "TODO",
         priority: "MEDIUM",
         dueDate: "",
+        sprintId: "",
         assignedToId: ""
     });
 
-    /*
-     * Load project, sprints, tasks and users.
-     */
     const loadBoard = useCallback(async () => {
         try {
             setLoading(true);
@@ -98,29 +90,22 @@ export default function SprintBoard() {
                 taskResponse,
                 userResponse
             ] = await Promise.all([
-                api.get(`/projects/${id}`),
+                api.get(`/projects/${projectId}`),
                 api.get("/sprints"),
                 api.get("/tasks"),
                 api.get("/users")
             ]);
 
             const projectData = projectResponse.data;
-
-            const sprintData = Array.isArray(
-                sprintResponse.data
-            )
+            const sprintData = Array.isArray(sprintResponse.data)
                 ? sprintResponse.data
                 : [];
 
-            const taskData = Array.isArray(
-                taskResponse.data
-            )
+            const taskData = Array.isArray(taskResponse.data)
                 ? taskResponse.data
                 : [];
 
-            const userData = Array.isArray(
-                userResponse.data
-            )
+            const userData = Array.isArray(userResponse.data)
                 ? userResponse.data
                 : [];
 
@@ -128,7 +113,7 @@ export default function SprintBoard() {
 
             const projectSprints = sprintData.filter(
                 (sprint) =>
-                    Number(sprint.project?.id) === Number(id)
+                    Number(sprint?.project?.id) === projectId
             );
 
             setSprints(projectSprints);
@@ -136,31 +121,21 @@ export default function SprintBoard() {
             setUsers(userData);
 
             if (projectSprints.length > 0) {
-                setSelectedSprintId(
-                    (current) => {
-                        const exists =
-                            projectSprints.some(
-                                (sprint) =>
-                                    String(sprint.id) ===
-                                    String(current)
-                            );
+                setSelectedSprintId((current) => {
+                    const stillExists = projectSprints.some(
+                        (sprint) =>
+                            Number(sprint.id) === Number(current)
+                    );
 
-                        return exists
-                            ? current
-                            : String(
-                                  projectSprints[0].id
-                              );
-                    }
-                );
+                    return stillExists
+                        ? current
+                        : projectSprints[0].id;
+                });
             } else {
-                setSelectedSprintId("");
+                setSelectedSprintId(null);
             }
-
         } catch (error) {
-            console.error(
-                "Unable to load sprint board:",
-                error
-            );
+            console.error("Board loading error:", error);
 
             alert(
                 error?.response?.data?.message ||
@@ -169,41 +144,31 @@ export default function SprintBoard() {
         } finally {
             setLoading(false);
         }
-    }, [id]);
+    }, [projectId]);
 
     useEffect(() => {
         loadBoard();
     }, [loadBoard]);
 
-    /*
-     * Current sprint.
-     */
-    const selectedSprint = useMemo(
-        () =>
-            sprints.find(
-                (sprint) =>
-                    String(sprint.id) ===
-                    String(selectedSprintId)
-            ) || null,
-        [sprints, selectedSprintId]
-    );
+    const selectedSprint = useMemo(() => {
+        return sprints.find(
+            (sprint) =>
+                Number(sprint.id) === Number(selectedSprintId)
+        ) || null;
+    }, [sprints, selectedSprintId]);
 
-    /*
-     * Tasks belonging to selected sprint.
-     */
     const sprintTasks = useMemo(() => {
-        if (!selectedSprint) return [];
+        if (!selectedSprintId) {
+            return [];
+        }
 
         return tasks.filter(
             (task) =>
-                Number(task.sprint?.id) ===
-                Number(selectedSprint.id)
+                Number(task?.sprint?.id) ===
+                Number(selectedSprintId)
         );
-    }, [tasks, selectedSprint]);
+    }, [tasks, selectedSprintId]);
 
-    /*
-     * Board statistics.
-     */
     const boardStats = useMemo(() => {
         const total = sprintTasks.length;
 
@@ -211,25 +176,70 @@ export default function SprintBoard() {
             (task) => task.status === "DONE"
         ).length;
 
+        const inProgress = sprintTasks.filter(
+            (task) => task.status === "IN_PROGRESS"
+        ).length;
+
         const review = sprintTasks.filter(
             (task) => task.status === "REVIEW"
         ).length;
 
-        const progress = total
-            ? Math.round((done / total) * 100)
-            : 0;
-
         return {
             total,
             done,
+            inProgress,
             review,
-            progress
+            progress:
+                total === 0
+                    ? 0
+                    : Math.round((done / total) * 100)
         };
     }, [sprintTasks]);
 
-    /*
-     * Sprint modal.
-     */
+    const getTasksByStatus = (status) => {
+        return sprintTasks.filter(
+            (task) => task.status === status
+        );
+    };
+
+    const getPriorityClass = (priority) => {
+        switch (priority) {
+            case "HIGH":
+                return "priority-high";
+
+            case "MEDIUM":
+                return "priority-medium";
+
+            case "LOW":
+                return "priority-low";
+
+            default:
+                return "priority-medium";
+        }
+    };
+
+    const getUserName = (userId) => {
+        const user = users.find(
+            (item) => Number(item.id) === Number(userId)
+        );
+
+        return (
+            user?.fullName ||
+            user?.username ||
+            user?.email ||
+            "Unassigned"
+        );
+    };
+
+    const getAssignedUser = (task) => {
+        return (
+            task?.assignedTo?.fullName ||
+            task?.assignedTo?.username ||
+            task?.assignedTo?.email ||
+            "Unassigned"
+        );
+    };
+
     const openCreateSprint = () => {
         setEditingSprint(null);
 
@@ -239,38 +249,19 @@ export default function SprintBoard() {
             endDate: ""
         });
 
-        setSprintModalOpen(true);
+        setSprintModal(true);
     };
 
-    const openEditSprint = () => {
-        if (!selectedSprint) return;
-
-        setEditingSprint(selectedSprint);
+    const openEditSprint = (sprint) => {
+        setEditingSprint(sprint);
 
         setSprintForm({
-            name: selectedSprint.name || "",
-            startDate: selectedSprint.startDate || "",
-            endDate: selectedSprint.endDate || ""
+            name: sprint.name || "",
+            startDate: sprint.startDate || "",
+            endDate: sprint.endDate || ""
         });
 
-        setSprintModalOpen(true);
-    };
-
-    const closeSprintModal = () => {
-        setSprintModalOpen(false);
-        setEditingSprint(null);
-    };
-
-    const handleSprintChange = (e) => {
-        const {
-            name,
-            value
-        } = e.target;
-
-        setSprintForm((previous) => ({
-            ...previous,
-            [name]: value
-        }));
+        setSprintModal(true);
     };
 
     const saveSprint = async (e) => {
@@ -285,105 +276,69 @@ export default function SprintBoard() {
             return;
         }
 
-        if (
-            sprintForm.endDate <
-            sprintForm.startDate
-        ) {
-            alert(
-                "Sprint end date cannot be before start date."
-            );
-            return;
-        }
-
-        const payload = {
-            name: sprintForm.name.trim(),
-            startDate: sprintForm.startDate,
-            endDate: sprintForm.endDate,
-            project: {
-                id: Number(id)
-            }
-        };
-
         try {
             setSaving(true);
+
+            const payload = {
+                name: sprintForm.name.trim(),
+                startDate: sprintForm.startDate,
+                endDate: sprintForm.endDate,
+                project: {
+                    id: projectId
+                }
+            };
 
             if (editingSprint) {
                 await api.put(
                     `/sprints/${editingSprint.id}`,
                     payload
                 );
-
-                alert("Sprint updated successfully.");
             } else {
                 await api.post("/sprints", payload);
-
-                alert("Sprint created successfully.");
             }
 
-            closeSprintModal();
+            setSprintModal(false);
             await loadBoard();
-
         } catch (error) {
-            console.error(
-                "Sprint save error:",
-                error
-            );
+            console.error("Sprint save error:", error);
 
-            if (error.response?.status === 403) {
-                alert(
-                    "You do not have permission to modify sprints."
-                );
-            } else {
-                alert(
-                    error.response?.data?.message ||
-                    "Unable to save sprint."
-                );
-            }
+            alert(
+                error?.response?.status === 403
+                    ? "You do not have permission to modify sprints."
+                    : "Unable to save sprint."
+            );
         } finally {
             setSaving(false);
         }
     };
 
-    const deleteSprint = async () => {
-        if (!selectedSprint) return;
-
+    const deleteSprint = async (sprint) => {
         const confirmed = window.confirm(
-            `Delete "${selectedSprint.name}"?`
+            `Delete "${sprint.name}"?`
         );
 
-        if (!confirmed) return;
+        if (!confirmed) {
+            return;
+        }
 
         try {
-            await api.delete(
-                `/sprints/${selectedSprint.id}`
-            );
-
-            alert("Sprint deleted successfully.");
+            await api.delete(`/sprints/${sprint.id}`);
 
             await loadBoard();
-
         } catch (error) {
-            console.error(
-                "Sprint delete error:",
-                error
-            );
+            console.error("Sprint delete error:", error);
 
-            if (error.response?.status === 403) {
-                alert(
-                    "You do not have permission to delete sprints."
-                );
-            } else {
-                alert("Unable to delete sprint.");
-            }
+            alert(
+                error?.response?.status === 403
+                    ? "You do not have permission to delete sprints."
+                    : "Unable to delete sprint."
+            );
         }
     };
 
-    /*
-     * Task modal.
-     */
-    const openCreateTask = (status = "TODO") => {
-        if (!selectedSprint) {
-            alert("Please create or select a sprint first.");
+    const openCreateTask = () => {
+        if (!selectedSprintId) {
+            alert("Create a sprint first.");
             return;
         }
 
@@ -392,13 +347,14 @@ export default function SprintBoard() {
         setTaskForm({
             title: "",
             description: "",
-            status,
+            status: "TODO",
             priority: "MEDIUM",
             dueDate: "",
+            sprintId: String(selectedSprintId),
             assignedToId: ""
         });
 
-        setTaskModalOpen(true);
+        setTaskModal(true);
     };
 
     const openEditTask = (task) => {
@@ -410,100 +366,68 @@ export default function SprintBoard() {
             status: task.status || "TODO",
             priority: task.priority || "MEDIUM",
             dueDate: task.dueDate || "",
-            assignedToId:
-                task.assignedTo?.id || ""
+            sprintId: task?.sprint?.id
+                ? String(task.sprint.id)
+                : String(selectedSprintId || ""),
+            assignedToId: task?.assignedTo?.id
+                ? String(task.assignedTo.id)
+                : ""
         });
 
-        setTaskModalOpen(true);
-    };
-
-    const closeTaskModal = () => {
-        setTaskModalOpen(false);
-        setEditingTask(null);
-    };
-
-    const handleTaskChange = (e) => {
-        const {
-            name,
-            value
-        } = e.target;
-
-        setTaskForm((previous) => ({
-            ...previous,
-            [name]: value
-        }));
+        setTaskModal(true);
     };
 
     const saveTask = async (e) => {
         e.preventDefault();
 
         if (!taskForm.title.trim()) {
-            alert("Task title is required.");
+            alert("Please enter a task title.");
             return;
         }
 
-        if (!selectedSprint) {
+        if (!taskForm.sprintId) {
             alert("Please select a sprint.");
             return;
         }
 
-        const payload = {
-            title: taskForm.title.trim(),
-            description:
-                taskForm.description.trim(),
-            status: taskForm.status,
-            priority: taskForm.priority,
-            dueDate:
-                taskForm.dueDate || null,
-            sprint: {
-                id: Number(selectedSprint.id)
-            }
-        };
-
-        if (taskForm.assignedToId) {
-            payload.assignedTo = {
-                id: Number(taskForm.assignedToId)
-            };
-        }
-
         try {
             setSaving(true);
+
+            const payload = {
+                title: taskForm.title.trim(),
+                description: taskForm.description.trim(),
+                status: taskForm.status,
+                priority: taskForm.priority,
+                dueDate: taskForm.dueDate || null,
+                sprint: {
+                    id: Number(taskForm.sprintId)
+                },
+                assignedTo: taskForm.assignedToId
+                    ? {
+                          id: Number(taskForm.assignedToId)
+                      }
+                    : null
+            };
 
             if (editingTask) {
                 await api.put(
                     `/tasks/${editingTask.id}`,
                     payload
                 );
-
-                alert("Task updated successfully.");
             } else {
-                await api.post(
-                    "/tasks",
-                    payload
-                );
-
-                alert("Task created successfully.");
+                await api.post("/tasks", payload);
             }
 
-            closeTaskModal();
+            setTaskModal(false);
             await loadBoard();
-
         } catch (error) {
-            console.error(
-                "Task save error:",
-                error
-            );
+            console.error("Task save error:", error);
 
-            if (error.response?.status === 403) {
-                alert(
-                    "You do not have permission to modify tasks."
-                );
-            } else {
-                alert(
-                    error.response?.data?.message ||
-                    "Unable to save task."
-                );
-            }
+            alert(
+                error?.response?.status === 403
+                    ? "You do not have permission to modify tasks."
+                    : "Unable to save task."
+            );
         } finally {
             setSaving(false);
         }
@@ -514,63 +438,31 @@ export default function SprintBoard() {
             `Delete "${task.title}"?`
         );
 
-        if (!confirmed) return;
+        if (!confirmed) {
+            return;
+        }
 
         try {
-            await api.delete(
-                `/tasks/${task.id}`
-            );
-
-            alert("Task deleted successfully.");
+            await api.delete(`/tasks/${task.id}`);
 
             await loadBoard();
-
         } catch (error) {
-            console.error(
-                "Task delete error:",
-                error
+            console.error("Task delete error:", error);
+
+            alert(
+                error?.response?.status === 403
+                    ? "You do not have permission to delete tasks."
+                    : "Unable to delete task."
             );
-
-            if (error.response?.status === 403) {
-                alert(
-                    "You do not have permission to delete tasks."
-                );
-            } else {
-                alert("Unable to delete task.");
-            }
         }
-    };
-
-    const formatDate = (date) => {
-        if (!date) return "—";
-
-        return new Date(date).toLocaleDateString(
-            "en-IN",
-            {
-                day: "2-digit",
-                month: "short"
-            }
-        );
-    };
-
-    const getUserName = (user) => {
-        if (!user) return "Unassigned";
-
-        return (
-            user.fullName ||
-            user.username ||
-            user.email ||
-            "Assigned"
-        );
     };
 
     if (loading) {
         return (
             <div className="tasktide-board-loading">
-                <div className="board-loader" />
-                <span>
-                    Building your workspace...
-                </span>
+                <div className="board-loading-mark">T</div>
+                <h2>Loading workspace...</h2>
+                <p>Preparing your sprint board</p>
             </div>
         );
     }
@@ -578,17 +470,15 @@ export default function SprintBoard() {
     return (
         <div className="tasktide-board-page">
 
-            {/* TOP HEADER */}
+            {/* HEADER */}
 
-            <header className="board-header">
+            <div className="board-topbar">
 
                 <div className="board-heading">
 
                     <button
                         className="board-back-button"
-                        onClick={() =>
-                            navigate("/projects")
-                        }
+                        onClick={() => navigate("/projects")}
                     >
                         <ArrowLeftOutlined />
                     </button>
@@ -599,214 +489,270 @@ export default function SprintBoard() {
                         </div>
 
                         <h1>
-                            {project?.name ||
-                                "Project Board"}
+                            {project?.name || "Project Board"}
                         </h1>
 
                         <p>
                             {project?.description ||
-                                "Plan, build, review and deliver."}
+                                "Organise work, track progress and deliver together."}
                         </p>
                     </div>
 
                 </div>
 
-                <div className="board-header-actions">
+                <div className="board-actions">
 
                     <button
-                        className="board-refresh"
+                        className="board-secondary-button"
                         onClick={loadBoard}
                     >
                         <ReloadOutlined />
+                        Refresh
                     </button>
 
                     <button
-                        className="board-new-sprint"
-                        onClick={openCreateSprint}
+                        className="board-primary-button"
+                        onClick={openCreateTask}
                     >
                         <PlusOutlined />
-                        New Sprint
+                        New Task
                     </button>
 
                 </div>
 
-            </header>
+            </div>
 
-            {/* SPRINT CONTROL */}
 
-            <section className="board-control">
+            {/* SPRINT STRIP */}
 
-                <div className="sprint-selector">
+            <section className="sprint-control">
 
-                    <span>
+                <div className="sprint-selector-area">
+
+                    <div className="section-kicker">
                         ACTIVE SPRINT
-                    </span>
+                    </div>
 
-                    <select
-                        value={selectedSprintId}
-                        onChange={(e) =>
-                            setSelectedSprintId(
-                                e.target.value
-                            )
-                        }
-                    >
-                        <option value="">
-                            Select sprint
-                        </option>
+                    {sprints.length === 0 ? (
+                        <div className="empty-sprint-inline">
+                            <div>
+                                <strong>
+                                    No sprint created yet
+                                </strong>
 
-                        {sprints.map((sprint) => (
-                            <option
-                                key={sprint.id}
-                                value={sprint.id}
+                                <span>
+                                    Create your first sprint to start planning work.
+                                </span>
+                            </div>
+
+                            <button
+                                className="board-primary-button"
+                                onClick={openCreateSprint}
                             >
-                                {sprint.name}
-                            </option>
-                        ))}
-                    </select>
+                                <PlusOutlined />
+                                Create Sprint
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="sprint-selector-row">
+
+                            <select
+                                value={selectedSprintId || ""}
+                                onChange={(e) =>
+                                    setSelectedSprintId(
+                                        e.target.value
+                                            ? Number(e.target.value)
+                                            : null
+                                    )
+                                }
+                            >
+                                {sprints.map((sprint) => (
+                                    <option
+                                        key={sprint.id}
+                                        value={sprint.id}
+                                    >
+                                        {sprint.name}
+                                    </option>
+                                ))}
+                            </select>
+
+                            {selectedSprint && (
+                                <>
+                                    <button
+                                        className="icon-action-button"
+                                        onClick={() =>
+                                            openEditSprint(
+                                                selectedSprint
+                                            )
+                                        }
+                                        title="Edit sprint"
+                                    >
+                                        <EditOutlined />
+                                    </button>
+
+                                    <button
+                                        className="icon-action-button danger"
+                                        onClick={() =>
+                                            deleteSprint(
+                                                selectedSprint
+                                            )
+                                        }
+                                        title="Delete sprint"
+                                    >
+                                        <DeleteOutlined />
+                                    </button>
+                                </>
+                            )}
+
+                            <button
+                                className="new-sprint-button"
+                                onClick={openCreateSprint}
+                            >
+                                <PlusOutlined />
+                                New Sprint
+                            </button>
+
+                        </div>
+                    )}
 
                 </div>
 
+
                 {selectedSprint && (
-                    <>
-                        <div className="sprint-dates">
-                            <CalendarOutlined />
+                    <div className="sprint-date-info">
 
-                            <span>
-                                {formatDate(
-                                    selectedSprint.startDate
-                                )}
-                                {" — "}
-                                {formatDate(
-                                    selectedSprint.endDate
-                                )}
-                            </span>
-                        </div>
+                        <CalendarOutlined />
 
-                        <div className="sprint-progress-mini">
-
-                            <div>
-                                <span>
-                                    {boardStats.done}/
-                                    {boardStats.total}
-                                </span>
-
-                                <small>
-                                    completed
-                                </small>
-                            </div>
-
-                            <div className="mini-progress">
-                                <span
-                                    style={{
-                                        width: `${boardStats.progress}%`
-                                    }}
-                                />
-                            </div>
+                        <div>
+                            <span>SPRINT WINDOW</span>
 
                             <strong>
-                                {boardStats.progress}%
+                                {selectedSprint.startDate} —{" "}
+                                {selectedSprint.endDate}
                             </strong>
-
                         </div>
 
-                        <button
-                            className="sprint-edit"
-                            onClick={openEditSprint}
-                            title="Edit sprint"
-                        >
-                            <EditOutlined />
-                        </button>
-
-                        <button
-                            className="sprint-delete"
-                            onClick={deleteSprint}
-                            title="Delete sprint"
-                        >
-                            <DeleteOutlined />
-                        </button>
-                    </>
+                    </div>
                 )}
 
             </section>
 
-            {/* EMPTY SPRINT */}
 
-            {!selectedSprint ? (
+            {/* PROGRESS */}
 
-                <div className="board-empty">
+            {selectedSprint && (
+                <section className="board-progress-panel">
 
-                    <div className="board-empty-mark">
-                        +
+                    <div className="progress-copy">
+
+                        <span>SPRINT PROGRESS</span>
+
+                        <strong>
+                            {boardStats.progress}%
+                        </strong>
+
                     </div>
 
-                    <h2>
-                        No sprint selected
-                    </h2>
+                    <div className="progress-track">
+                        <div
+                            className="progress-fill"
+                            style={{
+                                width: `${boardStats.progress}%`
+                            }}
+                        />
+                    </div>
 
-                    <p>
-                        Create a sprint to start organising
-                        tasks for this project.
-                    </p>
+                    <div className="progress-meta">
+                        <span>
+                            {boardStats.done} completed
+                        </span>
 
-                    <button
-                        className="board-new-sprint"
-                        onClick={openCreateSprint}
-                    >
-                        <PlusOutlined />
-                        Create First Sprint
-                    </button>
+                        <span>
+                            {boardStats.inProgress} in progress
+                        </span>
 
-                </div>
+                        <span>
+                            {boardStats.review} in review
+                        </span>
 
-            ) : (
+                        <span>
+                            {boardStats.total} total tasks
+                        </span>
+                    </div>
 
-                <>
+                </section>
+            )}
 
-                    {/* BOARD */}
 
-                    <section className="kanban-board">
+            {/* KANBAN */}
 
-                        {STATUS_COLUMNS.map(
-                            (column) => {
+            {selectedSprint ? (
+                <section className="kanban-wrapper">
 
-                                const columnTasks =
-                                    sprintTasks.filter(
-                                        (task) =>
-                                            task.status ===
-                                            column.key
-                                    );
+                    <div className="kanban-header">
 
-                                return (
-                                    <div
-                                        className="kanban-column"
-                                        key={column.key}
-                                    >
+                        <div>
+                            <div className="section-kicker">
+                                WORKFLOW
+                            </div>
 
-                                        <div className="kanban-column-header">
+                            <h2>
+                                {selectedSprint.name}
+                            </h2>
+                        </div>
 
-                                            <div>
+                        <span className="task-count-badge">
+                            {sprintTasks.length} tasks
+                        </span>
 
-                                                <span className="column-code">
-                                                    {column.short}
-                                                </span>
+                    </div>
 
-                                                <h3>
-                                                    {column.title}
-                                                </h3>
 
-                                            </div>
+                    <div className="kanban-board">
 
-                                            <span className="column-count">
-                                                {
-                                                    columnTasks.length
-                                                }
-                                            </span>
+                        {STATUS_COLUMNS.map((column) => {
 
+                            const columnTasks =
+                                getTasksByStatus(
+                                    column.key
+                                );
+
+                            return (
+                                <div
+                                    className="kanban-column"
+                                    key={column.key}
+                                >
+
+                                    <div className="kanban-column-header">
+
+                                        <div>
+                                            <h3>
+                                                {column.title}
+                                            </h3>
+
+                                            <p>
+                                                {column.description}
+                                            </p>
                                         </div>
 
-                                        <div className="kanban-tasks">
+                                        <span>
+                                            {columnTasks.length}
+                                        </span>
 
-                                            {columnTasks.map(
+                                    </div>
+
+
+                                    <div className="kanban-cards">
+
+                                        {columnTasks.length === 0 ? (
+                                            <div className="empty-column">
+                                                <span>—</span>
+                                                <p>
+                                                    Nothing here yet
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            columnTasks.map(
                                                 (task) => (
                                                     <article
                                                         className="task-card"
@@ -821,17 +767,17 @@ export default function SprintBoard() {
                                                         <div className="task-card-top">
 
                                                             <span
-                                                                className={`task-priority ${String(
-                                                                    task.priority ||
-                                                                        "MEDIUM"
-                                                                ).toLowerCase()}`}
+                                                                className={`priority-tag ${getPriorityClass(
+                                                                    task.priority
+                                                                )}`}
                                                             >
                                                                 <FlagOutlined />
+
                                                                 {task.priority ||
                                                                     "MEDIUM"}
                                                             </span>
 
-                                                            <div className="task-actions">
+                                                            <div className="task-card-actions">
 
                                                                 <button
                                                                     onClick={(
@@ -865,173 +811,195 @@ export default function SprintBoard() {
 
                                                         </div>
 
+
                                                         <h4>
-                                                            {
-                                                                task.title
-                                                            }
+                                                            {task.title}
                                                         </h4>
 
-                                                        <p>
-                                                            {
-                                                                task.description ||
-                                                                    "No description provided."
-                                                            }
-                                                        </p>
+
+                                                        {task.description && (
+                                                            <p className="task-description">
+                                                                {task.description}
+                                                            </p>
+                                                        )}
+
 
                                                         <div className="task-card-footer">
 
                                                             <span>
-                                                                <CalendarOutlined />
-                                                                {formatDate(
-                                                                    task.dueDate
-                                                                )}
-                                                            </span>
-
-                                                            <span className="task-assignee">
                                                                 <UserOutlined />
 
-                                                                {getUserName(
-                                                                    task.assignedTo
+                                                                {getAssignedUser(
+                                                                    task
                                                                 )}
                                                             </span>
+
+                                                            {task.dueDate && (
+                                                                <span>
+                                                                    <CalendarOutlined />
+
+                                                                    {
+                                                                        task.dueDate
+                                                                    }
+                                                                </span>
+                                                            )}
 
                                                         </div>
 
                                                     </article>
                                                 )
-                                            )}
-
-                                            <button
-                                                className="add-task-inline"
-                                                onClick={() =>
-                                                    openCreateTask(
-                                                        column.key
-                                                    )
-                                                }
-                                            >
-                                                <PlusOutlined />
-                                                Add task
-                                            </button>
-
-                                        </div>
+                                            )
+                                        )}
 
                                     </div>
-                                );
-                            }
-                        )}
 
-                    </section>
+                                </div>
+                            );
+                        })}
 
-                </>
+                    </div>
+
+                </section>
+            ) : (
+                <div className="board-empty-state">
+
+                    <div className="empty-state-symbol">
+                        +
+                    </div>
+
+                    <h2>
+                        Your sprint workspace is ready
+                    </h2>
+
+                    <p>
+                        Create a sprint and start adding tasks to build your workflow.
+                    </p>
+
+                    <button
+                        className="board-primary-button"
+                        onClick={openCreateSprint}
+                    >
+                        <PlusOutlined />
+                        Create First Sprint
+                    </button>
+
+                </div>
             )}
+
 
             {/* SPRINT MODAL */}
 
-            {sprintModalOpen && (
+            {sprintModal && (
                 <div
-                    className="board-modal-overlay"
-                    onMouseDown={(e) => {
-                        if (
-                            e.target.className ===
-                            "board-modal-overlay"
-                        ) {
-                            closeSprintModal();
-                        }
-                    }}
+                    className="tasktide-modal-overlay"
+                    onMouseDown={() =>
+                        setSprintModal(false)
+                    }
                 >
 
-                    <div className="board-modal">
+                    <div
+                        className="tasktide-modal"
+                        onMouseDown={(e) =>
+                            e.stopPropagation()
+                        }
+                    >
 
-                        <div className="board-modal-heading">
+                        <div className="modal-header">
 
                             <div>
                                 <span>
-                                    SPRINT PLANNING
+                                    SPRINT
                                 </span>
 
                                 <h2>
                                     {editingSprint
                                         ? "Edit Sprint"
-                                        : "New Sprint"}
+                                        : "Create Sprint"}
                                 </h2>
                             </div>
 
                             <button
-                                onClick={
-                                    closeSprintModal
+                                onClick={() =>
+                                    setSprintModal(false)
                                 }
-                                className="modal-close"
                             >
                                 ×
                             </button>
 
                         </div>
 
-                        <form
-                            onSubmit={saveSprint}
-                        >
+
+                        <form onSubmit={saveSprint}>
 
                             <label>
-                                Sprint Name *
+                                Sprint Name
+
+                                <input
+                                    type="text"
+                                    value={
+                                        sprintForm.name
+                                    }
+                                    onChange={(e) =>
+                                        setSprintForm({
+                                            ...sprintForm,
+                                            name: e.target.value
+                                        })
+                                    }
+                                    placeholder="e.g. Sprint 01"
+                                />
                             </label>
 
-                            <input
-                                name="name"
-                                value={
-                                    sprintForm.name
-                                }
-                                onChange={
-                                    handleSprintChange
-                                }
-                                placeholder="e.g. Sprint 01"
-                            />
 
-                            <div className="modal-form-row">
+                            <div className="modal-two-column">
 
-                                <div>
-                                    <label>
-                                        Start Date *
-                                    </label>
+                                <label>
+                                    Start Date
 
                                     <input
                                         type="date"
-                                        name="startDate"
                                         value={
                                             sprintForm.startDate
                                         }
-                                        onChange={
-                                            handleSprintChange
+                                        onChange={(e) =>
+                                            setSprintForm({
+                                                ...sprintForm,
+                                                startDate:
+                                                    e.target.value
+                                            })
                                         }
                                     />
-                                </div>
+                                </label>
 
-                                <div>
-                                    <label>
-                                        End Date *
-                                    </label>
+
+                                <label>
+                                    End Date
 
                                     <input
                                         type="date"
-                                        name="endDate"
                                         value={
                                             sprintForm.endDate
                                         }
-                                        onChange={
-                                            handleSprintChange
+                                        onChange={(e) =>
+                                            setSprintForm({
+                                                ...sprintForm,
+                                                endDate:
+                                                    e.target.value
+                                            })
                                         }
                                     />
-                                </div>
+                                </label>
 
                             </div>
 
-                            <div className="modal-buttons">
+
+                            <div className="modal-actions">
 
                                 <button
                                     type="button"
-                                    onClick={
-                                        closeSprintModal
-                                    }
                                     className="modal-cancel"
+                                    onClick={() =>
+                                        setSprintModal(false)
+                                    }
                                 >
                                     Cancel
                                 </button>
@@ -1057,133 +1025,140 @@ export default function SprintBoard() {
                 </div>
             )}
 
+
             {/* TASK MODAL */}
 
-            {taskModalOpen && (
+            {taskModal && (
                 <div
-                    className="board-modal-overlay"
-                    onMouseDown={(e) => {
-                        if (
-                            e.target.className ===
-                            "board-modal-overlay"
-                        ) {
-                            closeTaskModal();
-                        }
-                    }}
+                    className="tasktide-modal-overlay"
+                    onMouseDown={() =>
+                        setTaskModal(false)
+                    }
                 >
 
-                    <div className="board-modal task-modal">
+                    <div
+                        className="tasktide-modal task-modal"
+                        onMouseDown={(e) =>
+                            e.stopPropagation()
+                        }
+                    >
 
-                        <div className="board-modal-heading">
+                        <div className="modal-header">
 
                             <div>
                                 <span>
-                                    TASK MANAGEMENT
+                                    TASK
                                 </span>
 
                                 <h2>
                                     {editingTask
                                         ? "Edit Task"
-                                        : "New Task"}
+                                        : "Create Task"}
                                 </h2>
                             </div>
 
                             <button
-                                onClick={
-                                    closeTaskModal
+                                onClick={() =>
+                                    setTaskModal(false)
                                 }
-                                className="modal-close"
                             >
                                 ×
                             </button>
 
                         </div>
 
-                        <form
-                            onSubmit={saveTask}
-                        >
+
+                        <form onSubmit={saveTask}>
 
                             <label>
-                                Task Title *
+                                Task Title
+
+                                <input
+                                    type="text"
+                                    value={
+                                        taskForm.title
+                                    }
+                                    onChange={(e) =>
+                                        setTaskForm({
+                                            ...taskForm,
+                                            title: e.target.value
+                                        })
+                                    }
+                                    placeholder="What needs to be done?"
+                                />
                             </label>
 
-                            <input
-                                name="title"
-                                value={
-                                    taskForm.title
-                                }
-                                onChange={
-                                    handleTaskChange
-                                }
-                                placeholder="What needs to be done?"
-                            />
 
                             <label>
                                 Description
+
+                                <textarea
+                                    value={
+                                        taskForm.description
+                                    }
+                                    onChange={(e) =>
+                                        setTaskForm({
+                                            ...taskForm,
+                                            description:
+                                                e.target.value
+                                        })
+                                    }
+                                    placeholder="Add a short description..."
+                                    rows="4"
+                                />
                             </label>
 
-                            <textarea
-                                name="description"
-                                value={
-                                    taskForm.description
-                                }
-                                onChange={
-                                    handleTaskChange
-                                }
-                                rows="3"
-                                placeholder="Add task details..."
-                            />
 
-                            <div className="modal-form-row">
+                            <div className="modal-two-column">
 
-                                <div>
-
-                                    <label>
-                                        Status
-                                    </label>
+                                <label>
+                                    Status
 
                                     <select
-                                        name="status"
                                         value={
                                             taskForm.status
                                         }
-                                        onChange={
-                                            handleTaskChange
+                                        onChange={(e) =>
+                                            setTaskForm({
+                                                ...taskForm,
+                                                status:
+                                                    e.target.value
+                                            })
                                         }
                                     >
-                                        {STATUS_COLUMNS.map(
-                                            (column) => (
-                                                <option
-                                                    key={
-                                                        column.key
-                                                    }
-                                                    value={
-                                                        column.key
-                                                    }
-                                                >
-                                                    {
-                                                        column.title
-                                                    }
-                                                </option>
-                                            )
-                                        )}
+                                        <option value="TODO">
+                                            To Do
+                                        </option>
+
+                                        <option value="IN_PROGRESS">
+                                            In Progress
+                                        </option>
+
+                                        <option value="REVIEW">
+                                            Review
+                                        </option>
+
+                                        <option value="DONE">
+                                            Done
+                                        </option>
                                     </select>
 
-                                </div>
+                                </label>
 
-                                <div>
 
-                                    <label>
-                                        Priority
-                                    </label>
+                                <label>
+                                    Priority
 
                                     <select
-                                        name="priority"
                                         value={
                                             taskForm.priority
                                         }
-                                        onChange={
-                                            handleTaskChange
+                                        onChange={(e) =>
+                                            setTaskForm({
+                                                ...taskForm,
+                                                priority:
+                                                    e.target.value
+                                            })
                                         }
                                     >
                                         <option value="LOW">
@@ -1199,44 +1174,45 @@ export default function SprintBoard() {
                                         </option>
                                     </select>
 
-                                </div>
+                                </label>
 
                             </div>
 
-                            <div className="modal-form-row">
 
-                                <div>
+                            <div className="modal-two-column">
 
-                                    <label>
-                                        Due Date
-                                    </label>
+                                <label>
+                                    Due Date
 
                                     <input
                                         type="date"
-                                        name="dueDate"
                                         value={
                                             taskForm.dueDate
                                         }
-                                        onChange={
-                                            handleTaskChange
+                                        onChange={(e) =>
+                                            setTaskForm({
+                                                ...taskForm,
+                                                dueDate:
+                                                    e.target.value
+                                            })
                                         }
                                     />
+                                </label>
 
-                                </div>
 
-                                <div>
-
-                                    <label>
-                                        Assigned To
-                                    </label>
+                                <label>
+                                    Assign To
 
                                     <select
-                                        name="assignedToId"
                                         value={
                                             taskForm.assignedToId
                                         }
-                                        onChange={
-                                            handleTaskChange
+                                        onChange={(e) =>
+                                            setTaskForm({
+                                                ...taskForm,
+                                                assignedToId:
+                                                    e.target.value
+                                            })
                                         }
                                     >
                                         <option value="">
@@ -1254,26 +1230,60 @@ export default function SprintBoard() {
                                                     }
                                                 >
                                                     {getUserName(
-                                                        user
+                                                        user.id
                                                     )}
                                                 </option>
                                             )
                                         )}
-
                                     </select>
 
-                                </div>
+                                </label>
 
                             </div>
 
-                            <div className="modal-buttons">
+
+                            <label>
+                                Sprint
+
+                                <select
+                                    value={
+                                        taskForm.sprintId
+                                    }
+                                    onChange={(e) =>
+                                        setTaskForm({
+                                            ...taskForm,
+                                            sprintId:
+                                                e.target.value
+                                        })
+                                    }
+                                >
+                                    {sprints.map(
+                                        (sprint) => (
+                                            <option
+                                                key={
+                                                    sprint.id
+                                                }
+                                                value={
+                                                    sprint.id
+                                                }
+                                            >
+                                                {sprint.name}
+                                            </option>
+                                        )
+                                    )}
+                                </select>
+
+                            </label>
+
+
+                            <div className="modal-actions">
 
                                 <button
                                     type="button"
-                                    onClick={
-                                        closeTaskModal
-                                    }
                                     className="modal-cancel"
+                                    onClick={() =>
+                                        setTaskModal(false)
+                                    }
                                 >
                                     Cancel
                                 </button>
