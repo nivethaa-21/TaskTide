@@ -17,8 +17,8 @@ export default function Register() {
 
     const navigate = useNavigate();
 
-    const [username, setUsername] = useState("");
     const [fullName, setFullName] = useState("");
+    const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
@@ -30,8 +30,8 @@ export default function Register() {
         e.preventDefault();
 
         if (
-            !username.trim() ||
             !fullName.trim() ||
+            !username.trim() ||
             !email.trim() ||
             !password.trim()
         ) {
@@ -49,14 +49,17 @@ export default function Register() {
             setLoading(true);
 
             const response = await api.post("/users", {
-                username: username.trim(),
                 fullName: fullName.trim(),
+                username: username.trim(),
                 email: email.trim(),
                 password: password,
                 role: "MEMBER"
             });
 
-            console.log("Registration response:", response.data);
+            console.log(
+                "Registration successful:",
+                response.data
+            );
 
             alert("Account created successfully!");
 
@@ -64,22 +67,27 @@ export default function Register() {
 
         } catch (error) {
 
-            console.error("Registration error:", error);
+            console.error(
+                "Registration error:",
+                error
+            );
 
             if (error?.response?.status === 403) {
 
                 alert(
-                    "Registration is currently restricted. Please contact the administrator."
+                    "Registration is restricted. Please contact the administrator."
                 );
 
             } else if (error?.response?.data?.message) {
 
-                alert(error.response.data.message);
+                alert(
+                    error.response.data.message
+                );
 
             } else {
 
                 alert(
-                    "Registration failed. Please check the details and try again."
+                    "Registration failed. Please try again."
                 );
             }
 
@@ -92,10 +100,9 @@ export default function Register() {
 
 
     return (
-
         <div className="tasktide-auth-page">
 
-            {/* CLEAN BACKGROUND */}
+            {/* SAME CLEAN BACKGROUND */}
             <div
                 className="tasktide-login-background"
                 style={{
@@ -104,149 +111,239 @@ export default function Register() {
                 }}
             />
 
-            {/* REGISTER PANEL */}
+
+            {/* REGISTER CONTAINER */}
+
             <div className="tasktide-login-panel tasktide-register-panel">
 
-                <form
-                    className="tasktide-real-login tasktide-real-register"
-                    onSubmit={handleRegister}
-                >
-
-                    {/* FULL NAME */}
-                    <div className="tasktide-field register-field register-name">
-
-                        <UserOutlined />
-
-                        <input
-                            type="text"
-                            aria-label="Full Name"
-                            placeholder="Full Name"
-                            value={fullName}
-                            onChange={(e) =>
-                                setFullName(e.target.value)
-                            }
-                            autoComplete="name"
-                        />
-
-                    </div>
+                <div className="tasktide-login-card">
 
 
-                    {/* USERNAME */}
-                    <div className="tasktide-field register-field register-username">
+                    {/* BRAND */}
 
-                        <UserOutlined />
+                    <div className="tasktide-card-brand">
 
-                        <input
-                            type="text"
-                            aria-label="Username"
-                            placeholder="Username"
-                            value={username}
-                            onChange={(e) =>
-                                setUsername(e.target.value)
-                            }
-                            autoComplete="username"
-                        />
+                        <div className="tasktide-card-logo">
+                            T
+                        </div>
+
+                        <div>
+
+                            <div className="tasktide-card-title">
+                                Task<span>Tide</span>
+                            </div>
+
+                            <div className="tasktide-card-subtitle">
+                                Agile Workflow Orchestrator
+                            </div>
+
+                        </div>
 
                     </div>
 
 
-                    {/* EMAIL */}
-                    <div className="tasktide-field register-field register-email">
+                    {/* HEADING */}
 
-                        <MailOutlined />
+                    <h1 className="tasktide-card-heading">
+                        Create Account
+                    </h1>
 
-                        <input
-                            type="email"
-                            aria-label="Email"
-                            placeholder="Email Address"
-                            value={email}
-                            onChange={(e) =>
-                                setEmail(e.target.value)
-                            }
-                            autoComplete="email"
-                        />
-
-                    </div>
+                    <p className="tasktide-card-description">
+                        Join your team and start managing workflows
+                    </p>
 
 
-                    {/* PASSWORD */}
-                    <div className="tasktide-field register-field register-password">
+                    {/* FORM */}
 
-                        <LockOutlined />
+                    <form onSubmit={handleRegister}>
 
-                        <input
-                            type={
-                                showPassword
-                                    ? "text"
-                                    : "password"
-                            }
-                            aria-label="Password"
-                            placeholder="Password"
-                            value={password}
-                            onChange={(e) =>
-                                setPassword(e.target.value)
-                            }
-                            autoComplete="new-password"
-                        />
+
+                        {/* FULL NAME */}
+
+                        <div className="tasktide-form-group">
+
+                            <label>
+                                Full Name
+                            </label>
+
+                            <div className="tasktide-field">
+
+                                <UserOutlined />
+
+                                <input
+                                    type="text"
+                                    aria-label="Full Name"
+                                    placeholder="Enter your full name"
+                                    value={fullName}
+                                    onChange={(e) =>
+                                        setFullName(
+                                            e.target.value
+                                        )
+                                    }
+                                    autoComplete="name"
+                                />
+
+                            </div>
+
+                        </div>
+
+
+                        {/* USERNAME */}
+
+                        <div className="tasktide-form-group">
+
+                            <label>
+                                Username
+                            </label>
+
+                            <div className="tasktide-field">
+
+                                <UserOutlined />
+
+                                <input
+                                    type="text"
+                                    aria-label="Username"
+                                    placeholder="Choose a username"
+                                    value={username}
+                                    onChange={(e) =>
+                                        setUsername(
+                                            e.target.value
+                                        )
+                                    }
+                                    autoComplete="username"
+                                />
+
+                            </div>
+
+                        </div>
+
+
+                        {/* EMAIL */}
+
+                        <div className="tasktide-form-group">
+
+                            <label>
+                                Email Address
+                            </label>
+
+                            <div className="tasktide-field">
+
+                                <MailOutlined />
+
+                                <input
+                                    type="email"
+                                    aria-label="Email Address"
+                                    placeholder="Enter your email"
+                                    value={email}
+                                    onChange={(e) =>
+                                        setEmail(
+                                            e.target.value
+                                        )
+                                    }
+                                    autoComplete="email"
+                                />
+
+                            </div>
+
+                        </div>
+
+
+                        {/* PASSWORD */}
+
+                        <div className="tasktide-form-group">
+
+                            <label>
+                                Password
+                            </label>
+
+                            <div className="tasktide-field">
+
+                                <LockOutlined />
+
+                                <input
+                                    type={
+                                        showPassword
+                                            ? "text"
+                                            : "password"
+                                    }
+                                    aria-label="Password"
+                                    placeholder="Create a password"
+                                    value={password}
+                                    onChange={(e) =>
+                                        setPassword(
+                                            e.target.value
+                                        )
+                                    }
+                                    autoComplete="new-password"
+                                />
+
+                                <button
+                                    type="button"
+                                    className="tasktide-eye"
+                                    onClick={() =>
+                                        setShowPassword(
+                                            (value) =>
+                                                !value
+                                        )
+                                    }
+                                    aria-label={
+                                        showPassword
+                                            ? "Hide password"
+                                            : "Show password"
+                                    }
+                                >
+
+                                    {showPassword ? (
+                                        <EyeInvisibleOutlined />
+                                    ) : (
+                                        <EyeOutlined />
+                                    )}
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        {/* REGISTER BUTTON */}
 
                         <button
-                            type="button"
-                            className="tasktide-eye"
-                            onClick={() =>
-                                setShowPassword(
-                                    (value) => !value
-                                )
-                            }
-                            aria-label={
-                                showPassword
-                                    ? "Hide password"
-                                    : "Show password"
-                            }
+                            type="submit"
+                            className="tasktide-login-button tasktide-create-button"
+                            disabled={loading}
                         >
-                            {showPassword ? (
-                                <EyeInvisibleOutlined />
-                            ) : (
-                                <EyeOutlined />
+
+                            <span>
+                                {loading
+                                    ? "Creating Account..."
+                                    : "Create Account"}
+                            </span>
+
+                            {!loading && (
+                                <ArrowRightOutlined />
                             )}
+
                         </button>
 
-                    </div>
 
+                        {/* LOGIN LINK */}
 
-                    {/* REGISTER BUTTON */}
-                    <button
-                        type="submit"
-                        className="tasktide-login-button tasktide-register-button"
-                        disabled={loading}
-                    >
+                        <div className="tasktide-register">
 
-                        <span>
-                            {loading
-                                ? "Creating account..."
-                                : "Create Account"}
-                        </span>
+                            <span>
+                                Already have an account?
+                            </span>
 
-                        {!loading && (
-                            <ArrowRightOutlined />
-                        )}
+                            <Link to="/login">
+                                Login
+                            </Link>
 
-                    </button>
+                        </div>
 
+                    </form>
 
-                    {/* LOGIN LINK */}
-                    <div className="tasktide-register register-login-link">
-
-                        <span>
-                            Already have an account?
-                        </span>
-
-                        <Link to="/login">
-                            Login
-                        </Link>
-
-                    </div>
-
-                </form>
+                </div>
 
             </div>
 

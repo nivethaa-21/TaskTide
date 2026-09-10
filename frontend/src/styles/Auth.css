@@ -627,3 +627,165 @@ body,
         font-size: 24px;
     }
 }
+/* =========================================================
+   TASKTIDE REGISTER PAGE
+   ========================================================= */
+
+.tasktide-register-panel {
+
+    /*
+       Register has one additional field,
+       so the card is slightly taller.
+    */
+
+    top: 5.5%;
+
+    right: 6.5%;
+
+    width: 390px;
+}
+
+
+/* Register card */
+
+.tasktide-register-panel .tasktide-login-card {
+
+    padding-top: 27px;
+
+    padding-bottom: 25px;
+}
+
+
+/* Smaller brand spacing */
+
+.tasktide-register-panel .tasktide-card-brand {
+
+    margin-bottom: 17px;
+}
+
+
+/* Register heading */
+
+.tasktide-register-panel .tasktide-card-heading {
+
+    font-size: 25px;
+}
+
+
+/* Register description */
+
+.tasktide-register-panel .tasktide-card-description {
+
+    margin-bottom: 18px;
+}
+
+
+/* Register form spacing */
+
+.tasktide-register-panel .tasktide-form-group {
+
+    margin-bottom: 12px;
+}
+
+
+/* Register input */
+
+.tasktide-register-panel .tasktide-field {
+
+    height: 43px;
+}
+
+
+/* Create account button */
+
+.tasktide-create-button {
+
+    margin-top: 4px;
+
+    height: 46px;
+}
+
+
+/* Login link */
+
+.tasktide-register-panel .tasktide-register {
+
+    margin-top: 15px;
+}
+
+
+/* =========================================================
+   REGISTER RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1200px) {
+
+    .tasktide-register-panel {
+
+        right: 4%;
+
+        width: 370px;
+    }
+}
+
+
+@media (max-width: 900px) {
+
+    .tasktide-register-panel {
+
+        right: 3%;
+
+        width: 350px;
+    }
+}
+
+
+@media (max-width: 700px) {
+
+    .tasktide-register-panel {
+
+        top: 50%;
+
+        right: 5%;
+
+        width: 90%;
+
+        max-width: 390px;
+
+        transform: translateY(-50%);
+    }
+
+    .tasktide-register-panel .tasktide-login-card {
+
+        max-height: 94vh;
+
+        overflow-y: auto;
+    }
+}
+
+
+@media (max-width: 500px) {
+
+    .tasktide-register-panel {
+
+        right: 4%;
+
+        width: 92%;
+    }
+
+    .tasktide-register-panel .tasktide-login-card {
+
+        padding: 23px 22px;
+    }
+
+    .tasktide-register-panel .tasktide-card-heading {
+
+        font-size: 23px;
+    }
+
+    .tasktide-register-panel .tasktide-field {
+
+        height: 42px;
+    }
+
+}
