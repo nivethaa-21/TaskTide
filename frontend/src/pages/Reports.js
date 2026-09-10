@@ -1,62 +1,41 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState
+} from "react";
 import {
-    Button,
-    DatePicker,
-    Select,
-    Spin,
-    Tag,
-    message
-} from "antd";
-import {
-    ArrowLeftOutlined,
+    BarChartOutlined,
     CheckCircleOutlined,
     ClockCircleOutlined,
-    FileDoneOutlined,
+    FlagOutlined,
     ProjectOutlined,
     ReloadOutlined,
     TeamOutlined
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
-import dayjs from "dayjs";
 
 import api from "../services/api";
 import "../styles/Reports.css";
 
-const STATUS_LIST = [
-    {
-        key: "TODO",
-        label: "To Do"
-    },
-    {
-        key: "IN_PROGRESS",
-        label: "In Progress"
-    },
-    {
-        key: "REVIEW",
-        label: "Review"
-    },
-    {
-        key: "DONE",
-        label: "Done"
-    }
+const STATUS_ORDER = [
+    "TODO",
+    "IN_PROGRESS",
+    "REVIEW",
+    "DONE"
 ];
 
-const PRIORITY_LIST = [
-    "LOW",
-    "MEDIUM",
-    "HIGH"
-];
+const STATUS_LABELS = {
+    TODO: "To Do",
+    IN_PROGRESS: "In Progress",
+    REVIEW: "Review",
+    DONE: "Done"
+};
 
 export default function Reports() {
-    const navigate = useNavigate();
-
     const [projects, setProjects] = useState([]);
     const [sprints, setSprints] = useState([]);
     const [tasks, setTasks] = useState([]);
     const [users, setUsers] = useState([]);
-
-    const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
 
     const [selectedProject, setSelectedProject] =
         useState("ALL");
@@ -65,21 +44,19 @@ export default function Reports() {
         useState("ALL");
 
     const [selectedMonth, setSelectedMonth] =
-        useState(dayjs());
+        useState("");
 
-    const loadReports = async (showRefresh = false) => {
-        if (showRefresh) {
-            setRefreshing(true);
-        } else {
-            setLoading(true);
-        }
+    const [loading, setLoading] = useState(true);
 
+    const loadReports = useCallback(async () => {
         try {
+            setLoading(true);
+
             const [
-                projectsResponse,
-                sprintsResponse,
-                tasksResponse,
-                usersResponse
+                projectResponse,
+                sprintResponse,
+                taskResponse,
+                userResponse
             ] = await Promise.all([
                 api.get("/projects"),
                 api.get("/sprints"),
@@ -88,90 +65,72 @@ export default function Reports() {
             ]);
 
             setProjects(
-                Array.isArray(projectsResponse.data)
-                    ? projectsResponse.data
+                Array.isArray(projectResponse.data)
+                    ? projectResponse.data
                     : []
             );
 
             setSprints(
-                Array.isArray(sprintsResponse.data)
-                    ? sprintsResponse.data
+                Array.isArray(sprintResponse.data)
+                    ? sprintResponse.data
                     : []
             );
 
             setTasks(
-                Array.isArray(tasksResponse.data)
-                    ? tasksResponse.data
+                Array.isArray(taskResponse.data)
+                    ? taskResponse.data
                     : []
             );
 
             setUsers(
-                Array.isArray(usersResponse.data)
-                    ? usersResponse.data
+                Array.isArray(userResponse.data)
+                    ? userResponse.data
                     : []
             );
         } catch (error) {
-            console.error(
-                "Failed to load reports:",
-                error
-            );
+            console.error("Reports loading error:", error);
 
-            if (error.response?.status === 403) {
-                message.error(
-                    "You do not have permission to view reports."
-                );
-            } else {
-                message.error(
-                    "Unable to load report data."
-                );
-            }
+            alert(
+                error?.response?.data?.message ||
+                "Unable to load reports."
+            );
         } finally {
             setLoading(false);
-            setRefreshing(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         loadReports();
-    }, []);
+    }, [loadReports]);
 
-    /*
-     * Filter tasks by project, sprint and month.
-     */
     const filteredTasks = useMemo(() => {
         return tasks.filter((task) => {
             const projectId =
-                task.sprint?.project?.id;
+                task?.sprint?.project?.id;
 
             const sprintId =
-                task.sprint?.id;
+                task?.sprint?.id;
 
-            const taskDate = task.dueDate
-                ? dayjs(task.dueDate)
-                : null;
-
-            const projectMatches =
+            const projectMatch =
                 selectedProject === "ALL" ||
-                String(projectId) ===
-                    String(selectedProject);
+                Number(projectId) ===
+                    Number(selectedProject);
 
-            const sprintMatches =
+            const sprintMatch =
                 selectedSprint === "ALL" ||
-                String(sprintId) ===
-                    String(selectedSprint);
+                Number(sprintId) ===
+                    Number(selectedSprint);
 
-            const monthMatches =
+            const monthMatch =
                 !selectedMonth ||
-                !taskDate ||
-                taskDate.isSame(
-                    selectedMonth,
-                    "month"
+                String(task?.dueDate || "").startsWith(
+                    selectedMonth
                 );
 
             return (
-                projectMatches &&
-                sprintMatches &&
-                monthMatches
+                projectMatch &&
+                sprintMatch &&
+                monthMatch
             );
         });
     }, [
@@ -181,616 +140,618 @@ export default function Reports() {
         selectedMonth
     ]);
 
-    /*
-     * Statistics.
-     */
-    const totalTasks = filteredTasks.length;
+    const statistics = useMemo(() => {
+        const total = filteredTasks.length;
 
-    const completedTasks =
-        filteredTasks.filter(
+        const done = filteredTasks.filter(
             (task) => task.status === "DONE"
         ).length;
 
-    const inProgressTasks =
-        filteredTasks.filter(
-            (task) =>
-                task.status === "IN_PROGRESS"
+        const inProgress = filteredTasks.filter(
+            (task) => task.status === "IN_PROGRESS"
         ).length;
 
-    const completionRate =
-        totalTasks === 0
-            ? 0
-            : Math.round(
-                  (completedTasks /
-                      totalTasks) *
-                      100
-              );
+        const review = filteredTasks.filter(
+            (task) => task.status === "REVIEW"
+        ).length;
 
-    /*
-     * Status percentages.
-     */
-    const getStatusPercentage = (count) => {
-        if (totalTasks === 0) {
-            return 0;
-        }
+        const todo = filteredTasks.filter(
+            (task) => task.status === "TODO"
+        ).length;
 
-        return Math.round(
-            (count / totalTasks) * 100
-        );
-    };
+        const high = filteredTasks.filter(
+            (task) => task.priority === "HIGH"
+        ).length;
 
-    /*
-     * Priority statistics.
-     */
-    const priorityStats = PRIORITY_LIST.map(
-        (priority) => ({
-            priority,
+        const medium = filteredTasks.filter(
+            (task) => task.priority === "MEDIUM"
+        ).length;
+
+        const low = filteredTasks.filter(
+            (task) => task.priority === "LOW"
+        ).length;
+
+        return {
+            total,
+            done,
+            inProgress,
+            review,
+            todo,
+            high,
+            medium,
+            low,
+            completion:
+                total === 0
+                    ? 0
+                    : Math.round(
+                          (done / total) * 100
+                      )
+        };
+    }, [filteredTasks]);
+
+    const statusData = useMemo(() => {
+        return STATUS_ORDER.map((status) => ({
+            key: status,
+            label: STATUS_LABELS[status],
             count: filteredTasks.filter(
-                (task) =>
-                    task.priority === priority
+                (task) => task.status === status
             ).length
-        })
-    );
+        }));
+    }, [filteredTasks]);
 
-    /*
-     * Project progress.
-     */
-    const projectStats = useMemo(() => {
+    const projectProgress = useMemo(() => {
         return projects
             .map((project) => {
                 const projectTasks =
                     filteredTasks.filter(
                         (task) =>
-                            String(
-                                task.sprint?.project
-                                    ?.id
-                            ) ===
-                            String(project.id)
+                            Number(
+                                task?.sprint?.project?.id
+                            ) === Number(project.id)
                     );
 
                 const completed =
                     projectTasks.filter(
                         (task) =>
-                            task.status ===
-                            "DONE"
+                            task.status === "DONE"
                     ).length;
-
-                const percentage =
-                    projectTasks.length === 0
-                        ? 0
-                        : Math.round(
-                              (completed /
-                                  projectTasks.length) *
-                                  100
-                          );
 
                 return {
                     ...project,
-                    taskCount:
-                        projectTasks.length,
+                    total: projectTasks.length,
                     completed,
-                    percentage
+                    percentage:
+                        projectTasks.length === 0
+                            ? 0
+                            : Math.round(
+                                  (completed /
+                                      projectTasks.length) *
+                                      100
+                              )
                 };
             })
             .filter(
-                (project) =>
-                    project.taskCount > 0
-            )
-            .sort(
-                (a, b) =>
-                    b.taskCount -
-                    a.taskCount
+                (project) => project.total > 0
             );
     }, [projects, filteredTasks]);
 
-    /*
-     * Sprint options depend on selected project.
-     */
-    const availableSprints = useMemo(() => {
-        if (selectedProject === "ALL") {
-            return sprints;
+    const sprintOverview = useMemo(() => {
+        return sprints
+            .map((sprint) => {
+                const sprintTasks =
+                    filteredTasks.filter(
+                        (task) =>
+                            Number(
+                                task?.sprint?.id
+                            ) === Number(sprint.id)
+                    );
+
+                const completed =
+                    sprintTasks.filter(
+                        (task) =>
+                            task.status === "DONE"
+                    ).length;
+
+                return {
+                    ...sprint,
+                    total: sprintTasks.length,
+                    completed,
+                    percentage:
+                        sprintTasks.length === 0
+                            ? 0
+                            : Math.round(
+                                  (completed /
+                                      sprintTasks.length) *
+                                      100
+                              )
+                };
+            })
+            .filter(
+                (sprint) => sprint.total > 0
+            );
+    }, [sprints, filteredTasks]);
+
+    const getBarHeight = (count) => {
+        if (statistics.total === 0) {
+            return 0;
         }
 
-        return sprints.filter(
-            (sprint) =>
-                String(
-                    sprint.project?.id
-                ) ===
-                String(selectedProject)
+        return Math.max(
+            8,
+            Math.round(
+                (count / statistics.total) * 150
+            )
         );
-    }, [sprints, selectedProject]);
-
-    /*
-     * Clear sprint when changing project.
-     */
-    const handleProjectChange = (value) => {
-        setSelectedProject(value);
-        setSelectedSprint("ALL");
     };
 
-    if (loading) {
+    const getProjectName = (task) => {
         return (
-            <div className="reports-loading">
-                <Spin size="large" />
-                <p>Preparing reports...</p>
-            </div>
+            task?.sprint?.project?.name ||
+            "Unknown project"
         );
-    }
+    };
+
+    const getAssignedName = (task) => {
+        return (
+            task?.assignedTo?.fullName ||
+            task?.assignedTo?.username ||
+            task?.assignedTo?.email ||
+            "Unassigned"
+        );
+    };
 
     return (
-        <div className="reports-page">
+        <div className="tasktide-reports-page">
 
             {/* HEADER */}
 
             <div className="reports-header">
 
-                <div className="reports-heading">
+                <div>
+                    <div className="reports-eyebrow">
+                        WORKSPACE INTELLIGENCE
+                    </div>
 
-                    <Button
-                        type="text"
-                        icon={
-                            <ArrowLeftOutlined />
-                        }
-                        className="reports-back-button"
-                        onClick={() =>
-                            navigate(
-                                "/dashboard"
-                            )
-                        }
-                    >
-                        Dashboard
-                    </Button>
-
-                    <span className="reports-eyebrow">
-                        WORKSPACE ANALYTICS
-                    </span>
-
-                    <h1>Reports</h1>
+                    <h1>
+                        Reports & Insights
+                    </h1>
 
                     <p>
-                        Understand delivery,
-                        workload and sprint
-                        progress at a glance.
+                        Understand delivery progress,
+                        workload and sprint performance
+                        from your live workspace data.
                     </p>
-
                 </div>
 
-                <Button
-                    icon={
-                        <ReloadOutlined />
-                    }
-                    loading={refreshing}
-                    onClick={() =>
-                        loadReports(true)
-                    }
-                    className="refresh-button"
+                <button
+                    className="reports-refresh-button"
+                    onClick={loadReports}
                 >
+                    <ReloadOutlined />
                     Refresh
-                </Button>
+                </button>
 
             </div>
+
 
             {/* FILTERS */}
 
-            <div className="reports-filters">
+            <section className="reports-filter-bar">
 
-                <div className="filter-item">
-                    <label>PROJECT</label>
+                <div className="filter-heading">
+                    <BarChartOutlined />
 
-                    <Select
+                    <div>
+                        <strong>
+                            Analyse workspace
+                        </strong>
+
+                        <span>
+                            Adjust the view using live project data.
+                        </span>
+                    </div>
+                </div>
+
+
+                <div className="report-filters">
+
+                    <select
                         value={selectedProject}
-                        onChange={
-                            handleProjectChange
-                        }
-                        options={[
-                            {
-                                value: "ALL",
-                                label:
-                                    "All projects"
-                            },
-                            ...projects.map(
-                                (project) => ({
-                                    value:
-                                        project.id,
-                                    label:
-                                        project.name
-                                })
-                            )
-                        ]}
-                    />
-                </div>
+                        onChange={(e) => {
+                            setSelectedProject(
+                                e.target.value
+                            );
+                            setSelectedSprint("ALL");
+                        }}
+                    >
+                        <option value="ALL">
+                            All Projects
+                        </option>
 
-                <div className="filter-item">
-                    <label>SPRINT</label>
+                        {projects.map((project) => (
+                            <option
+                                key={project.id}
+                                value={project.id}
+                            >
+                                {project.name}
+                            </option>
+                        ))}
+                    </select>
 
-                    <Select
+
+                    <select
                         value={selectedSprint}
-                        onChange={
-                            setSelectedSprint
-                        }
-                        options={[
-                            {
-                                value: "ALL",
-                                label:
-                                    "All sprints"
-                            },
-                            ...availableSprints.map(
-                                (sprint) => ({
-                                    value:
-                                        sprint.id,
-                                    label:
-                                        sprint.name
-                                })
+                        onChange={(e) =>
+                            setSelectedSprint(
+                                e.target.value
                             )
-                        ]}
-                    />
-                </div>
-
-                <div className="filter-item">
-                    <label>MONTH</label>
-
-                    <DatePicker
-                        picker="month"
-                        value={
-                            selectedMonth
                         }
-                        onChange={
-                            setSelectedMonth
+                    >
+                        <option value="ALL">
+                            All Sprints
+                        </option>
+
+                        {sprints
+                            .filter(
+                                (sprint) =>
+                                    selectedProject ===
+                                        "ALL" ||
+                                    Number(
+                                        sprint?.project?.id
+                                    ) ===
+                                        Number(
+                                            selectedProject
+                                        )
+                            )
+                            .map((sprint) => (
+                                <option
+                                    key={sprint.id}
+                                    value={sprint.id}
+                                >
+                                    {sprint.name}
+                                </option>
+                            ))}
+                    </select>
+
+
+                    <input
+                        type="month"
+                        value={selectedMonth}
+                        onChange={(e) =>
+                            setSelectedMonth(
+                                e.target.value
+                            )
                         }
-                        allowClear
                     />
-                </div>
-
-            </div>
-
-            {/* KPI CARDS */}
-
-            <div className="report-kpis">
-
-                <div className="report-kpi">
-
-                    <div className="kpi-icon">
-                        <FileDoneOutlined />
-                    </div>
-
-                    <div>
-                        <span>
-                            TOTAL TASKS
-                        </span>
-
-                        <strong>
-                            {totalTasks}
-                        </strong>
-                    </div>
 
                 </div>
 
-                <div className="report-kpi">
+            </section>
 
-                    <div className="kpi-icon">
-                        <CheckCircleOutlined />
+
+            {loading ? (
+                <div className="reports-loading">
+
+                    <div className="reports-loading-mark">
+                        T
                     </div>
 
-                    <div>
-                        <span>
-                            COMPLETED
-                        </span>
+                    <h2>
+                        Building report...
+                    </h2>
 
-                        <strong>
-                            {completedTasks}
-                        </strong>
-                    </div>
+                    <p>
+                        Analysing your workspace data
+                    </p>
 
                 </div>
+            ) : (
+                <>
 
-                <div className="report-kpi">
+                    {/* KPI ROW */}
 
-                    <div className="kpi-icon">
-                        <ClockCircleOutlined />
-                    </div>
+                    <section className="reports-kpi-grid">
 
-                    <div>
-                        <span>
-                            IN PROGRESS
-                        </span>
+                        <div className="report-kpi">
 
-                        <strong>
-                            {inProgressTasks}
-                        </strong>
-                    </div>
+                            <div className="kpi-icon">
+                                <BarChartOutlined />
+                            </div>
 
-                </div>
-
-                <div className="report-kpi">
-
-                    <div className="kpi-icon">
-                        <TeamOutlined />
-                    </div>
-
-                    <div>
-                        <span>
-                            TEAM MEMBERS
-                        </span>
-
-                        <strong>
-                            {users.length}
-                        </strong>
-                    </div>
-
-                </div>
-
-            </div>
-
-            {/* MAIN REPORT GRID */}
-
-            <div className="reports-grid">
-
-                {/* COMPLETION */}
-
-                <section className="report-card completion-card">
-
-                    <div className="report-card-heading">
-
-                        <div>
                             <span>
-                                DELIVERY
+                                TOTAL TASKS
                             </span>
 
-                            <h2>
-                                Completion rate
-                            </h2>
+                            <strong>
+                                {statistics.total}
+                            </strong>
+
+                            <small>
+                                Across current view
+                            </small>
+
                         </div>
 
-                        <strong className="completion-number">
-                            {completionRate}%
-                        </strong>
 
-                    </div>
+                        <div className="report-kpi">
 
-                    <div className="large-progress">
+                            <div className="kpi-icon">
+                                <CheckCircleOutlined />
+                            </div>
 
-                        <div
-                            className="large-progress-fill"
-                            style={{
-                                width: `${completionRate}%`
-                            }}
-                        />
-
-                    </div>
-
-                    <div className="completion-meta">
-
-                        <span>
-                            {completedTasks} of{" "}
-                            {totalTasks} tasks
-                            completed
-                        </span>
-
-                        <span>
-                            {totalTasks -
-                                completedTasks}{" "}
-                            remaining
-                        </span>
-
-                    </div>
-
-                </section>
-
-                {/* STATUS */}
-
-                <section className="report-card">
-
-                    <div className="report-card-heading">
-
-                        <div>
                             <span>
-                                WORKFLOW
+                                COMPLETED
                             </span>
 
-                            <h2>
-                                Task distribution
-                            </h2>
+                            <strong>
+                                {statistics.done}
+                            </strong>
+
+                            <small>
+                                {statistics.completion}% completion
+                            </small>
+
                         </div>
 
-                    </div>
 
-                    <div className="status-list">
+                        <div className="report-kpi">
 
-                        {STATUS_LIST.map(
-                            (status) => {
+                            <div className="kpi-icon">
+                                <ClockCircleOutlined />
+                            </div>
 
-                                const count =
-                                    filteredTasks.filter(
-                                        (task) =>
-                                            task.status ===
-                                            status.key
-                                    ).length;
+                            <span>
+                                IN PROGRESS
+                            </span>
 
-                                const percentage =
-                                    getStatusPercentage(
-                                        count
-                                    );
+                            <strong>
+                                {statistics.inProgress}
+                            </strong>
 
-                                return (
-                                    <div
-                                        className="status-row"
-                                        key={
-                                            status.key
-                                        }
-                                    >
+                            <small>
+                                Active work
+                            </small>
 
-                                        <div className="status-row-title">
+                        </div>
+
+
+                        <div className="report-kpi">
+
+                            <div className="kpi-icon">
+                                <FlagOutlined />
+                            </div>
+
+                            <span>
+                                HIGH PRIORITY
+                            </span>
+
+                            <strong>
+                                {statistics.high}
+                            </strong>
+
+                            <small>
+                                Requires attention
+                            </small>
+
+                        </div>
+
+                    </section>
+
+
+                    {/* MAIN ANALYTICS */}
+
+                    <section className="reports-main-grid">
+
+                        {/* STATUS */}
+
+                        <div className="report-panel status-panel">
+
+                            <div className="panel-heading">
+
+                                <div>
+                                    <span>
+                                        DELIVERY FLOW
+                                    </span>
+
+                                    <h2>
+                                        Work by status
+                                    </h2>
+                                </div>
+
+                                <strong>
+                                    {statistics.completion}%
+                                </strong>
+
+                            </div>
+
+
+                            <div className="status-chart">
+
+                                {statusData.map(
+                                    (item) => (
+                                        <div
+                                            className="status-bar-item"
+                                            key={item.key}
+                                        >
+
+                                            <div className="bar-value">
+                                                {item.count}
+                                            </div>
+
+                                            <div className="bar-track">
+
+                                                <div
+                                                    className={`status-bar ${item.key.toLowerCase()}`}
+                                                    style={{
+                                                        height: `${getBarHeight(
+                                                            item.count
+                                                        )}px`
+                                                    }}
+                                                />
+
+                                            </div>
 
                                             <span>
-                                                {
-                                                    status.label
-                                                }
+                                                {item.label}
                                             </span>
 
-                                            <strong>
-                                                {count}
-                                            </strong>
-
                                         </div>
+                                    )
+                                )}
 
-                                        <div className="status-bar">
+                            </div>
 
-                                            <div
-                                                className="status-bar-fill"
-                                                style={{
-                                                    width: `${percentage}%`
-                                                }}
-                                            />
-
-                                        </div>
-
-                                    </div>
-                                );
-                            }
-                        )}
-
-                    </div>
-
-                </section>
-
-            </div>
-
-            {/* PRIORITY + PROJECTS */}
-
-            <div className="reports-grid">
-
-                {/* PRIORITY */}
-
-                <section className="report-card">
-
-                    <div className="report-card-heading">
-
-                        <div>
-                            <span>
-                                PRIORITY
-                            </span>
-
-                            <h2>
-                                Task priority
-                            </h2>
                         </div>
 
-                    </div>
 
-                    <div className="priority-list">
+                        {/* PRIORITY */}
 
-                        {priorityStats.map(
-                            (item) => (
+                        <div className="report-panel priority-panel">
 
-                                <div
-                                    className="priority-row"
-                                    key={
-                                        item.priority
-                                    }
-                                >
+                            <div className="panel-heading">
 
-                                    <div className="priority-name">
+                                <div>
+                                    <span>
+                                        WORKLOAD
+                                    </span>
 
-                                        <span
-                                            className={`priority-dot priority-${item.priority.toLowerCase()}`}
-                                        />
+                                    <h2>
+                                        Priority mix
+                                    </h2>
+                                </div>
 
-                                        <span>
-                                            {
-                                                item.priority
-                                            }
-                                        </span>
+                                <FlagOutlined />
 
+                            </div>
+
+
+                            <div className="priority-list">
+
+                                <div className="priority-row">
+
+                                    <div>
+                                        <span className="priority-dot high-dot" />
+
+                                        <strong>
+                                            High
+                                        </strong>
                                     </div>
 
                                     <strong>
-                                        {
-                                            item.count
-                                        }
+                                        {statistics.high}
                                     </strong>
 
                                 </div>
 
-                            )
-                        )}
 
-                    </div>
+                                <div className="priority-row">
 
-                </section>
+                                    <div>
+                                        <span className="priority-dot medium-dot" />
 
-                {/* PROJECTS */}
+                                        <strong>
+                                            Medium
+                                        </strong>
+                                    </div>
 
-                <section className="report-card projects-report-card">
+                                    <strong>
+                                        {statistics.medium}
+                                    </strong>
 
-                    <div className="report-card-heading">
+                                </div>
 
-                        <div>
-                            <span>
-                                PROJECTS
-                            </span>
 
-                            <h2>
-                                Project progress
-                            </h2>
+                                <div className="priority-row">
+
+                                    <div>
+                                        <span className="priority-dot low-dot" />
+
+                                        <strong>
+                                            Low
+                                        </strong>
+                                    </div>
+
+                                    <strong>
+                                        {statistics.low}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            <div className="priority-total">
+
+                                <span>
+                                    Total prioritised work
+                                </span>
+
+                                <strong>
+                                    {statistics.high +
+                                        statistics.medium +
+                                        statistics.low}
+                                </strong>
+
+                            </div>
+
                         </div>
 
-                        <ProjectOutlined />
+                    </section>
 
-                    </div>
 
-                    {projectStats.length >
-                    0 ? (
+                    {/* PROJECT PROGRESS */}
 
-                        <div className="project-report-list">
+                    <section className="report-panel project-report-panel">
 
-                            {projectStats
-                                .slice(0, 5)
-                                .map(
-                                    (
-                                        project
-                                    ) => (
+                        <div className="panel-heading">
 
+                            <div>
+                                <span>
+                                    PROJECT LANDSCAPE
+                                </span>
+
+                                <h2>
+                                    Delivery progress
+                                </h2>
+                            </div>
+
+                            <ProjectOutlined />
+
+                        </div>
+
+
+                        {projectProgress.length === 0 ? (
+                            <div className="reports-empty">
+                                No project task data is available for this filter.
+                            </div>
+                        ) : (
+                            <div className="project-report-list">
+
+                                {projectProgress.map(
+                                    (project) => (
                                         <div
                                             className="project-report-row"
-                                            key={
-                                                project.id
-                                            }
+                                            key={project.id}
                                         >
 
-                                            <div className="project-report-info">
+                                            <div className="project-report-name">
 
-                                                <div>
+                                                <strong>
+                                                    {project.name}
+                                                </strong>
 
-                                                    <strong>
-                                                        {
-                                                            project.name
-                                                        }
-                                                    </strong>
-
-                                                    <span>
-                                                        {
-                                                            project.completed
-                                                        }{" "}
-                                                        /{" "}
-                                                        {
-                                                            project.taskCount
-                                                        }{" "}
-                                                        completed
-                                                    </span>
-
-                                                </div>
-
-                                                <b>
-                                                    {
-                                                        project.percentage
-                                                    }%
-                                                </b>
+                                                <span>
+                                                    {project.completed} of{" "}
+                                                    {project.total} tasks completed
+                                                </span>
 
                                             </div>
 
-                                            <div className="project-report-bar">
+
+                                            <div className="project-progress-track">
 
                                                 <div
+                                                    className="project-progress-fill"
                                                     style={{
                                                         width: `${project.percentage}%`
                                                     }}
@@ -798,203 +759,182 @@ export default function Reports() {
 
                                             </div>
 
-                                        </div>
 
+                                            <strong className="project-percentage">
+                                                {project.percentage}%
+                                            </strong>
+
+                                        </div>
                                     )
                                 )}
 
-                        </div>
+                            </div>
+                        )}
 
-                    ) : (
+                    </section>
 
-                        <div className="report-empty">
 
-                            <ProjectOutlined />
+                    {/* SPRINT OVERVIEW */}
 
-                            <p>
-                                No project task
-                                data available
-                            </p>
+                    <section className="reports-bottom-grid">
 
-                        </div>
+                        <div className="report-panel sprint-report-panel">
 
-                    )}
+                            <div className="panel-heading">
 
-                </section>
+                                <div>
+                                    <span>
+                                        SPRINT PERFORMANCE
+                                    </span>
 
-            </div>
+                                    <h2>
+                                        Sprint overview
+                                    </h2>
+                                </div>
 
-            {/* SPRINT SUMMARY */}
+                                <ClockCircleOutlined />
 
-            <section className="report-card sprint-report-card">
+                            </div>
 
-                <div className="report-card-heading">
 
-                    <div>
+                            {sprintOverview.length === 0 ? (
+                                <div className="reports-empty">
+                                    No sprint data is available.
+                                </div>
+                            ) : (
+                                <div className="sprint-report-list">
 
-                        <span>
-                            SPRINT OVERVIEW
-                        </span>
+                                    {sprintOverview.map(
+                                        (sprint) => (
+                                            <div
+                                                className="sprint-report-item"
+                                                key={sprint.id}
+                                            >
 
-                        <h2>
-                            Active sprint
-                            performance
-                        </h2>
+                                                <div className="sprint-report-top">
 
-                    </div>
+                                                    <strong>
+                                                        {sprint.name}
+                                                    </strong>
 
-                    <Tag className="report-count-tag">
-                        {availableSprints.length}{" "}
-                        sprints
-                    </Tag>
+                                                    <span>
+                                                        {sprint.percentage}%
+                                                    </span>
 
-                </div>
+                                                </div>
 
-                <div className="sprint-report-table">
+                                                <div className="sprint-mini-track">
 
-                    <div className="sprint-table-header">
+                                                    <div
+                                                        style={{
+                                                            width: `${sprint.percentage}%`
+                                                        }}
+                                                    />
 
-                        <span>
-                            SPRINT
-                        </span>
+                                                </div>
 
-                        <span>
-                            PROJECT
-                        </span>
+                                                <small>
+                                                    {sprint.completed} /{" "}
+                                                    {sprint.total} completed
+                                                </small>
 
-                        <span>
-                            DATES
-                        </span>
-
-                        <span>
-                            TASKS
-                        </span>
-
-                        <span>
-                            PROGRESS
-                        </span>
-
-                    </div>
-
-                    {availableSprints
-                        .slice(0, 6)
-                        .map((sprint) => {
-
-                            const sprintTasks =
-                                filteredTasks.filter(
-                                    (task) =>
-                                        String(
-                                            task.sprint
-                                                ?.id
-                                        ) ===
-                                        String(
-                                            sprint.id
+                                            </div>
                                         )
-                                );
+                                    )}
 
-                            const done =
-                                sprintTasks.filter(
-                                    (task) =>
-                                        task.status ===
-                                        "DONE"
-                                ).length;
+                                </div>
+                            )}
 
-                            const percentage =
-                                sprintTasks.length ===
-                                0
-                                    ? 0
-                                    : Math.round(
-                                          (done /
-                                              sprintTasks.length) *
-                                              100
-                                      );
+                        </div>
 
-                            return (
-                                <div
-                                    className="sprint-table-row"
-                                    key={
-                                        sprint.id
-                                    }
-                                >
 
+                        {/* WORKSPACE SNAPSHOT */}
+
+                        <div className="report-panel workspace-panel">
+
+                            <div className="panel-heading">
+
+                                <div>
+                                    <span>
+                                        WORKSPACE
+                                    </span>
+
+                                    <h2>
+                                        Current snapshot
+                                    </h2>
+                                </div>
+
+                                <TeamOutlined />
+
+                            </div>
+
+
+                            <div className="workspace-stats">
+
+                                <div>
                                     <strong>
-                                        {
-                                            sprint.name
-                                        }
+                                        {projects.length}
                                     </strong>
 
                                     <span>
-                                        {sprint
-                                            .project
-                                            ?.name ||
-                                            "Project"}
+                                        Projects
                                     </span>
-
-                                    <span>
-                                        {sprint.startDate
-                                            ? dayjs(
-                                                  sprint.startDate
-                                              ).format(
-                                                  "DD MMM"
-                                              )
-                                            : "-"}{" "}
-                                        →{" "}
-                                        {sprint.endDate
-                                            ? dayjs(
-                                                  sprint.endDate
-                                              ).format(
-                                                  "DD MMM YYYY"
-                                              )
-                                            : "-"}
-                                    </span>
-
-                                    <span>
-                                        {
-                                            sprintTasks.length
-                                        }
-                                    </span>
-
-                                    <div className="sprint-progress-cell">
-
-                                        <div className="mini-progress">
-
-                                            <div
-                                                style={{
-                                                    width: `${percentage}%`
-                                                }}
-                                            />
-
-                                        </div>
-
-                                        <b>
-                                            {
-                                                percentage
-                                            }%
-                                        </b>
-
-                                    </div>
-
                                 </div>
-                            );
-                        })}
 
-                    {availableSprints.length ===
-                        0 && (
 
-                        <div className="report-empty">
+                                <div>
+                                    <strong>
+                                        {sprints.length}
+                                    </strong>
 
-                            <p>
-                                No sprint data
-                                available.
-                            </p>
+                                    <span>
+                                        Sprints
+                                    </span>
+                                </div>
+
+
+                                <div>
+                                    <strong>
+                                        {users.length}
+                                    </strong>
+
+                                    <span>
+                                        Members
+                                    </span>
+                                </div>
+
+
+                                <div>
+                                    <strong>
+                                        {tasks.length}
+                                    </strong>
+
+                                    <span>
+                                        Total tasks
+                                    </span>
+                                </div>
+
+                            </div>
+
+
+                            <div className="workspace-note">
+
+                                <CheckCircleOutlined />
+
+                                <p>
+                                    Report values are calculated
+                                    directly from your current
+                                    backend workspace data.
+                                </p>
+
+                            </div>
 
                         </div>
 
-                    )}
+                    </section>
 
-                </div>
-
-            </section>
+                </>
+            )}
 
         </div>
     );
