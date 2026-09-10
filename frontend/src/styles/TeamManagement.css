@@ -1,3 +1,7 @@
+/* =========================================================
+   TEAM PAGE
+========================================================= */
+
 .team-page {
     width: 100%;
     max-width: 1180px;
@@ -8,175 +12,214 @@
 }
 
 
-/* =========================
+/* =========================================================
    HEADER
-========================= */
+========================================================= */
 
-.team-header {
+.team-page-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     gap: 30px;
+
     padding-bottom: 26px;
+
     border-bottom: 1px solid #dfccd4;
 }
 
 .team-eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     color: #8b526d;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.16em;
 }
 
-.team-header h1 {
+.team-page-header h1 {
     margin: 9px 0 7px;
+
     color: #35162f;
+
     font-size: 34px;
     line-height: 1;
     font-weight: 700;
+
     letter-spacing: -0.04em;
 }
 
-.team-header p {
+.team-page-header p {
     margin: 0;
+
     color: #806a75;
+
     font-size: 13px;
 }
 
 .team-create-button {
-    height: 42px;
-    padding: 0 19px;
+    height: 42px !important;
+
+    padding: 0 19px !important;
+
     border: none !important;
-    border-radius: 8px;
+    border-radius: 8px !important;
+
     background: #633653 !important;
-    color: #fff !important;
+
+    color: #ffffff !important;
+
     box-shadow: none !important;
+
     font-weight: 700;
 }
 
+.team-create-button:hover {
+    background: #4f2942 !important;
+}
 
-/* =========================
+
+/* =========================================================
    TOOLBAR
-========================= */
+========================================================= */
 
 .team-toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     gap: 15px;
+
     padding: 20px 0;
 }
 
 .team-search {
-    width: 330px;
+    width: 330px !important;
     height: 39px;
+
     border-radius: 7px !important;
+
     border-color: #d9c5ce !important;
+
     background: #fffaf8 !important;
 }
 
-.team-toolbar .ant-btn {
+.team-search:focus,
+.team-search:hover {
+    border-color: #9b657f !important;
+    box-shadow: none !important;
+}
+
+.team-toolbar > .ant-btn {
     height: 39px;
+
     border-radius: 7px;
+
     border-color: #d9c5ce;
+
     background: #fffaf8;
+
     color: #633653;
+
     font-weight: 600;
 }
 
+.team-toolbar > .ant-btn:hover {
+    border-color: #9b657f !important;
+    color: #633653 !important;
+}
 
-/* =========================
+
+/* =========================================================
    TEAM LIST
-========================= */
+========================================================= */
 
 .team-grid {
     display: flex;
     flex-direction: column;
+
     width: 100%;
+
     border-top: 1px solid #dfccd4;
 }
 
 
-/* =========================
+/* =========================================================
    TEAM ROW
-========================= */
+========================================================= */
 
 .team-card {
     display: grid;
-    grid-template-columns: 55px minmax(0, 1fr) 100px;
-    grid-template-rows: auto auto;
-    column-gap: 20px;
+
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+
     align-items: center;
 
+    column-gap: 18px;
+
     width: 100%;
+
     min-height: 112px;
+
     padding: 18px 12px;
 
     box-sizing: border-box;
 
-    background: transparent;
-    border: none;
     border-bottom: 1px solid #dfccd4;
-    border-radius: 0;
 
-    box-shadow: none;
+    background: transparent;
 
-    transition: background 0.18s ease;
+    transition:
+        background 0.18s ease,
+        padding-left 0.18s ease;
 }
 
 .team-card:hover {
     background: #fbf2ef;
+
+    padding-left: 18px;
 }
 
 
-/* =========================
+/* =========================================================
    NUMBER
-========================= */
-
-.team-card-top {
-    display: contents;
-}
+========================================================= */
 
 .team-number {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-
     color: #b18a9b;
+
     font-size: 12px;
+
     font-weight: 800;
+
     letter-spacing: 0.1em;
 }
 
 
-/* =========================
-   TEAM DETAILS
-========================= */
+/* =========================================================
+   TEAM IDENTITY
+========================================================= */
 
 .team-identity {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-
     display: flex;
+
     align-items: center;
+
     gap: 15px;
 
-    margin: 0;
     min-width: 0;
 }
 
 .team-icon {
     width: 45px;
     height: 45px;
+
     flex: 0 0 45px;
 
     display: grid;
     place-items: center;
 
     border-radius: 10px;
+
     background: #ead8df;
+
     color: #633653;
 
     font-size: 19px;
@@ -186,8 +229,11 @@
     margin: 0 0 6px;
 
     color: #35162f;
+
     font-size: 17px;
+
     font-weight: 700;
+
     letter-spacing: -0.015em;
 }
 
@@ -197,115 +243,127 @@
     max-width: 620px;
 
     color: #806a75;
+
     font-size: 12px;
+
     line-height: 1.5;
 }
 
 
-/* =========================
+/* =========================================================
    ACTIONS
-========================= */
+========================================================= */
 
 .team-card-actions {
-    grid-column: 3;
-    grid-row: 1;
-
     display: flex;
+
+    align-items: center;
+
     justify-content: flex-end;
-    gap: 5px;
 
-    opacity: 0.65;
+    gap: 4px;
 }
 
-.team-card:hover .team-card-actions {
-    opacity: 1;
-}
+.team-card-actions .ant-btn {
+    height: 34px;
 
-.team-card-actions button {
-    width: 32px;
-    height: 32px;
-
-    display: grid;
-    place-items: center;
-
-    border: 1px solid transparent;
     border-radius: 7px;
 
-    background: transparent;
     color: #806274;
 
-    cursor: pointer;
+    font-weight: 600;
 }
 
-.team-card-actions button:hover {
-    background: #f0dfe5;
-    color: #633653;
-    border-color: #ddc5cf;
+.team-card-actions .ant-btn:hover {
+    background: #f0dfe5 !important;
+
+    color: #633653 !important;
 }
 
-
-/* =========================
-   HIDE OLD FOOTER
-========================= */
-
-.team-card-footer {
-    display: none;
+.team-card-actions .ant-btn-dangerous:hover {
+    color: #9c405d !important;
 }
 
 
-/* =========================
+/* =========================================================
    LOADING
-========================= */
+========================================================= */
 
 .team-loading {
     min-height: 260px;
 
     display: flex;
+
     flex-direction: column;
+
     justify-content: center;
+
     align-items: center;
 
     gap: 13px;
 
     color: #806a75;
+
     font-size: 13px;
 }
 
+.team-loading.small {
+    min-height: 180px;
+}
 
-/* =========================
+
+/* =========================================================
    EMPTY
-========================= */
+========================================================= */
 
 .team-empty {
     min-height: 280px;
 
     display: flex;
+
     flex-direction: column;
+
     justify-content: center;
+
     align-items: center;
 
-    gap: 12px;
+    gap: 14px;
 
     border: 1px dashed #d8c3cd;
+
     border-radius: 10px;
 
     background: #fffaf8;
+
+    color: #806a75;
+
+    font-size: 13px;
+}
+
+.team-empty .anticon {
+    color: #8b526d;
+
+    font-size: 30px;
 }
 
 .team-empty .ant-btn {
     border-radius: 7px;
+
     background: #633653;
+
     border-color: #633653;
 }
 
 
-/* =========================
-   FORM
-========================= */
+/* =========================================================
+   CREATE / EDIT FORM
+========================================================= */
 
 .team-form {
     display: flex;
+
     flex-direction: column;
+
     gap: 8px;
 }
 
@@ -313,64 +371,278 @@
     margin-top: 8px;
 
     color: #5b3b4e;
+
     font-size: 12px;
+
     font-weight: 700;
 }
 
 .team-form .ant-input,
 .team-form textarea {
     border-color: #d9c5ce !important;
+
     border-radius: 7px !important;
+
+    background: #fffaf8;
+
+    color: #35162f;
+}
+
+.team-form .ant-input:focus,
+.team-form textarea:focus {
+    border-color: #9b657f !important;
+
+    box-shadow: none !important;
+}
+
+
+/* =========================================================
+   PEOPLE MODAL
+========================================================= */
+
+.people-modal .ant-modal-content {
+    border-radius: 14px;
+
+    overflow: hidden;
+
     background: #fffaf8;
 }
 
+.people-modal .ant-modal-header {
+    background: #fffaf8;
 
-/* =========================
-   RESPONSIVE
-========================= */
+    border-bottom: 1px solid #ead8df;
+}
 
-@media (max-width: 1100px) {
+.people-modal .ant-modal-title {
+    color: #35162f;
 
-    .team-page {
-        max-width: 100%;
-        padding-left: 32px;
-        padding-right: 32px;
-    }
+    font-weight: 700;
 }
 
 
-@media (max-width: 800px) {
+/* =========================================================
+   ADD MEMBER SECTION
+========================================================= */
+
+.member-add-section {
+    padding: 4px 0 22px;
+
+    border-bottom: 1px solid #ead8df;
+}
+
+.member-add-title {
+    margin-bottom: 10px;
+
+    color: #633653;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.12em;
+
+    text-transform: uppercase;
+}
+
+.member-add-row {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.member-user-select {
+    flex: 1;
+}
+
+.member-role-select {
+    width: 135px;
+}
+
+.member-add-button {
+    height: 40px;
+
+    border-radius: 7px !important;
+
+    border-color: #633653 !important;
+
+    background: #633653 !important;
+
+    font-weight: 700;
+}
+
+.member-add-button:hover {
+    background: #4f2942 !important;
+}
+
+
+/* =========================================================
+   PEOPLE SECTION
+========================================================= */
+
+.team-people-section {
+    padding-top: 20px;
+}
+
+.people-heading {
+    margin-bottom: 10px;
+
+    color: #8b526d;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.13em;
+}
+
+.member-heading {
+    margin-top: 24px;
+}
+
+.people-empty {
+    padding: 14px 16px;
+
+    border: 1px dashed #dfccd4;
+
+    border-radius: 8px;
+
+    background: #fffaf8;
+
+    color: #947b86;
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   PERSON ROW
+========================================================= */
+
+.person-row {
+    display: flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+    min-height: 52px;
+
+    padding: 7px 8px;
+
+    margin-bottom: 6px;
+
+    border: 1px solid #ead8df;
+
+    border-radius: 9px;
+
+    background: #ffffff;
+}
+
+.person-avatar {
+    width: 34px;
+    height: 34px;
+
+    flex: 0 0 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: #ead8df;
+
+    color: #633653;
+
+    font-size: 13px;
+
+    font-weight: 800;
+}
+
+.person-name {
+    flex: 1;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    color: #35162f;
+
+    font-size: 13px;
+
+    font-weight: 650;
+}
+
+.person-row .ant-tag {
+    margin: 0;
+
+    border-radius: 5px;
+
+    border-color: #d9c5ce;
+
+    background: #f5e9ed;
+
+    color: #633653;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.05em;
+}
+
+.person-row .ant-btn {
+    width: 32px;
+    height: 32px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 6px;
+}
+
+.person-row .ant-btn:hover {
+    background: #f5e3e8 !important;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
 
     .team-page {
-        padding-left: 24px;
-        padding-right: 24px;
+        padding-left: 28px;
+        padding-right: 28px;
     }
 
     .team-card {
-        grid-template-columns: 42px minmax(0, 1fr) 80px;
-        column-gap: 12px;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
     }
 
-    .team-icon {
-        width: 40px;
-        height: 40px;
-        flex-basis: 40px;
-    }
-
-    .team-identity {
-        gap: 11px;
+    .team-card-actions .ant-btn {
+        padding-left: 7px;
+        padding-right: 7px;
     }
 }
 
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
 
     .team-page {
-        padding: 20px 18px 30px;
+        padding: 22px 20px 30px;
     }
 
-    .team-header {
+    .team-page-header {
         align-items: flex-start;
+
         flex-direction: column;
     }
 
@@ -380,28 +652,64 @@
 
     .team-toolbar {
         align-items: stretch;
+
         flex-direction: column;
     }
 
     .team-search {
-        width: 100%;
+        width: 100% !important;
     }
 
     .team-card {
-        grid-template-columns: 30px minmax(0, 1fr) auto;
-        min-height: 95px;
-        padding: 15px 4px;
+        grid-template-columns: 30px minmax(0, 1fr);
+
+        row-gap: 12px;
+
+        padding: 16px 4px;
     }
 
     .team-card-actions {
-        opacity: 1;
+        grid-column: 2;
+
+        justify-content: flex-start;
+    }
+
+    .member-add-row {
+        flex-wrap: wrap;
+    }
+
+    .member-user-select {
+        width: 100%;
+
+        flex: none;
+    }
+
+    .member-role-select {
+        flex: 1;
+    }
+
+    .member-add-button {
+        flex: 0 0 auto;
+    }
+}
+
+
+@media (max-width: 480px) {
+
+    .team-page {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .team-page-header h1 {
+        font-size: 29px;
     }
 
     .team-icon {
-        width: 36px;
-        height: 36px;
-        flex-basis: 36px;
-        font-size: 16px;
+        width: 40px;
+        height: 40px;
+
+        flex-basis: 40px;
     }
 
     .team-identity {
@@ -414,5 +722,18 @@
 
     .team-identity p {
         font-size: 11px;
+    }
+
+    .team-card-actions .ant-btn {
+        font-size: 11px;
+    }
+
+    .member-role-select {
+        width: 100%;
+        flex: none;
+    }
+
+    .member-add-button {
+        width: 100%;
     }
 }
