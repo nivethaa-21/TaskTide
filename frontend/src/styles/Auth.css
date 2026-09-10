@@ -1,5 +1,5 @@
 /* =====================================================
-   TASKTIDE LOGIN
+   TASKTIDE LOGIN PAGE
    ===================================================== */
 
 * {
@@ -17,10 +17,8 @@ body,
 
 .tasktide-auth-page {
     position: relative;
-
     width: 100%;
     height: 100vh;
-
     overflow: hidden;
 
     background: #f4eee8;
@@ -34,46 +32,43 @@ body,
 
 
 /* =====================================================
-   BACKGROUND
+   BACKGROUND IMAGE
    ===================================================== */
 
 .tasktide-login-background {
     position: absolute;
-
     inset: 0;
 
     width: 100%;
     height: 100%;
 
     background-repeat: no-repeat;
-
-    /*
-       Show the complete generated image.
-    */
-    background-size: 100% 100%;
-
     background-position: center center;
+
+    /* Keep the complete generated image visible */
+    background-size: 100% 100%;
 
     z-index: 1;
 }
 
 
 /* =====================================================
-   LOGIN PANEL
-
-   Based on the position of the panel in the NEW image.
+   LOGIN PANEL POSITION
    ===================================================== */
 
 .tasktide-login-panel {
     position: absolute;
 
-    z-index: 5;
+    z-index: 10;
 
-    top: 16.0%;
+    /*
+       Right-side login panel from the generated image
+    */
+    top: 16%;
     right: 7.5%;
 
-    width: 33.0%;
-    height: 73.0%;
+    width: 33%;
+    height: 73%;
 }
 
 
@@ -102,17 +97,14 @@ body,
     left: 8.5%;
 
     width: 83%;
-
     height: 9.5%;
 
     display: flex;
-
     align-items: center;
 
     padding: 0 18px;
 
     border: 1px solid rgba(61, 38, 53, 0.18);
-
     border-radius: 40px;
 
     background: rgba(255, 250, 247, 0.97);
@@ -120,30 +112,38 @@ body,
     box-shadow:
         inset 0 1px 2px rgba(61, 38, 53, 0.03);
 
-    z-index: 10;
+    z-index: 20;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 
 /* =====================================================
-   EMAIL
+   USERNAME / EMAIL
+
+   Moved downward to match the new image.
    ===================================================== */
 
 .tasktide-email {
-    top: 36.8%;
+    top: 39.5%;
 }
 
 
 /* =====================================================
    PASSWORD
+
+   Moved downward to match the new image.
    ===================================================== */
 
 .tasktide-password {
-    top: 48.0%;
+    top: 51.3%;
 }
 
 
 /* =====================================================
-   ICON
+   INPUT ICONS
    ===================================================== */
 
 .tasktide-field > svg {
@@ -185,15 +185,19 @@ body,
         sans-serif;
 
     font-size: 14px;
-
     font-weight: 500;
 }
 
 
 .tasktide-field input::placeholder {
     color: #8b7d84;
-
     opacity: 1;
+}
+
+
+.tasktide-field input:focus {
+    border: none;
+    outline: none;
 }
 
 
@@ -206,7 +210,7 @@ body,
 
 
 /* =====================================================
-   PASSWORD EYE
+   PASSWORD EYE BUTTON
    ===================================================== */
 
 .tasktide-eye {
@@ -214,7 +218,6 @@ body,
     height: 32px;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
@@ -232,33 +235,37 @@ body,
 }
 
 
+.tasktide-eye:hover {
+    color: #9b526f;
+}
+
+
 /* =====================================================
-   REMEMBER / FORGOT
+   REMEMBER ME + FORGOT PASSWORD
    ===================================================== */
 
 .tasktide-options {
     position: absolute;
 
-    z-index: 10;
+    z-index: 20;
 
-    top: 59.8%;
+    top: 63%;
 
     left: 8.5%;
     right: 8.5%;
 
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
 }
 
 
-/* REMEMBER */
+/* =====================================================
+   REMEMBER ME
+   ===================================================== */
 
 .tasktide-options label {
     display: flex;
-
     align-items: center;
 
     gap: 8px;
@@ -283,7 +290,9 @@ body,
 }
 
 
-/* FORGOT */
+/* =====================================================
+   FORGOT PASSWORD
+   ===================================================== */
 
 .tasktide-options > button {
     padding: 0;
@@ -295,7 +304,6 @@ body,
     color: #b34f78;
 
     font-size: 12px;
-
     font-weight: 600;
 
     cursor: pointer;
@@ -314,25 +322,22 @@ body,
 .tasktide-login-button {
     position: absolute;
 
-    z-index: 10;
+    z-index: 20;
 
-    top: 70.2%;
+    top: 70.7%;
 
     left: 8.5%;
 
     width: 83%;
-
     height: 9.5%;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
     gap: 10px;
 
     border: none;
-
     border-radius: 40px;
 
     background:
@@ -351,7 +356,6 @@ body,
         sans-serif;
 
     font-size: 14px;
-
     font-weight: 700;
 
     cursor: pointer;
@@ -394,15 +398,14 @@ body,
 .tasktide-register {
     position: absolute;
 
-    z-index: 10;
+    z-index: 20;
 
-    top: 89.5%;
+    top: 90.3%;
 
     left: 0;
     right: 0;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
@@ -456,7 +459,6 @@ body,
 
     .tasktide-login-background {
         background-size: cover;
-
         background-position: 60% center;
     }
 
