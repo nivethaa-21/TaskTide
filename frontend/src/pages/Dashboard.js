@@ -3,7 +3,6 @@ import {
     ArrowRightOutlined,
     CheckCircleOutlined,
     ClockCircleOutlined,
-    ProjectOutlined,
     TeamOutlined,
     ThunderboltOutlined,
     CalendarOutlined,
