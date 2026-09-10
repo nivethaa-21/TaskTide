@@ -80,7 +80,7 @@ export default function Login() {
     return (
         <div className="tasktide-auth-page">
 
-            {/* Generated visual background */}
+            {/* COMPLETE GENERATED LOGIN IMAGE */}
             <div
                 className="tasktide-login-background"
                 style={{
@@ -89,7 +89,7 @@ export default function Login() {
                 }}
             />
 
-            {/* Functional layer */}
+            {/* INVISIBLE FUNCTIONAL CONTROLS */}
             <div className="tasktide-login-overlay">
 
                 <form
@@ -102,6 +102,7 @@ export default function Login() {
                         className="tasktide-real-email"
                         type="text"
                         aria-label="Username or Email"
+                        placeholder=""
                         value={email}
                         onChange={(event) =>
                             setEmail(event.target.value)
@@ -114,6 +115,7 @@ export default function Login() {
                         className="tasktide-real-password"
                         type="password"
                         aria-label="Password"
+                        placeholder=""
                         value={password}
                         onChange={(event) =>
                             setPassword(event.target.value)
@@ -136,38 +138,30 @@ export default function Login() {
                     <button
                         type="button"
                         className="tasktide-real-forgot"
+                        aria-label="Forgot password"
                         onClick={() =>
                             alert(
                                 "Password reset is not available yet."
                             )
                         }
-                        aria-label="Forgot password"
-                    >
-                        Forgot password?
-                    </button>
+                    />
 
-                    {/* LOGIN BUTTON
-                        The actual visible button is already
-                        part of the generated background. */}
+                    {/* LOGIN */}
                     <button
                         type="submit"
                         className="tasktide-real-submit"
-                        disabled={loading}
                         aria-label="Login"
+                        disabled={loading}
                     >
                         {loading ? "Signing in..." : "Login"}
                     </button>
 
-                    {/* REGISTER LINK
-                        Small transparent clickable area over
-                        the Register text in the image. */}
+                    {/* REGISTER */}
                     <Link
                         to="/register"
                         className="tasktide-real-register"
                         aria-label="Register"
-                    >
-                        Register
-                    </Link>
+                    />
 
                 </form>
 
