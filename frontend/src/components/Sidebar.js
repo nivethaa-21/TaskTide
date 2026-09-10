@@ -1,57 +1,104 @@
 import React from "react";
-
+import { useLocation, useNavigate } from "react-router-dom";
 import {
-    AppstoreOutlined,
+    DashboardOutlined,
     ProjectOutlined,
     TeamOutlined,
     BarChartOutlined,
     SafetyOutlined,
-    SettingOutlined
+    SettingOutlined,
+    ThunderboltOutlined
 } from "@ant-design/icons";
 
-import { useLocation, useNavigate } from "react-router-dom";
-
+import "../styles/Layout.css";
 
 export default function Sidebar() {
 
-    const location = useLocation();
     const navigate = useNavigate();
+    const location = useLocation();
+
+    /* =====================================================
+       GET LOGGED-IN USER
+       ===================================================== */
+
+    const storedUser = localStorage.getItem("user");
+
+    let currentUser = null;
+
+    try {
+        currentUser = storedUser
+            ? JSON.parse(storedUser)
+            : null;
+    } catch (error) {
+        currentUser = null;
+    }
+
+    const role = String(
+        currentUser?.role || "MEMBER"
+    )
+        .replace("ROLE_", "")
+        .toUpperCase();
 
 
-    const navigationItems = [
+    /* =====================================================
+       ROLE BASED MENU
+       ===================================================== */
+
+    const menuItems = [
 
         {
-            key: "/dashboard",
             label: "Dashboard",
-            icon: <AppstoreOutlined />
+            path: "/dashboard",
+            icon: <DashboardOutlined />,
+            roles: ["ADMIN", "MANAGER", "MEMBER"]
         },
 
         {
-            key: "/projects",
             label: "Projects",
-            icon: <ProjectOutlined />
+            path: "/projects",
+            icon: <ProjectOutlined />,
+            roles: ["ADMIN", "MANAGER", "MEMBER"]
         },
 
         {
-            key: "/teams",
+            label: "Sprint Board",
+            path: "/board",
+            icon: <ThunderboltOutlined />,
+            roles: ["MANAGER", "MEMBER"]
+        },
+
+        {
             label: "Teams",
-            icon: <TeamOutlined />
+            path: "/teams",
+            icon: <TeamOutlined />,
+            roles: ["ADMIN", "MANAGER"]
         },
 
         {
-            key: "/reports",
             label: "Reports",
-            icon: <BarChartOutlined />
+            path: "/reports",
+            icon: <BarChartOutlined />,
+            roles: ["ADMIN", "MANAGER"]
         },
 
         {
-            key: "/admin",
             label: "Administration",
-            icon: <SafetyOutlined />
+            path: "/admin",
+            icon: <SafetyOutlined />,
+            roles: ["ADMIN"]
         }
 
     ];
 
+
+    const visibleItems = menuItems.filter(
+        item => item.roles.includes(role)
+    );
+
+
+    /* =====================================================
+       ACTIVE MENU
+       ===================================================== */
 
     const isActive = (path) => {
 
@@ -59,64 +106,69 @@ export default function Sidebar() {
             return location.pathname === "/dashboard";
         }
 
-        return (
-            location.pathname === path ||
-            location.pathname.startsWith(`${path}/`)
-        );
+        if (path === "/board") {
+            return location.pathname.startsWith("/board");
+        }
 
+        return location.pathname.startsWith(path);
     };
 
 
+    /* =====================================================
+       NAVIGATION
+       ===================================================== */
+
+    const handleNavigation = (path) => {
+
+        /*
+         * /board needs a project id.
+         * Therefore the sidebar only navigates to the
+         * project page from here. The actual board is opened
+         * from a selected project.
+         */
+
+        if (path === "/board") {
+            navigate("/projects");
+            return;
+        }
+
+        navigate(path);
+    };
+
+
+    /* =====================================================
+       RENDER
+       ===================================================== */
+
     return (
 
-        <aside className="tasktide-rail">
+        <aside className="workspace-sidebar">
 
+            <div className="sidebar-menu">
 
-            {/* =================================================
-               TOP LOGO
-               ================================================= */}
-
-            <div className="tasktide-rail-top">
-
-                <button
-                    className="tasktide-rail-logo"
-                    onClick={() => navigate("/dashboard")}
-                    title="TaskTide"
-                >
-                    T
-                </button>
-
-            </div>
-
-
-            {/* =================================================
-               MAIN NAVIGATION
-               ================================================= */}
-
-            <nav className="tasktide-rail-navigation">
-
-                {navigationItems.map((item) => (
+                {visibleItems.map(item => (
 
                     <button
-                        key={item.key}
+                        key={item.label}
+                        type="button"
                         className={
-                            `tasktide-rail-item ${
-                                isActive(item.key)
+                            `sidebar-item ${
+                                isActive(item.path)
                                     ? "active"
                                     : ""
                             }`
                         }
                         onClick={() =>
-                            navigate(item.key)
+                            handleNavigation(item.path)
                         }
                         title={item.label}
                     >
 
-                        <span className="tasktide-rail-icon">
+                        <span className="sidebar-icon">
                             {item.icon}
                         </span>
 
-                        <span className="tasktide-rail-tooltip">
+                        <span className="sidebar-label">
                             {item.label}
                         </span>
 
@@ -124,33 +176,32 @@ export default function Sidebar() {
 
                 ))}
 
-            </nav>
+            </div>
 
 
             {/* =================================================
-               BOTTOM
+               ROLE INDICATOR
                ================================================= */}
 
-            <div className="tasktide-rail-bottom">
+            <div className="sidebar-bottom">
 
-                <button
-                    className="tasktide-rail-item"
-                    title="Workspace settings"
+                <div
+                    className="sidebar-settings"
+                    title={`${role} workspace`}
                 >
 
-                    <span className="tasktide-rail-icon">
+                    {role === "ADMIN" ? (
+                        <SafetyOutlined />
+                    ) : role === "MANAGER" ? (
+                        <TeamOutlined />
+                    ) : (
                         <SettingOutlined />
-                    </span>
+                    )}
 
-                    <span className="tasktide-rail-tooltip">
-                        Workspace settings
-                    </span>
-
-                </button>
+                </div>
 
             </div>
 
         </aside>
-
     );
 }
