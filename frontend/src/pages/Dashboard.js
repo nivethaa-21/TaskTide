@@ -1,13 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-    ArrowRightOutlined,
-    CheckCircleOutlined,
-    ClockCircleOutlined,
-    ProjectOutlined,
-    RocketOutlined,
-    TeamOutlined,
-    ThunderboltOutlined
-} from "@ant-design/icons";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import "../styles/AdminOverview.css";
@@ -19,189 +10,252 @@ export default function Dashboard() {
     const [tasks, setTasks] = useState([]);
     const [sprints, setSprints] = useState([]);
     const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
 
-    const user = useMemo(() => {
-        try {
-            return JSON.parse(localStorage.getItem("user") || "null");
-        } catch {
-            return null;
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    /* -----------------------------------------
+       Logged-in user
+       ----------------------------------------- */
+
+    let storedUser = null;
+
+    try {
+        const savedUser = localStorage.getItem("user");
+
+        if (savedUser) {
+            storedUser = JSON.parse(savedUser);
         }
-    }, []);
+    } catch (err) {
+        console.error("Unable to read logged-in user:", err);
+    }
+
+    const user = storedUser || {};
 
     const role = String(user?.role || "")
         .replace("ROLE_", "")
         .toUpperCase();
 
     const displayName =
-        user?.fullName ||
-        user?.username ||
-        "Administrator";
+        user?.fullName?.trim() ||
+        (role === "ADMIN" ? "Admin" : user?.username?.trim()) ||
+        "User";
 
-    const loadData = async () => {
-        try {
-            setLoading(true);
-
-            const [
-                projectsResponse,
-                tasksResponse,
-                sprintsResponse,
-                usersResponse
-            ] = await Promise.all([
-                api.get("/projects"),
-                api.get("/tasks"),
-                api.get("/sprints"),
-                api.get("/users")
-            ]);
-
-            setProjects(
-                Array.isArray(projectsResponse.data)
-                    ? projectsResponse.data
-                    : []
-            );
-
-            setTasks(
-                Array.isArray(tasksResponse.data)
-                    ? tasksResponse.data
-                    : []
-            );
-
-            setSprints(
-                Array.isArray(sprintsResponse.data)
-                    ? sprintsResponse.data
-                    : []
-            );
-
-            setUsers(
-                Array.isArray(usersResponse.data)
-                    ? usersResponse.data
-                    : []
-            );
-        } catch (error) {
-            console.error("Admin dashboard error:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
+    /* -----------------------------------------
+       Load dashboard data
+       ----------------------------------------- */
 
     useEffect(() => {
-        loadData();
+        const loadDashboardData = async () => {
+            setLoading(true);
+            setError("");
+
+            try {
+                const [
+                    projectsResponse,
+                    tasksResponse,
+                    sprintsResponse,
+                    usersResponse
+                ] = await Promise.all([
+                    api.get("/projects"),
+                    api.get("/tasks"),
+                    api.get("/sprints"),
+                    api.get("/users")
+                ]);
+
+                setProjects(
+                    Array.isArray(projectsResponse.data)
+                        ? projectsResponse.data
+                        : []
+                );
+
+                setTasks(
+                    Array.isArray(tasksResponse.data)
+                        ? tasksResponse.data
+                        : []
+                );
+
+                setSprints(
+                    Array.isArray(sprintsResponse.data)
+                        ? sprintsResponse.data
+                        : []
+                );
+
+                setUsers(
+                    Array.isArray(usersResponse.data)
+                        ? usersResponse.data
+                        : []
+                );
+            } catch (err) {
+                console.error("Dashboard loading error:", err);
+
+                setError(
+                    err?.response?.data?.message ||
+                    "Unable to load workspace data."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadDashboardData();
     }, []);
 
-    /*
-     * ---------------------------------------------------------
-     * TASK STATUS
-     * ---------------------------------------------------------
-     */
+    /* -----------------------------------------
+       Task calculations
+       ----------------------------------------- */
 
-    const completedTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
+    const normalizeStatus = (value) =>
+        String(value || "")
+            .trim()
+            .toUpperCase()
+            .replace(/[\s-]+/g, "_");
+
+    const completedTasks = tasks.filter((task) => {
+        const status = normalizeStatus(task.status);
 
         return (
             status === "DONE" ||
-            status === "COMPLETED"
+            status === "COMPLETED" ||
+            status === "COMPLETE"
         );
-    });
+    }).length;
 
-    const activeTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
+    const activeTasks = tasks.filter((task) => {
+        const status = normalizeStatus(task.status);
 
         return (
             status === "IN_PROGRESS" ||
+            status === "INPROGRESS" ||
             status === "IN PROGRESS" ||
-            status === "REVIEW"
+            status === "PROGRESS"
         );
-    });
+    }).length;
 
-    const pendingTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
+    const waitingTasks = tasks.filter((task) => {
+        const status = normalizeStatus(task.status);
 
         return (
             status === "TODO" ||
+            status === "TO_DO" ||
             status === "PENDING" ||
-            status === "OPEN"
+            status === "OPEN" ||
+            status === "BACKLOG"
         );
-    });
+    }).length;
+
+    const totalTasks = tasks.length;
 
     const completionRate =
-        tasks.length > 0
-            ? Math.round(
-                (completedTasks.length / tasks.length) * 100
-            )
+        totalTasks > 0
+            ? Math.round((completedTasks / totalTasks) * 100)
             : 0;
 
-    /*
-     * ---------------------------------------------------------
-     * PROJECT PROGRESS
-     * ---------------------------------------------------------
-     */
+    /* -----------------------------------------
+       Project progress
+       ----------------------------------------- */
 
-    const projectProgress = projects.map(project => {
-        const projectTasks = tasks.filter(task => {
+    const getProjectTasks = (projectId) => {
+        return tasks.filter((task) => {
             const taskProjectId =
-                task.project?.id ??
-                task.projectId;
+                task?.project?.id ??
+                task?.projectId;
 
-            return String(taskProjectId) === String(project.id);
+            return String(taskProjectId) === String(projectId);
         });
+    };
 
-        const done = projectTasks.filter(task => {
-            const status = String(task.status || "").toUpperCase();
+    const getProjectProgress = (project) => {
+        const projectTasks = getProjectTasks(project?.id);
+
+        if (projectTasks.length === 0) {
+            return 0;
+        }
+
+        const completed = projectTasks.filter((task) => {
+            const status = normalizeStatus(task.status);
 
             return (
                 status === "DONE" ||
-                status === "COMPLETED"
+                status === "COMPLETED" ||
+                status === "COMPLETE"
             );
         }).length;
 
-        const progress =
-            projectTasks.length > 0
-                ? Math.round(
-                    (done / projectTasks.length) * 100
-                )
-                : 0;
+        return Math.round(
+            (completed / projectTasks.length) * 100
+        );
+    };
 
-        return {
-            ...project,
-            taskCount: projectTasks.length,
-            progress
-        };
-    });
+    /* -----------------------------------------
+       Current / active sprint
+       ----------------------------------------- */
 
-    const sortedProjects = [...projectProgress]
-        .sort((a, b) => b.progress - a.progress)
-        .slice(0, 4);
+    const activeSprint =
+        sprints.find((sprint) => {
+            const status = normalizeStatus(sprint.status);
 
-    /*
-     * ---------------------------------------------------------
-     * ROLE COUNTS
-     * ---------------------------------------------------------
-     */
+            return (
+                status === "ACTIVE" ||
+                status === "IN_PROGRESS" ||
+                status === "INPROGRESS"
+            );
+        }) || null;
 
-    const managerCount = users.filter(user =>
-        String(user.role || "")
+    /* -----------------------------------------
+       Team calculations
+       ----------------------------------------- */
+
+    const managers = users.filter((member) => {
+        const memberRole = String(member?.role || "")
             .replace("ROLE_", "")
-            .toUpperCase() === "MANAGER"
-    ).length;
+            .toUpperCase();
 
-    const memberCount = users.filter(user =>
-        String(user.role || "")
+        return memberRole === "MANAGER";
+    }).length;
+
+    const members = users.filter((member) => {
+        const memberRole = String(member?.role || "")
             .replace("ROLE_", "")
-            .toUpperCase() === "MEMBER"
-    ).length;
+            .toUpperCase();
 
-    /*
-     * ---------------------------------------------------------
-     * NON ADMIN
-     * ---------------------------------------------------------
-     */
+        return memberRole === "MEMBER";
+    }).length;
 
-    if (role !== "ADMIN") {
+    /* -----------------------------------------
+       Display projects
+       ----------------------------------------- */
+
+    const visibleProjects = projects.slice(0, 5);
+
+    /* -----------------------------------------
+       Navigation
+       ----------------------------------------- */
+
+    const openProjects = () => {
+        navigate("/projects");
+    };
+
+    const openAdministration = () => {
+        navigate("/admin");
+    };
+
+    const openProject = (projectId) => {
+        if (projectId) {
+            navigate(`/board/${projectId}`);
+        }
+    };
+
+    /* -----------------------------------------
+       Loading state
+       ----------------------------------------- */
+
+    if (loading) {
         return (
             <div className="overview-page">
-                <div className="overview-simple">
-                    <h2>Workspace</h2>
-                    <p>Your role-specific dashboard is available.</p>
+                <div className="overview-loading">
+                    <div className="loading-line"></div>
+                    <p>Loading workspace...</p>
                 </div>
             </div>
         );
@@ -210,107 +264,136 @@ export default function Dashboard() {
     return (
         <div className="overview-page">
 
-            {/* =================================================
+            {/* =====================================
                 INTRO
-            ================================================= */}
+               ===================================== */}
 
             <section className="overview-intro">
 
                 <div>
-                    <span className="overview-kicker">
+                    <div className="overview-kicker">
                         TASKTIDE / WORKSPACE
-                    </span>
+                    </div>
 
                     <h1>
                         Good morning, {displayName}.
                     </h1>
 
                     <p>
-                        Here's what is happening across your
-                        workspace right now.
+                        Here's what is happening across your workspace right now.
                     </p>
                 </div>
 
-                <button
-                    type="button"
-                    className="overview-admin-link"
-                    onClick={() => navigate("/admin")}
-                >
-                    Administration
-                    <ArrowRightOutlined />
-                </button>
+                {role === "ADMIN" && (
+                    <button
+                        type="button"
+                        className="overview-admin-link"
+                        onClick={openAdministration}
+                    >
+                        Administration
+                        <span>→</span>
+                    </button>
+                )}
 
             </section>
 
 
-            {/* =================================================
-                COMMAND STRIP
-            ================================================= */}
+            {/* =====================================
+                ERROR
+               ===================================== */}
 
-            <section className="overview-command">
+            {error && (
+                <div className="overview-error">
+                    {error}
+                </div>
+            )}
 
-                <div className="command-item">
 
-                    <span className="command-icon">
-                        <ProjectOutlined />
+            {/* =====================================
+                WORKSPACE SIGNAL
+               ===================================== */}
+
+            <section className="workspace-signal">
+
+                <div className="signal-heading">
+
+                    <span>
+                        WORKSPACE SIGNAL
                     </span>
 
-                    <div>
-                        <small>PROJECTS</small>
-                        <strong>
-                            {loading ? "—" : projects.length}
-                        </strong>
-                    </div>
+                    <small>
+                        LIVE OVERVIEW
+                    </small>
 
                 </div>
 
-                <div className="command-item">
+                <div className="signal-data">
 
-                    <span className="command-icon">
-                        <CheckCircleOutlined />
-                    </span>
+                    <div className="signal-item">
 
-                    <div>
-                        <small>COMPLETED</small>
+                        <span className="signal-label">
+                            PROJECTS
+                        </span>
+
                         <strong>
-                            {loading
-                                ? "—"
-                                : completedTasks.length}
+                            {String(projects.length).padStart(2, "0")}
                         </strong>
+
+                        <small>
+                            active workspace
+                        </small>
+
                     </div>
 
-                </div>
 
-                <div className="command-item">
+                    <div className="signal-item">
 
-                    <span className="command-icon">
-                        <ClockCircleOutlined />
-                    </span>
+                        <span className="signal-label">
+                            DELIVERED
+                        </span>
 
-                    <div>
-                        <small>IN PROGRESS</small>
                         <strong>
-                            {loading
-                                ? "—"
-                                : activeTasks.length}
+                            {String(completedTasks).padStart(2, "0")}
                         </strong>
+
+                        <small>
+                            completed tasks
+                        </small>
+
                     </div>
 
-                </div>
 
-                <div className="command-item">
+                    <div className="signal-item">
 
-                    <span className="command-icon">
-                        <TeamOutlined />
-                    </span>
+                        <span className="signal-label">
+                            IN MOTION
+                        </span>
 
-                    <div>
-                        <small>TEAM</small>
                         <strong>
-                            {loading
-                                ? "—"
-                                : users.length}
+                            {String(activeTasks).padStart(2, "0")}
                         </strong>
+
+                        <small>
+                            active tasks
+                        </small>
+
+                    </div>
+
+
+                    <div className="signal-item">
+
+                        <span className="signal-label">
+                            TEAM
+                        </span>
+
+                        <strong>
+                            {String(users.length).padStart(2, "0")}
+                        </strong>
+
+                        <small>
+                            workspace members
+                        </small>
+
                     </div>
 
                 </div>
@@ -318,156 +401,236 @@ export default function Dashboard() {
             </section>
 
 
-            {/* =================================================
-                MAIN CONTENT
-            ================================================= */}
+            {/* =====================================
+                MAIN WORKSPACE
+               ===================================== */}
 
             <section className="overview-grid">
 
-                {/* PROJECTS */}
+                {/* ---------------------------------
+                    PROJECTS
+                   --------------------------------- */}
 
                 <div className="overview-projects">
 
                     <div className="overview-section-head">
 
                         <div>
-                            <span>WORKSPACE FLOW</span>
-                            <h2>Projects in motion</h2>
+                            <span className="section-eyebrow">
+                                WORKSPACE FLOW
+                            </span>
+
+                            <h2>
+                                Projects in motion
+                            </h2>
                         </div>
 
                         <button
                             type="button"
-                            onClick={() => navigate("/projects")}
+                            onClick={openProjects}
+                            className="text-action"
                         >
                             Explore
-                            <ArrowRightOutlined />
+                            <span>→</span>
                         </button>
 
                     </div>
 
-                    {sortedProjects.length === 0 ? (
 
-                        <div className="overview-empty">
-                            <ProjectOutlined />
-                            <p>No projects available.</p>
-                        </div>
+                    <div className="overview-project-list">
 
-                    ) : (
+                        {visibleProjects.length === 0 ? (
 
-                        <div className="overview-project-list">
+                            <div className="overview-empty">
+                                <strong>
+                                    No projects yet
+                                </strong>
 
-                            {sortedProjects.map(project => (
+                                <span>
+                                    Create a project to start your workspace flow.
+                                </span>
+                            </div>
 
-                                <button
-                                    type="button"
-                                    className="overview-project"
-                                    key={project.id}
-                                    onClick={() =>
-                                        navigate(
-                                            `/board/${project.id}`
-                                        )
-                                    }
-                                >
+                        ) : (
 
-                                    <div className="project-number">
-                                        {String(project.id).padStart(
-                                            2,
-                                            "0"
-                                        )}
-                                    </div>
+                            visibleProjects.map((project, index) => {
 
-                                    <div className="project-info">
+                                const projectTasks =
+                                    getProjectTasks(project?.id);
 
-                                        <strong>
-                                            {project.name ||
-                                                project.title ||
-                                                `Project ${project.id}`}
-                                        </strong>
+                                const progress =
+                                    getProjectProgress(project);
 
-                                        <span>
-                                            {project.taskCount} tasks
-                                        </span>
+                                return (
+                                    <button
+                                        type="button"
+                                        className="overview-project"
+                                        key={project?.id ?? index}
+                                        onClick={() =>
+                                            openProject(project?.id)
+                                        }
+                                    >
 
-                                    </div>
-
-                                    <div className="project-progress-wrap">
-
-                                        <div className="project-progress-bar">
-                                            <span
-                                                style={{
-                                                    width: `${project.progress}%`
-                                                }}
-                                            />
+                                        <div className="project-number">
+                                            {String(index + 1).padStart(2, "0")}
                                         </div>
 
-                                        <strong>
-                                            {project.progress}%
-                                        </strong>
 
-                                    </div>
+                                        <div className="project-info">
 
-                                    <ArrowRightOutlined />
+                                            <strong>
+                                                {project?.name ||
+                                                    project?.projectName ||
+                                                    "Untitled Project"}
+                                            </strong>
 
-                                </button>
+                                            <span>
+                                                {projectTasks.length}{" "}
+                                                {projectTasks.length === 1
+                                                    ? "task"
+                                                    : "tasks"}
+                                            </span>
 
-                            ))}
+                                        </div>
 
-                        </div>
 
-                    )}
+                                        <div className="project-progress-wrap">
+
+                                            <div className="project-progress-track">
+
+                                                <div
+                                                    className="project-progress-bar"
+                                                    style={{
+                                                        width: `${progress}%`
+                                                    }}
+                                                />
+
+                                            </div>
+
+                                            <span>
+                                                {progress}%
+                                            </span>
+
+                                        </div>
+
+
+                                        <span className="project-arrow">
+                                            →
+                                        </span>
+
+                                    </button>
+                                );
+                            })
+
+                        )}
+
+                    </div>
 
                 </div>
 
 
-                {/* DELIVERY */}
+                {/* ---------------------------------
+                    WORKSPACE RHYTHM
+                   --------------------------------- */}
 
                 <div className="overview-delivery">
 
                     <div className="overview-section-head">
 
                         <div>
-                            <span>DELIVERY SIGNAL</span>
-                            <h2>Workspace rhythm</h2>
+                            <span className="section-eyebrow">
+                                DELIVERY SIGNAL
+                            </span>
+
+                            <h2>
+                                Workspace rhythm
+                            </h2>
                         </div>
 
-                        <ThunderboltOutlined />
+                        <span className="rhythm-mark">
+                            ◇
+                        </span>
 
                     </div>
 
+
                     <div className="rhythm-circle">
 
-                        <div>
+                        <svg
+                            viewBox="0 0 120 120"
+                            className="rhythm-svg"
+                        >
+
+                            <circle
+                                cx="60"
+                                cy="60"
+                                r="50"
+                                className="rhythm-background"
+                            />
+
+                            <circle
+                                cx="60"
+                                cy="60"
+                                r="50"
+                                className="rhythm-progress"
+                                style={{
+                                    strokeDasharray: "314",
+                                    strokeDashoffset:
+                                        314 -
+                                        (314 * completionRate) /
+                                            100
+                                }}
+                            />
+
+                        </svg>
+
+
+                        <div className="rhythm-value">
+
                             <strong>
                                 {completionRate}%
                             </strong>
 
                             <span>
-                                delivered
+                                DELIVERED
                             </span>
+
                         </div>
 
                     </div>
 
+
                     <div className="rhythm-summary">
 
                         <div>
-                            <span>Completed</span>
+                            <span>
+                                Completed
+                            </span>
+
                             <strong>
-                                {completedTasks.length}
+                                {completedTasks}
                             </strong>
                         </div>
 
+
                         <div>
-                            <span>Active</span>
+                            <span>
+                                Active
+                            </span>
+
                             <strong>
-                                {activeTasks.length}
+                                {activeTasks}
                             </strong>
                         </div>
 
+
                         <div>
-                            <span>Waiting</span>
+                            <span>
+                                Waiting
+                            </span>
+
                             <strong>
-                                {pendingTasks.length}
+                                {waitingTasks}
                             </strong>
                         </div>
 
@@ -478,85 +641,137 @@ export default function Dashboard() {
             </section>
 
 
-            {/* =================================================
-                LOWER AREA
-            ================================================= */}
+            {/* =====================================
+                LOWER SECTION
+               ===================================== */}
 
             <section className="overview-lower">
 
-                {/* SPRINT SIGNAL */}
+                {/* ---------------------------------
+                    CURRENT DELIVERY CYCLE
+                   --------------------------------- */}
 
                 <div className="signal-card">
 
                     <div className="signal-icon">
-                        <RocketOutlined />
+                        ◷
                     </div>
 
                     <div className="signal-content">
 
-                        <span>CURRENT DELIVERY CYCLE</span>
+                        <span>
+                            CURRENT DELIVERY CYCLE
+                        </span>
 
-                        <h2>
-                            {sprints.length > 0
-                                ? `${sprints.length} sprint${sprints.length === 1 ? "" : "s"} active in workspace`
-                                : "No sprints created yet"}
-                        </h2>
+                        <strong>
+                            {activeSprint?.name ||
+                                activeSprint?.sprintName ||
+                                "No active sprint"}
+                        </strong>
 
                         <p>
-                            Keep projects moving by monitoring
-                            sprint progress and task completion.
+                            {activeSprint
+                                ? "The current sprint is active and work is moving through the delivery cycle."
+                                : "There is no active sprint at the moment."}
                         </p>
 
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => navigate("/projects")}
-                    >
-                        Open projects
-                        <ArrowRightOutlined />
-                    </button>
-
                 </div>
 
 
-                {/* TEAM SNAPSHOT */}
+                {/* ---------------------------------
+                    TEAM SNAPSHOT
+                   --------------------------------- */}
 
                 <div className="team-snapshot">
 
-                    <span>TEAM SNAPSHOT</span>
+                    <div className="overview-section-head">
+
+                        <div>
+                            <span className="section-eyebrow">
+                                PEOPLE
+                            </span>
+
+                            <h2>
+                                Team snapshot
+                            </h2>
+                        </div>
+
+                    </div>
+
 
                     <div className="team-counts">
 
                         <div>
                             <strong>
-                                {managerCount}
+                                {managers}
                             </strong>
-                            <small>
+
+                            <span>
                                 Managers
-                            </small>
+                            </span>
                         </div>
+
 
                         <div>
                             <strong>
-                                {memberCount}
+                                {members}
                             </strong>
-                            <small>
+
+                            <span>
                                 Members
-                            </small>
+                            </span>
+                        </div>
+
+
+                        <div>
+                            <strong>
+                                {users.length}
+                            </strong>
+
+                            <span>
+                                Total
+                            </span>
                         </div>
 
                     </div>
 
+                </div>
+
+            </section>
+
+
+            {/* =====================================
+                QUICK NAVIGATION
+               ===================================== */}
+
+            <section className="overview-simple">
+
+                <button
+                    type="button"
+                    onClick={openProjects}
+                >
+                    <span>PROJECTS</span>
+                    <strong>
+                        View workspace
+                    </strong>
+                    <span>→</span>
+                </button>
+
+
+                {role === "ADMIN" && (
                     <button
                         type="button"
-                        onClick={() => navigate("/admin")}
+                        onClick={openAdministration}
                     >
-                        Manage workspace
-                        <ArrowRightOutlined />
+                        <span>ADMINISTRATION</span>
+                        <strong>
+                            Manage system
+                        </strong>
+                        <span>→</span>
                     </button>
-
-                </div>
+                )}
 
             </section>
 
