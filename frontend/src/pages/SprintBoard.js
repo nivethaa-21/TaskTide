@@ -74,7 +74,7 @@ export default function SprintBoard() {
     });
 
     /* =====================================================
-       LOAD PROJECT, SPRINTS, TASKS AND USERS
+       LOAD BOARD
        ===================================================== */
 
     const loadBoard = async () => {
@@ -112,15 +112,21 @@ export default function SprintBoard() {
             setUsers(userData);
 
             /*
-             * IMPORTANT:
-             * Support both:
+             * Supports both possible API formats:
              *
-             * sprint.project.id
+             * {
+             *   project: {
+             *      id: 1
+             *   }
+             * }
              *
-             * and
+             * OR
              *
-             * sprint.projectId
+             * {
+             *   projectId: 1
+             * }
              */
+
             const projectSprints = sprintData.filter((sprint) => {
                 const sprintProjectId =
                     sprint?.project?.id ??
@@ -130,6 +136,11 @@ export default function SprintBoard() {
             });
 
             setSprints(projectSprints);
+
+            /*
+             * Keep current sprint selected if it still exists.
+             * Otherwise select the first available sprint.
+             */
 
             setSelectedSprintId((currentId) => {
                 const existingSprint = projectSprints.find(
@@ -162,6 +173,10 @@ export default function SprintBoard() {
 
     useEffect(() => {
         loadBoard();
+
+        // loadBoard is intentionally omitted because it is
+        // recreated on every component render.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [projectId]);
 
     /* =====================================================
@@ -169,10 +184,13 @@ export default function SprintBoard() {
        ===================================================== */
 
     const selectedSprint = useMemo(() => {
-        return sprints.find(
-            (sprint) =>
-                Number(sprint.id) === Number(selectedSprintId)
-        ) || null;
+        return (
+            sprints.find(
+                (sprint) =>
+                    Number(sprint.id) ===
+                    Number(selectedSprintId)
+            ) || null
+        );
     }, [sprints, selectedSprintId]);
 
     /* =====================================================
@@ -189,13 +207,15 @@ export default function SprintBoard() {
                 task?.sprint?.id ??
                 task?.sprintId;
 
-            return Number(taskSprintId) ===
-                Number(selectedSprintId);
+            return (
+                Number(taskSprintId) ===
+                Number(selectedSprintId)
+            );
         });
     }, [tasks, selectedSprintId]);
 
     /* =====================================================
-       PROGRESS
+       PROGRESS AND STATISTICS
        ===================================================== */
 
     const stats = useMemo(() => {
@@ -203,23 +223,38 @@ export default function SprintBoard() {
 
         const todo = sprintTasks.filter(
             (task) =>
-                String(task?.status).toUpperCase() === "TODO"
+                String(task?.status).toUpperCase() ===
+                "TODO"
         ).length;
 
         const inProgress = sprintTasks.filter(
             (task) =>
-                String(task?.status).toUpperCase() === "IN_PROGRESS"
+                String(task?.status).toUpperCase() ===
+                "IN_PROGRESS"
         ).length;
 
         const review = sprintTasks.filter(
             (task) =>
-                String(task?.status).toUpperCase() === "REVIEW"
+                String(task?.status).toUpperCase() ===
+                "REVIEW"
         ).length;
 
         const done = sprintTasks.filter(
             (task) =>
-                String(task?.status).toUpperCase() === "DONE"
+                String(task?.status).toUpperCase() ===
+                "DONE"
         ).length;
+
+        /*
+         * Progress is based on completed tasks.
+         *
+         * 0 / 5 = 0%
+         * 1 / 5 = 20%
+         * 2 / 5 = 40%
+         * 3 / 5 = 60%
+         * 4 / 5 = 80%
+         * 5 / 5 = 100%
+         */
 
         const progress =
             total === 0
@@ -242,22 +277,26 @@ export default function SprintBoard() {
 
     const todoTasks = sprintTasks.filter(
         (task) =>
-            String(task?.status).toUpperCase() === "TODO"
+            String(task?.status).toUpperCase() ===
+            "TODO"
     );
 
     const inProgressTasks = sprintTasks.filter(
         (task) =>
-            String(task?.status).toUpperCase() === "IN_PROGRESS"
+            String(task?.status).toUpperCase() ===
+            "IN_PROGRESS"
     );
 
     const reviewTasks = sprintTasks.filter(
         (task) =>
-            String(task?.status).toUpperCase() === "REVIEW"
+            String(task?.status).toUpperCase() ===
+            "REVIEW"
     );
 
     const doneTasks = sprintTasks.filter(
         (task) =>
-            String(task?.status).toUpperCase() === "DONE"
+            String(task?.status).toUpperCase() ===
+            "DONE"
     );
 
     /* =====================================================
@@ -288,14 +327,15 @@ export default function SprintBoard() {
 
         const user = users.find(
             (item) =>
-                Number(item.id) === Number(assignedId)
+                Number(item.id) ===
+                Number(assignedId)
         );
 
         return getUserName(user);
     };
 
     /* =====================================================
-       SPRINT CREATE
+       CREATE SPRINT
        ===================================================== */
 
     const openCreateSprint = () => {
@@ -311,7 +351,7 @@ export default function SprintBoard() {
     };
 
     /* =====================================================
-       SPRINT EDIT
+       EDIT SPRINT
        ===================================================== */
 
     const openEditSprint = (sprint) => {
@@ -371,14 +411,18 @@ export default function SprintBoard() {
                     payload
                 );
 
-                message.success("Sprint updated");
+                message.success(
+                    "Sprint updated successfully"
+                );
             } else {
                 await api.post(
                     "/sprints",
                     payload
                 );
 
-                message.success("Sprint created");
+                message.success(
+                    "Sprint created successfully"
+                );
             }
 
             setSprintModalOpen(false);
@@ -387,7 +431,10 @@ export default function SprintBoard() {
             await loadBoard();
 
         } catch (error) {
-            console.error("Sprint save error:", error);
+            console.error(
+                "Sprint save error:",
+                error
+            );
 
             message.error(
                 error?.response?.data?.message ||
@@ -409,6 +456,7 @@ export default function SprintBoard() {
                 "This will permanently delete the sprint.",
             okText: "Delete",
             okType: "danger",
+            cancelText: "Cancel",
 
             onOk: async () => {
                 try {
@@ -416,7 +464,9 @@ export default function SprintBoard() {
                         `/sprints/${sprint.id}`
                     );
 
-                    message.success("Sprint deleted");
+                    message.success(
+                        "Sprint deleted successfully"
+                    );
 
                     await loadBoard();
 
@@ -509,24 +559,33 @@ export default function SprintBoard() {
         try {
             setSaving(true);
 
-            const assignedId = taskForm.assignedToId
-                ? Number(taskForm.assignedToId)
-                : null;
+            const assignedId =
+                taskForm.assignedToId
+                    ? Number(taskForm.assignedToId)
+                    : null;
 
             const payload = {
                 title: taskForm.title.trim(),
+
                 description:
                     taskForm.description.trim(),
+
                 status: taskForm.status,
+
                 priority: taskForm.priority,
-                dueDate: taskForm.dueDate || null,
+
+                dueDate:
+                    taskForm.dueDate ||
+                    null,
 
                 sprint: {
                     id: Number(taskForm.sprintId)
                 },
 
                 assignedTo: assignedId
-                    ? { id: assignedId }
+                    ? {
+                        id: assignedId
+                    }
                     : null
             };
 
@@ -536,14 +595,18 @@ export default function SprintBoard() {
                     payload
                 );
 
-                message.success("Task updated");
+                message.success(
+                    "Task updated successfully"
+                );
             } else {
                 await api.post(
                     "/tasks",
                     payload
                 );
 
-                message.success("Task created");
+                message.success(
+                    "Task created successfully"
+                );
             }
 
             setTaskModalOpen(false);
@@ -552,7 +615,10 @@ export default function SprintBoard() {
             await loadBoard();
 
         } catch (error) {
-            console.error("Task save error:", error);
+            console.error(
+                "Task save error:",
+                error
+            );
 
             message.error(
                 error?.response?.data?.message ||
@@ -574,6 +640,7 @@ export default function SprintBoard() {
                 "This action cannot be undone.",
             okText: "Delete",
             okType: "danger",
+            cancelText: "Cancel",
 
             onOk: async () => {
                 try {
@@ -581,7 +648,9 @@ export default function SprintBoard() {
                         `/tasks/${task.id}`
                     );
 
-                    message.success("Task deleted");
+                    message.success(
+                        "Task deleted successfully"
+                    );
 
                     await loadBoard();
 
@@ -610,6 +679,7 @@ export default function SprintBoard() {
                 className="task-card"
                 key={task.id}
             >
+
                 <div className="task-card-top">
 
                     <Tag>
@@ -622,7 +692,7 @@ export default function SprintBoard() {
                             onClick={() =>
                                 openEditTask(task)
                             }
-                            title="Edit"
+                            title="Edit task"
                         >
                             <EditOutlined />
                         </button>
@@ -631,20 +701,24 @@ export default function SprintBoard() {
                             onClick={() =>
                                 handleDeleteTask(task)
                             }
-                            title="Delete"
+                            title="Delete task"
                         >
                             <DeleteOutlined />
                         </button>
 
                     </div>
+
                 </div>
 
                 <h3
                     onClick={() =>
-                        navigate(`/task/${task.id}`)
+                        navigate(
+                            `/task/${task.id}`
+                        )
                     }
                 >
-                    {task?.title || "Untitled Task"}
+                    {task?.title ||
+                        "Untitled Task"}
                 </h3>
 
                 {task?.description && (
@@ -668,6 +742,7 @@ export default function SprintBoard() {
                     )}
 
                 </div>
+
             </div>
         );
     };
@@ -680,7 +755,9 @@ export default function SprintBoard() {
         return (
             <div className="sprint-board-loading">
                 <Spin size="large" />
-                <p>Loading project board...</p>
+                <p>
+                    Loading project board...
+                </p>
             </div>
         );
     }
@@ -739,7 +816,9 @@ export default function SprintBoard() {
                     <Button
                         type="primary"
                         icon={<PlusOutlined />}
-                        onClick={openCreateSprint}
+                        onClick={
+                            openCreateSprint
+                        }
                     >
                         New Sprint
                     </Button>
@@ -760,13 +839,18 @@ export default function SprintBoard() {
 
                     {sprints.length > 0 ? (
                         <Select
-                            value={selectedSprintId}
-                            onChange={setSelectedSprintId}
+                            value={
+                                selectedSprintId
+                            }
+                            onChange={
+                                setSelectedSprintId
+                            }
                             className="sprint-selector"
                             options={sprints.map(
                                 (sprint) => ({
                                     value: sprint.id,
-                                    label: sprint.name
+                                    label:
+                                        sprint.name
                                 })
                             )}
                         />
@@ -780,13 +864,19 @@ export default function SprintBoard() {
 
                 {selectedSprint && (
                     <div className="sprint-date-block">
+
                         <CalendarOutlined />
 
                         <span>
-                            {selectedSprint.startDate}
+                            {
+                                selectedSprint.startDate
+                            }
                             {" → "}
-                            {selectedSprint.endDate}
+                            {
+                                selectedSprint.endDate
+                            }
                         </span>
+
                     </div>
                 )}
 
@@ -794,7 +884,9 @@ export default function SprintBoard() {
                     <div className="sprint-control-actions">
 
                         <Button
-                            icon={<EditOutlined />}
+                            icon={
+                                <EditOutlined />
+                            }
                             onClick={() =>
                                 openEditSprint(
                                     selectedSprint
@@ -806,7 +898,9 @@ export default function SprintBoard() {
 
                         <Button
                             danger
-                            icon={<DeleteOutlined />}
+                            icon={
+                                <DeleteOutlined />
+                            }
                             onClick={() =>
                                 handleDeleteSprint(
                                     selectedSprint
@@ -829,6 +923,7 @@ export default function SprintBoard() {
                     <div className="progress-header">
 
                         <div>
+
                             <span className="progress-label">
                                 SPRINT PROGRESS
                             </span>
@@ -836,6 +931,7 @@ export default function SprintBoard() {
                             <strong>
                                 {stats.progress}%
                             </strong>
+
                         </div>
 
                         <span>
@@ -860,28 +956,36 @@ export default function SprintBoard() {
                     <div className="sprint-mini-stats">
 
                         <div>
-                            <span>To Do</span>
+                            <span>
+                                To Do
+                            </span>
                             <strong>
                                 {stats.todo}
                             </strong>
                         </div>
 
                         <div>
-                            <span>In Progress</span>
+                            <span>
+                                In Progress
+                            </span>
                             <strong>
                                 {stats.inProgress}
                             </strong>
                         </div>
 
                         <div>
-                            <span>Review</span>
+                            <span>
+                                Review
+                            </span>
                             <strong>
                                 {stats.review}
                             </strong>
                         </div>
 
                         <div>
-                            <span>Done</span>
+                            <span>
+                                Done
+                            </span>
                             <strong>
                                 {stats.done}
                             </strong>
@@ -905,7 +1009,10 @@ export default function SprintBoard() {
                         <div className="kanban-column-header">
 
                             <div>
-                                <span>To Do</span>
+                                <span>
+                                    To Do
+                                </span>
+
                                 <strong>
                                     {todoTasks.length}
                                 </strong>
@@ -913,7 +1020,9 @@ export default function SprintBoard() {
 
                             <button
                                 className="column-add-button"
-                                onClick={openCreateTask}
+                                onClick={
+                                    openCreateTask
+                                }
                             >
                                 <PlusOutlined />
                             </button>
@@ -923,7 +1032,9 @@ export default function SprintBoard() {
                         <div className="kanban-column-body">
 
                             {todoTasks.length > 0 ? (
-                                todoTasks.map(renderTask)
+                                todoTasks.map(
+                                    renderTask
+                                )
                             ) : (
                                 <div className="kanban-empty">
                                     No tasks
@@ -941,9 +1052,14 @@ export default function SprintBoard() {
                         <div className="kanban-column-header">
 
                             <div>
-                                <span>In Progress</span>
+                                <span>
+                                    In Progress
+                                </span>
+
                                 <strong>
-                                    {inProgressTasks.length}
+                                    {
+                                        inProgressTasks.length
+                                    }
                                 </strong>
                             </div>
 
@@ -951,7 +1067,8 @@ export default function SprintBoard() {
 
                         <div className="kanban-column-body">
 
-                            {inProgressTasks.length > 0 ? (
+                            {inProgressTasks.length >
+                            0 ? (
                                 inProgressTasks.map(
                                     renderTask
                                 )
@@ -972,9 +1089,14 @@ export default function SprintBoard() {
                         <div className="kanban-column-header">
 
                             <div>
-                                <span>Review</span>
+                                <span>
+                                    Review
+                                </span>
+
                                 <strong>
-                                    {reviewTasks.length}
+                                    {
+                                        reviewTasks.length
+                                    }
                                 </strong>
                             </div>
 
@@ -1003,7 +1125,10 @@ export default function SprintBoard() {
                         <div className="kanban-column-header">
 
                             <div>
-                                <span>Done</span>
+                                <span>
+                                    Done
+                                </span>
+
                                 <strong>
                                     {doneTasks.length}
                                 </strong>
@@ -1045,7 +1170,9 @@ export default function SprintBoard() {
                     <Button
                         type="primary"
                         icon={<PlusOutlined />}
-                        onClick={openCreateSprint}
+                        onClick={
+                            openCreateSprint
+                        }
                     >
                         Create Sprint
                     </Button>
@@ -1084,7 +1211,9 @@ export default function SprintBoard() {
 
                     <Input
                         placeholder="Sprint 2 - Product Management"
-                        value={sprintForm.name}
+                        value={
+                            sprintForm.name
+                        }
                         onChange={(event) =>
                             setSprintForm({
                                 ...sprintForm,
@@ -1165,7 +1294,9 @@ export default function SprintBoard() {
 
                     <Input
                         placeholder="Example: Create product database"
-                        value={taskForm.title}
+                        value={
+                            taskForm.title
+                        }
                         onChange={(event) =>
                             setTaskForm({
                                 ...taskForm,
@@ -1199,14 +1330,18 @@ export default function SprintBoard() {
                     </label>
 
                     <Select
-                        value={taskForm.status}
+                        value={
+                            taskForm.status
+                        }
                         onChange={(value) =>
                             setTaskForm({
                                 ...taskForm,
                                 status: value
                             })
                         }
-                        options={STATUS_OPTIONS}
+                        options={
+                            STATUS_OPTIONS
+                        }
                         style={{
                             width: "100%"
                         }}
@@ -1217,14 +1352,18 @@ export default function SprintBoard() {
                     </label>
 
                     <Select
-                        value={taskForm.priority}
+                        value={
+                            taskForm.priority
+                        }
                         onChange={(value) =>
                             setTaskForm({
                                 ...taskForm,
                                 priority: value
                             })
                         }
-                        options={PRIORITY_OPTIONS}
+                        options={
+                            PRIORITY_OPTIONS
+                        }
                         style={{
                             width: "100%"
                         }}
@@ -1236,7 +1375,9 @@ export default function SprintBoard() {
 
                     <Input
                         type="date"
-                        value={taskForm.dueDate}
+                        value={
+                            taskForm.dueDate
+                        }
                         onChange={(event) =>
                             setTaskForm({
                                 ...taskForm,
