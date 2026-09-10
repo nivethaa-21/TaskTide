@@ -14,108 +14,95 @@ export default function Dashboard() {
     const [error, setError] = useState("");
 
     /* =====================================================
-       LOGGED-IN USER
+       USER
        ===================================================== */
 
     const user = useMemo(() => {
         try {
-            const savedUser = localStorage.getItem("user");
-
-            if (savedUser) {
-                return JSON.parse(savedUser);
-            }
-        } catch (err) {
-            console.error("Unable to read logged-in user:", err);
+            const stored = localStorage.getItem("user");
+            return stored ? JSON.parse(stored) : {};
+        } catch {
+            return {};
         }
-
-        return {};
     }, []);
 
     const role = String(user?.role || "")
         .replace("ROLE_", "")
         .toUpperCase();
 
-    let displayName = "User";
-
-    if (role === "ADMIN") {
-        displayName = "Admin";
-    } else if (user?.fullName?.trim()) {
-        displayName = user.fullName.trim();
-    } else if (user?.username?.trim()) {
-        displayName = user.username.trim();
-    }
+    const displayName =
+        role === "ADMIN"
+            ? "Admin"
+            : user?.fullName ||
+              user?.username ||
+              "User";
 
     /* =====================================================
-       LOAD REAL DATA
+       DATA
        ===================================================== */
 
     useEffect(() => {
-        let mounted = true;
+        let active = true;
 
-        const loadDashboard = async () => {
-            setLoading(true);
-            setError("");
-
+        const loadData = async () => {
             try {
+                setLoading(true);
+                setError("");
+
                 const [
-                    projectsResponse,
-                    tasksResponse,
-                    sprintsResponse
+                    projectResponse,
+                    taskResponse,
+                    sprintResponse
                 ] = await Promise.all([
                     api.get("/projects"),
                     api.get("/tasks"),
                     api.get("/sprints")
                 ]);
 
-                if (!mounted) {
-                    return;
-                }
+                if (!active) return;
 
                 setProjects(
-                    Array.isArray(projectsResponse.data)
-                        ? projectsResponse.data
+                    Array.isArray(projectResponse.data)
+                        ? projectResponse.data
                         : []
                 );
 
                 setTasks(
-                    Array.isArray(tasksResponse.data)
-                        ? tasksResponse.data
+                    Array.isArray(taskResponse.data)
+                        ? taskResponse.data
                         : []
                 );
 
                 setSprints(
-                    Array.isArray(sprintsResponse.data)
-                        ? sprintsResponse.data
+                    Array.isArray(sprintResponse.data)
+                        ? sprintResponse.data
                         : []
                 );
             } catch (err) {
-                console.error(
-                    "Dashboard loading error:",
-                    err
-                );
+                console.error(err);
 
-                if (mounted) {
+                if (active) {
                     setError(
                         err?.response?.data?.message ||
                         "Unable to load workspace data."
                     );
                 }
             } finally {
-                if (mounted) {
+                if (active) {
                     setLoading(false);
                 }
             }
         };
 
-        loadDashboard();
+        loadData();
 
         return () => {
-            mounted = false;
+            active = false;
         };
     }, []);
 
     /* =====================================================
-       STATUS HELPERS
+       STATUS
        ===================================================== */
 
     const normalizeStatus = (value) =>
@@ -124,7 +111,7 @@ export default function Dashboard() {
             .toUpperCase()
             .replace(/[\s-]+/g, "_");
 
-    const isCompleted = (task) => {
+    const isDone = (task) => {
         const status = normalizeStatus(task?.status);
 
         return (
@@ -134,7 +121,7 @@ export default function Dashboard() {
         );
     };
 
-    const isActive = (task) => {
+    const isProgress = (task) => {
         const status = normalizeStatus(task?.status);
 
         return (
@@ -144,7 +131,7 @@ export default function Dashboard() {
         );
     };
 
-    const isWaiting = (task) => {
+    const isTodo = (task) => {
         const status = normalizeStatus(task?.status);
 
         return (
@@ -156,65 +143,29 @@ export default function Dashboard() {
         );
     };
 
-    /* =====================================================
-       PROJECT TASKS
-       ===================================================== */
+    const readableStatus = (task) => {
+        const status = normalizeStatus(task?.status);
 
-    const getProjectTasks = (projectId) => {
-        return tasks.filter((task) => {
-            const directProjectId =
-                task?.project?.id ??
-                task?.projectId;
+        if (isDone(task)) return "Done";
+        if (isProgress(task)) return "In progress";
+        if (isTodo(task)) return "To do";
 
-            const sprintProjectId =
-                task?.sprint?.project?.id ??
-                task?.sprint?.projectId;
-
-            return (
-                String(directProjectId) === String(projectId) ||
-                String(sprintProjectId) === String(projectId)
-            );
-        });
-    };
-
-    const getProjectProgress = (project) => {
-        const projectTasks = getProjectTasks(
-            project?.id
-        );
-
-        if (projectTasks.length === 0) {
-            return 0;
-        }
-
-        const completed =
-            projectTasks.filter(isCompleted).length;
-
-        return Math.round(
-            (completed / projectTasks.length) * 100
+        return (
+            String(task?.status || "Pending")
+                .replaceAll("_", " ")
+                .toLowerCase()
+                .replace(/\b\w/g, (char) =>
+                    char.toUpperCase()
+                )
         );
     };
-
-    /* =====================================================
-       WORKSPACE TOTALS
-       ===================================================== */
-
-    const totalTasks = tasks.length;
-
-    const completedTasks =
-        tasks.filter(isCompleted).length;
-
-    const activeTasks =
-        tasks.filter(isActive).length;
-
-    const waitingTasks =
-        tasks.filter(isWaiting).length;
 
     /* =====================================================
        ACTIVE SPRINT
        ===================================================== */
 
     const activeSprint = useMemo(() => {
-        const today = new Date();
+        const now = new Date();
 
         return (
             sprints.find((sprint) => {
@@ -233,60 +184,102 @@ export default function Dashboard() {
                     `${sprint.endDate}T23:59:59`
                 );
 
-                return (
-                    today >= start &&
-                    today <= end
-                );
+                return now >= start && now <= end;
             }) || null
         );
     }, [sprints]);
 
-    const activeSprintTasks = useMemo(() => {
-        if (!activeSprint?.id) {
-            return [];
-        }
+    /* =====================================================
+       SPRINT TASKS
+       ===================================================== */
+
+    const sprintTasks = useMemo(() => {
+        if (!activeSprint?.id) return [];
 
         return tasks.filter((task) => {
-            const taskSprintId =
+            const sprintId =
                 task?.sprint?.id ??
                 task?.sprintId;
 
             return (
-                String(taskSprintId) ===
+                String(sprintId) ===
                 String(activeSprint.id)
             );
         });
     }, [tasks, activeSprint]);
 
-    const activeSprintCompleted =
-        activeSprintTasks.filter(isCompleted).length;
+    const sprintCompleted =
+        sprintTasks.filter(isDone).length;
 
-    const activeSprintActive =
-        activeSprintTasks.filter(isActive).length;
-
-    const activeSprintWaiting =
-        activeSprintTasks.filter(isWaiting).length;
-
-    const activeSprintProgress =
-        activeSprintTasks.length > 0
+    const sprintProgress =
+        sprintTasks.length
             ? Math.round(
-                  (activeSprintCompleted /
-                      activeSprintTasks.length) *
+                  (sprintCompleted /
+                      sprintTasks.length) *
                       100
               )
             : 0;
 
+    const sprintActive =
+        sprintTasks.filter(isProgress).length;
+
+    const sprintWaiting =
+        sprintTasks.filter(isTodo).length;
+
     /* =====================================================
-       PROJECTS TO DISPLAY
+       PROJECT TASKS
        ===================================================== */
 
-    const visibleProjects = projects.slice(0, 6);
+    const projectTasks = (projectId) =>
+        tasks.filter((task) => {
+            const taskProjectId =
+                task?.project?.id ??
+                task?.projectId ??
+                task?.sprint?.project?.id ??
+                task?.sprint?.projectId;
 
-    const openProject = (id) => {
-        if (id) {
-            navigate(`/board/${id}`);
-        }
+            return (
+                String(taskProjectId) ===
+                String(projectId)
+            );
+        });
+
+    const projectProgress = (projectId) => {
+        const items = projectTasks(projectId);
+
+        if (!items.length) return 0;
+
+        return Math.round(
+            (items.filter(isDone).length /
+                items.length) *
+                100
+        );
     };
+
+    /* =====================================================
+       FOCUS TASKS
+       ===================================================== */
+
+    const focusTasks = useMemo(() => {
+        const unfinished = tasks.filter(
+            (task) => !isDone(task)
+        );
+
+        return unfinished.slice(0, 5);
+    }, [tasks]);
+
+    /* =====================================================
+       DATE
+       ===================================================== */
+
+    const todayLabel = new Intl.DateTimeFormat(
+        "en-IN",
+        {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        }
+    ).format(new Date());
 
     /* =====================================================
        LOADING
@@ -295,14 +288,9 @@ export default function Dashboard() {
     if (loading) {
         return (
             <div className="overview-page">
-                <div className="overview-loading">
-                    <div className="loading-orbit">
-                        <span></span>
-                    </div>
-
-                    <p>
-                        Preparing your workspace...
-                    </p>
+                <div className="professional-loading">
+                    <span></span>
+                    Loading workspace
                 </div>
             </div>
         );
@@ -316,359 +304,466 @@ export default function Dashboard() {
         <div className="overview-page">
 
             {/* =================================================
-                INTRO
+               PAGE HEADER
                ================================================= */}
 
-            <section className="overview-intro">
+            <header className="dashboard-header">
 
-                <div className="intro-left">
-
-                    <span className="overview-kicker">
-                        TASKTIDE / WORKSPACE
-                    </span>
+                <div>
+                    <div className="dashboard-breadcrumb">
+                        WORKSPACE / OVERVIEW
+                    </div>
 
                     <h1>
-                        Good morning, {displayName}.
+                        Good morning, {displayName}
                     </h1>
 
                     <p>
-                        Your workspace, projects and
-                        delivery cycle — in one view.
+                        Here's the current state of your
+                        workspace.
                     </p>
+                </div>
+
+                <div className="dashboard-header-right">
+
+                    <span className="dashboard-date">
+                        {todayLabel}
+                    </span>
+
+                    <button
+                        type="button"
+                        className="new-project-button"
+                        onClick={() =>
+                            navigate("/projects")
+                        }
+                    >
+                        <span>+</span>
+                        New project
+                    </button>
 
                 </div>
 
-                <div className="intro-mark">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-
-            </section>
+            </header>
 
 
             {error && (
-                <div className="overview-error">
+                <div className="dashboard-error">
                     {error}
                 </div>
             )}
 
 
             {/* =================================================
-                WORKSPACE HEADER
+               DELIVERY
                ================================================= */}
 
-            <section className="workspace-heading">
+            <section className="delivery-overview">
 
-                <div>
-                    <span>
-                        YOUR WORKSPACE
-                    </span>
+                <div className="delivery-heading">
 
-                    <h2>
-                        Project journey
-                    </h2>
-                </div>
-
-                <div className="workspace-total">
-                    <strong>
-                        {projects.length
-                            .toString()
-                            .padStart(2, "0")}
-                    </strong>
-
-                    <span>
-                        PROJECTS
-                    </span>
-                </div>
-
-            </section>
-
-
-            {/* =================================================
-                PROJECT JOURNEY
-               ================================================= */}
-
-            <section className="project-journey">
-
-                {visibleProjects.length === 0 ? (
-
-                    <div className="journey-empty">
-                        <div className="empty-symbol">
-                            +
-                        </div>
-
-                        <div>
-                            <strong>
-                                Your workspace is empty
-                            </strong>
-
-                            <p>
-                                Create your first project
-                                to begin the journey.
-                            </p>
-                        </div>
-                    </div>
-
-                ) : (
-
-                    visibleProjects.map(
-                        (project, index) => {
-
-                            const projectTasks =
-                                getProjectTasks(
-                                    project?.id
-                                );
-
-                            const progress =
-                                getProjectProgress(
-                                    project
-                                );
-
-                            return (
-                                <button
-                                    type="button"
-                                    className="journey-project"
-                                    key={
-                                        project?.id ??
-                                        index
-                                    }
-                                    onClick={() =>
-                                        openProject(
-                                            project?.id
-                                        )
-                                    }
-                                >
-
-                                    <div className="journey-index">
-                                        {String(
-                                            index + 1
-                                        ).padStart(2, "0")}
-                                    </div>
-
-
-                                    <div className="journey-main">
-
-                                        <div className="journey-title">
-
-                                            <strong>
-                                                {project?.name ||
-                                                    project?.projectName ||
-                                                    "Untitled Project"}
-                                            </strong>
-
-                                            <span>
-                                                {
-                                                    projectTasks.length
-                                                }{" "}
-                                                {projectTasks.length ===
-                                                1
-                                                    ? "task"
-                                                    : "tasks"}
-                                            </span>
-
-                                        </div>
-
-
-                                        <div className="journey-line">
-
-                                            <div className="journey-track">
-                                                <div
-                                                    className="journey-fill"
-                                                    style={{
-                                                        width: `${progress}%`
-                                                    }}
-                                                />
-                                            </div>
-
-                                            <span>
-                                                {progress}%
-                                            </span>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <div className="journey-arrow">
-                                        ↗
-                                    </div>
-
-                                </button>
-                            );
-                        }
-                    )
-
-                )}
-
-            </section>
-
-
-            {/* =================================================
-                DELIVERY SECTION
-               ================================================= */}
-
-            <section className="delivery-section">
-
-                <div className="delivery-copy">
-
-                    <span className="delivery-eyebrow">
-                        CURRENT DELIVERY CYCLE
-                    </span>
-
-                    <h2>
-                        {activeSprint?.name ||
-                            activeSprint?.sprintName ||
-                            "No active sprint"}
-                    </h2>
-
-                    {activeSprint ? (
-                        <p>
-                            {activeSprintTasks.length}{" "}
-                            {activeSprintTasks.length ===
-                            1
-                                ? "task"
-                                : "tasks"}{" "}
-                            moving through this cycle.
-                        </p>
-                    ) : (
-                        <p>
-                            Start a sprint to begin
-                            tracking delivery.
-                        </p>
-                    )}
-
-                </div>
-
-
-                <div className="delivery-progress">
-
-                    <div className="delivery-progress-top">
-
-                        <span>
+                    <div>
+                        <span className="section-label">
                             DELIVERY
                         </span>
 
-                        <strong>
-                            {activeSprintProgress}%
-                        </strong>
-
+                        <h2>
+                            {activeSprint?.name ||
+                                activeSprint?.sprintName ||
+                                "No active sprint"}
+                        </h2>
                     </div>
 
-                    <div className="delivery-track">
-
-                        <div
-                            className="delivery-fill"
-                            style={{
-                                width: `${activeSprintProgress}%`
-                            }}
-                        />
-
-                    </div>
-
-
-                    <div className="delivery-breakdown">
-
-                        <span>
-                            <i className="done-dot"></i>
-                            {activeSprintCompleted} completed
-                        </span>
-
-                        <span>
-                            <i className="active-dot"></i>
-                            {activeSprintActive} active
-                        </span>
-
-                        <span>
-                            <i className="wait-dot"></i>
-                            {activeSprintWaiting} waiting
-                        </span>
-
-                    </div>
+                    <strong>
+                        {sprintProgress}%
+                    </strong>
 
                 </div>
 
 
-                <button
-                    type="button"
-                    className="delivery-action"
-                    onClick={() => {
-                        if (activeSprint?.id) {
-                            const sprintProjectId =
-                                activeSprint?.project?.id ??
-                                activeSprint?.projectId;
+                <div className="delivery-bar">
+                    <span
+                        style={{
+                            width: `${sprintProgress}%`
+                        }}
+                    />
+                </div>
 
-                            if (sprintProjectId) {
+
+                <div className="delivery-meta">
+
+                    <span>
+                        <b>
+                            {sprintCompleted}
+                        </b>
+                        completed
+                    </span>
+
+                    <span>
+                        <b>
+                            {sprintActive}
+                        </b>
+                        active
+                    </span>
+
+                    <span>
+                        <b>
+                            {sprintWaiting}
+                        </b>
+                        waiting
+                    </span>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            const projectId =
+                                activeSprint?.project?.id ??
+                                activeSprint?.projectId ??
+                                projects[0]?.id;
+
+                            if (projectId) {
                                 navigate(
-                                    `/board/${sprintProjectId}`
-                                );
-                            } else if (
-                                projects[0]?.id
-                            ) {
-                                navigate(
-                                    `/board/${projects[0].id}`
+                                    `/board/${projectId}`
                                 );
                             }
-                        }
-                    }}
-                >
-                    VIEW CYCLE
-                    <span>→</span>
-                </button>
+                        }}
+                    >
+                        Open sprint →
+                    </button>
+
+                </div>
 
             </section>
 
 
             {/* =================================================
-                SMALL WORKSPACE LINE
+               MAIN CONTENT
                ================================================= */}
 
-            <section className="workspace-line">
+            <section className="dashboard-main">
 
-                <div>
-                    <span>
-                        TASKS IN WORKSPACE
-                    </span>
+                {/* =================================================
+                   MY WORK
+                   ================================================= */}
 
-                    <strong>
-                        {totalTasks}
-                    </strong>
+                <div className="my-work">
+
+                    <div className="content-heading">
+
+                        <div>
+                            <span className="section-label">
+                                MY WORK
+                            </span>
+
+                            <h2>
+                                Focus
+                            </h2>
+                        </div>
+
+                        <span className="content-count">
+                            {focusTasks.length} open
+                        </span>
+
+                    </div>
+
+
+                    <div className="task-list">
+
+                        {focusTasks.length === 0 ? (
+
+                            <div className="empty-work">
+                                <span>✓</span>
+
+                                <div>
+                                    <strong>
+                                        Everything is clear
+                                    </strong>
+
+                                    <p>
+                                        No unfinished tasks
+                                        right now.
+                                    </p>
+                                </div>
+                            </div>
+
+                        ) : (
+
+                            focusTasks.map(
+                                (task, index) => {
+
+                                    const status =
+                                        readableStatus(task);
+
+                                    const project =
+                                        task?.project?.name ||
+                                        task?.project?.projectName ||
+                                        task?.projectName ||
+                                        "Workspace";
+
+                                    return (
+                                        <button
+                                            type="button"
+                                            className="task-row"
+                                            key={
+                                                task?.id ??
+                                                index
+                                            }
+                                            onClick={() => {
+                                                if (
+                                                    task?.id
+                                                ) {
+                                                    navigate(
+                                                        `/task/${task.id}`
+                                                    );
+                                                }
+                                            }}
+                                        >
+
+                                            <span
+                                                className={`task-status ${status
+                                                    .toLowerCase()
+                                                    .replace(
+                                                        /\s+/g,
+                                                        "-"
+                                                    )}`}
+                                            >
+                                                {isDone(task)
+                                                    ? "✓"
+                                                    : ""}
+                                            </span>
+
+
+                                            <span className="task-information">
+
+                                                <strong>
+                                                    {task?.title ||
+                                                        task?.name ||
+                                                        "Untitled task"}
+                                                </strong>
+
+                                                <small>
+                                                    {project}
+                                                </small>
+
+                                            </span>
+
+
+                                            <span className="task-state">
+                                                {status}
+                                            </span>
+
+                                            <span className="task-arrow">
+                                                →
+                                            </span>
+
+                                        </button>
+                                    );
+                                }
+                            )
+
+                        )}
+
+                    </div>
+
                 </div>
 
-                <div className="line-separator"></div>
 
-                <div>
-                    <span>
-                        COMPLETED
+                {/* =================================================
+                   WORKSPACE
+                   ================================================= */}
+
+                <aside className="workspace-overview">
+
+                    <div className="content-heading">
+
+                        <div>
+                            <span className="section-label">
+                                WORKSPACE
+                            </span>
+
+                            <h2>
+                                Projects
+                            </h2>
+                        </div>
+
+                        <span className="content-count">
+                            {projects.length}
+                        </span>
+
+                    </div>
+
+
+                    <div className="workspace-projects">
+
+                        {projects.length === 0 ? (
+
+                            <div className="empty-projects">
+                                No projects yet.
+                            </div>
+
+                        ) : (
+
+                            projects
+                                .slice(0, 5)
+                                .map(
+                                    (
+                                        project,
+                                        index
+                                    ) => {
+
+                                        const progress =
+                                            projectProgress(
+                                                project?.id
+                                            );
+
+                                        const count =
+                                            projectTasks(
+                                                project?.id
+                                            ).length;
+
+                                        return (
+                                            <button
+                                                type="button"
+                                                className="workspace-project"
+                                                key={
+                                                    project?.id ??
+                                                    index
+                                                }
+                                                onClick={() => {
+                                                    if (
+                                                        project?.id
+                                                    ) {
+                                                        navigate(
+                                                            `/board/${project.id}`
+                                                        );
+                                                    }
+                                                }}
+                                            >
+
+                                                <span className="project-number">
+                                                    {String(
+                                                        index + 1
+                                                    ).padStart(
+                                                        2,
+                                                        "0"
+                                                    )}
+                                                </span>
+
+
+                                                <span className="project-details">
+
+                                                    <strong>
+                                                        {project?.name ||
+                                                            project?.projectName ||
+                                                            "Untitled project"}
+                                                    </strong>
+
+                                                    <small>
+                                                        {count}{" "}
+                                                        {count ===
+                                                        1
+                                                            ? "task"
+                                                            : "tasks"}
+                                                    </small>
+
+                                                    <span className="mini-progress">
+                                                        <i
+                                                            style={{
+                                                                width: `${progress}%`
+                                                            }}
+                                                        />
+                                                    </span>
+
+                                                </span>
+
+
+                                                <span className="project-percent">
+                                                    {progress}%
+                                                </span>
+
+                                            </button>
+                                        );
+                                    }
+                                )
+
+                        )}
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        className="view-projects"
+                        onClick={() =>
+                            navigate("/projects")
+                        }
+                    >
+                        View all projects
+                        <span>→</span>
+                    </button>
+
+                </aside>
+
+            </section>
+
+
+            {/* =================================================
+               WORKSPACE ACTIVITY LINE
+               ================================================= */}
+
+            <section className="workspace-summary">
+
+                <div className="summary-heading">
+                    <span className="section-label">
+                        WORKSPACE PULSE
                     </span>
 
-                    <strong>
-                        {completedTasks}
-                    </strong>
+                    <span>
+                        Live from your workspace
+                    </span>
                 </div>
 
-                <div className="line-separator"></div>
+                <div className="summary-values">
 
-                <div>
-                    <span>
-                        IN PROGRESS
-                    </span>
+                    <div>
+                        <strong>
+                            {projects.length}
+                        </strong>
 
-                    <strong>
-                        {activeTasks}
-                    </strong>
-                </div>
+                        <span>
+                            Projects
+                        </span>
+                    </div>
 
-                <div className="line-separator"></div>
+                    <div>
+                        <strong>
+                            {tasks.length}
+                        </strong>
 
-                <div>
-                    <span>
-                        WAITING
-                    </span>
+                        <span>
+                            Total tasks
+                        </span>
+                    </div>
 
-                    <strong>
-                        {waitingTasks}
-                    </strong>
+                    <div>
+                        <strong>
+                            {tasks.filter(isDone).length}
+                        </strong>
+
+                        <span>
+                            Completed
+                        </span>
+                    </div>
+
+                    <div>
+                        <strong>
+                            {tasks.filter(isProgress).length}
+                        </strong>
+
+                        <span>
+                            In progress
+                        </span>
+                    </div>
+
                 </div>
 
             </section>
