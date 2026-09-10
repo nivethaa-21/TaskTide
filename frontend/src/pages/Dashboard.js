@@ -31,6 +31,7 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
+
     /* =====================================================
        READ LOGGED-IN USER
        ===================================================== */
@@ -79,8 +80,8 @@ export default function Dashboard() {
         }
 
         /*
-         * Manager and Member dashboards have
-         * their own API handling.
+         * Manager and Member have their own
+         * dashboard components.
          */
         if (role !== "ADMIN") {
 
@@ -88,6 +89,7 @@ export default function Dashboard() {
 
             return;
         }
+
 
         const fetchDashboardData = async () => {
 
@@ -106,24 +108,30 @@ export default function Dashboard() {
                     },
                 };
 
+
                 const [
                     projectsResponse,
                     tasksResponse,
                     sprintsResponse,
                 ] = await Promise.all([
+
                     axios.get(
                         `${API}/projects`,
                         config
                     ),
+
                     axios.get(
                         `${API}/tasks`,
                         config
                     ),
+
                     axios.get(
                         `${API}/sprints`,
                         config
                     ),
+
                 ]);
+
 
                 setProjects(
                     Array.isArray(
@@ -133,6 +141,7 @@ export default function Dashboard() {
                         : []
                 );
 
+
                 setTasks(
                     Array.isArray(
                         tasksResponse.data
@@ -141,6 +150,7 @@ export default function Dashboard() {
                         : []
                 );
 
+
                 setSprints(
                     Array.isArray(
                         sprintsResponse.data
@@ -148,6 +158,7 @@ export default function Dashboard() {
                         ? sprintsResponse.data
                         : []
                 );
+
 
             } catch (err) {
 
@@ -166,6 +177,7 @@ export default function Dashboard() {
 
         };
 
+
         fetchDashboardData();
 
     }, [user, role]);
@@ -178,6 +190,7 @@ export default function Dashboard() {
     const projectStats = useMemo(() => {
 
         const total = projects.length;
+
 
         /*
          * Completed projects
@@ -201,16 +214,8 @@ export default function Dashboard() {
         /*
          * Active projects
          *
-         * Anything that is not completed
-         * is considered active/current.
-         *
-         * This fixes:
-         *
-         * Total Projects = 1
-         * Active Projects = 0
-         *
-         * when the project has a status such as
-         * PLANNED, NEW, PENDING, etc.
+         * Any project which is not completed
+         * is treated as active/current.
          */
         const active =
             projects.filter((project) => {
@@ -319,6 +324,7 @@ export default function Dashboard() {
     const activeSprint = useMemo(() => {
 
         return (
+
             sprints.find((sprint) => {
 
                 const status =
@@ -334,9 +340,16 @@ export default function Dashboard() {
                     status === "ONGOING"
                 );
 
-            }) ||
-            sprints[0] ||
+            })
+
+            ||
+
+            sprints[0]
+
+            ||
+
             null
+
         );
 
     }, [sprints]);
@@ -354,7 +367,7 @@ export default function Dashboard() {
 
 
             /*
-             * Match tasks to their project.
+             * Find tasks belonging to this project.
              */
             const projectTasks =
                 tasks.filter((task) => {
@@ -362,6 +375,7 @@ export default function Dashboard() {
                     return (
                         task.projectId ===
                             projectId ||
+
                         task.project?.id ===
                             projectId
                     );
@@ -370,7 +384,7 @@ export default function Dashboard() {
 
 
             /*
-             * Completed tasks
+             * Count completed tasks.
              */
             const completed =
                 projectTasks.filter(
@@ -395,23 +409,28 @@ export default function Dashboard() {
 
 
             /*
-             * Project progress
+             * Calculate project progress.
              */
             const progress =
                 projectTasks.length > 0
+
                     ? Math.round(
                           (completed /
                               projectTasks.length) *
                               100
                       )
+
                     : 0;
 
 
             return {
                 ...project,
+
                 taskCount:
                     projectTasks.length,
+
                 completed,
+
                 progress,
             };
 
@@ -438,59 +457,6 @@ export default function Dashboard() {
 
 
     /* =====================================================
-       RECENT TASKS
-       ===================================================== */
-
-    const recentTasks = useMemo(() => {
-
-        return [...tasks]
-            .sort((a, b) => {
-
-                const first =
-                    new Date(
-                        a.updatedAt ||
-                            a.createdAt ||
-                            0
-                    ).getTime();
-
-                const second =
-                    new Date(
-                        b.updatedAt ||
-                            b.createdAt ||
-                            0
-                    ).getTime();
-
-                return second - first;
-
-            })
-            .slice(0, 5);
-
-    }, [tasks]);
-
-
-    /* =====================================================
-       FORMAT STATUS
-       ===================================================== */
-
-    const formatStatus = (status) => {
-
-        if (!status) {
-            return "Not started";
-        }
-
-        return String(status)
-            .replace(/_/g, " ")
-            .toLowerCase()
-            .replace(
-                /\b\w/g,
-                (letter) =>
-                    letter.toUpperCase()
-            );
-
-    };
-
-
-    /* =====================================================
        REFRESH
        ===================================================== */
 
@@ -500,21 +466,29 @@ export default function Dashboard() {
 
 
     /* =====================================================
-       ROLE-BASED DASHBOARD
+       MANAGER DASHBOARD
        ===================================================== */
 
     if (role === "MANAGER") {
+
         return <ManagerDashboardView />;
-    }
 
-
-    if (role === "MEMBER") {
-        return <MemberDashboardView />;
     }
 
 
     /* =====================================================
-       UNKNOWN ROLE
+       MEMBER DASHBOARD
+       ===================================================== */
+
+    if (role === "MEMBER") {
+
+        return <MemberDashboardView />;
+
+    }
+
+
+    /* =====================================================
+       USER / ROLE VALIDATION
        ===================================================== */
 
     if (!user || !role) {
@@ -621,7 +595,9 @@ export default function Dashboard() {
        ===================================================== */
 
     return (
+
         <div className="dashboard-page">
+
 
             {/* =================================================
                 HEADER
@@ -635,14 +611,19 @@ export default function Dashboard() {
                         ADMIN WORKSPACE
                     </div>
 
+
                     <h1>
+
                         Good to see you,{" "}
+
                         <span>
                             {user.fullName ||
                                 user.username ||
                                 "Admin"}
                         </span>
+
                     </h1>
+
 
                     <p>
                         A clear view of what is moving,
@@ -674,6 +655,7 @@ export default function Dashboard() {
 
             <section className="dashboard-flow">
 
+
                 <div className="dashboard-flow-intro">
 
                     <span>
@@ -689,6 +671,7 @@ export default function Dashboard() {
 
                 <div className="dashboard-flow-line">
 
+
                     {/* PROJECTS */}
 
                     <div className="dashboard-flow-item">
@@ -697,17 +680,20 @@ export default function Dashboard() {
                             01
                         </span>
 
+
                         <div>
 
                             <small>
                                 PROJECTS
                             </small>
 
+
                             <strong>
                                 {
                                     projectStats.total
                                 }
                             </strong>
+
 
                             <p>
                                 {
@@ -732,15 +718,18 @@ export default function Dashboard() {
                             02
                         </span>
 
+
                         <div>
 
                             <small>
                                 WORK
                             </small>
 
+
                             <strong>
                                 {taskStats.total}
                             </strong>
+
 
                             <p>
                                 {
@@ -765,17 +754,20 @@ export default function Dashboard() {
                             03
                         </span>
 
+
                         <div>
 
                             <small>
                                 SPRINT
                             </small>
 
+
                             <strong>
                                 {activeSprint
                                     ? "Active"
                                     : "None"}
                             </strong>
+
 
                             <p>
                                 {activeSprint?.name ||
@@ -785,6 +777,7 @@ export default function Dashboard() {
                         </div>
 
                     </div>
+
 
                 </div>
 
@@ -797,11 +790,13 @@ export default function Dashboard() {
 
             <section className="dashboard-workspace">
 
+
                 {/* =================================================
                     PROJECT JOURNEY
                     ================================================= */}
 
                 <div className="dashboard-main-column">
+
 
                     <div className="dashboard-section-heading">
 
@@ -852,6 +847,7 @@ export default function Dashboard() {
 
                         <div className="dashboard-project-list">
 
+
                             {featuredProjects.map(
                                 (project) => (
 
@@ -861,6 +857,7 @@ export default function Dashboard() {
                                             project.id
                                         }
                                     >
+
 
                                         <div className="dashboard-project-icon">
 
@@ -876,6 +873,7 @@ export default function Dashboard() {
                                                     project.title ||
                                                     "Untitled Project"}
                                             </strong>
+
 
                                             <span>
                                                 {
@@ -893,11 +891,13 @@ export default function Dashboard() {
 
                                         <div className="dashboard-project-progress">
 
+
                                             <div>
 
                                                 <span>
                                                     Progress
                                                 </span>
+
 
                                                 <strong>
                                                     {
@@ -922,6 +922,7 @@ export default function Dashboard() {
 
                                         </div>
 
+
                                     </div>
 
                                 )
@@ -940,11 +941,13 @@ export default function Dashboard() {
 
                 <aside className="dashboard-side-column">
 
+
                     <div className="dashboard-side-heading">
 
                         <span>
                             DELIVERY SIGNAL
                         </span>
+
 
                         <h2>
                             Current rhythm
@@ -963,11 +966,13 @@ export default function Dashboard() {
 
                         </div>
 
+
                         <div>
 
                             <span>
                                 COMPLETION
                             </span>
+
 
                             <strong>
                                 {
@@ -975,6 +980,7 @@ export default function Dashboard() {
                                 }
                                 %
                             </strong>
+
 
                             <p>
                                 Overall task completion
@@ -995,17 +1001,20 @@ export default function Dashboard() {
 
                         </div>
 
+
                         <div>
 
                             <span>
                                 IN PROGRESS
                             </span>
 
+
                             <strong>
                                 {
                                     taskStats.inProgress
                                 }
                             </strong>
+
 
                             <p>
                                 Tasks currently moving
@@ -1026,17 +1035,20 @@ export default function Dashboard() {
 
                         </div>
 
+
                         <div>
 
                             <span>
                                 SPRINT
                             </span>
 
+
                             <strong>
                                 {activeSprint
                                     ? activeSprint.name
                                     : "None"}
                             </strong>
+
 
                             <p>
                                 Current delivery cycle
@@ -1046,85 +1058,8 @@ export default function Dashboard() {
 
                     </div>
 
+
                 </aside>
-
-            </section>
-
-
-            {/* =================================================
-                RECENT WORK
-                ================================================= */}
-
-            <section className="dashboard-recent">
-
-                <div className="dashboard-section-heading">
-
-                    <div>
-
-                        <span>
-                            RECENT WORK
-                        </span>
-
-                        <h2>
-                            Latest movement
-                        </h2>
-
-                    </div>
-
-                </div>
-
-
-                {recentTasks.length === 0 ? (
-
-                    <div className="dashboard-empty">
-
-                        <Empty
-                            description={
-                                "No recent tasks"
-                            }
-                        />
-
-                    </div>
-
-                ) : (
-
-                    <div className="dashboard-task-strip">
-
-                        {recentTasks.map(
-                            (task) => (
-
-                                <div
-                                    className="dashboard-task-item"
-                                    key={task.id}
-                                >
-
-                                    <div>
-
-                                        <strong>
-                                            {task.title ||
-                                                task.name ||
-                                                "Untitled task"}
-                                        </strong>
-
-                                        <span>
-                                            {formatStatus(
-                                                task.status
-                                            )}
-                                        </span>
-
-                                    </div>
-
-
-                                    <ArrowRightOutlined />
-
-                                </div>
-
-                            )
-                        )}
-
-                    </div>
-
-                )}
 
             </section>
 
@@ -1135,11 +1070,13 @@ export default function Dashboard() {
 
             <section className="dashboard-admin-link">
 
+
                 <div>
 
                     <span>
                         ADMINISTRATION
                     </span>
+
 
                     <strong>
                         Manage users and workspace resources
@@ -1160,8 +1097,11 @@ export default function Dashboard() {
 
                 </Button>
 
+
             </section>
 
+
         </div>
+
     );
 }
