@@ -1,0 +1,805 @@
+/* =========================================
+   TASKTIDE — MANAGER PROJECT COMMAND
+   ========================================= */
+
+.manager-dashboard {
+    min-height: 100%;
+    padding: 30px 34px 40px;
+    background: #f7f1f2;
+    color: #351d2d;
+}
+
+/* HEADER */
+
+.manager-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.manager-eyebrow {
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #9b657c;
+}
+
+.manager-header h1 {
+    margin: 5px 0 4px;
+    font-size: 29px;
+    line-height: 1.15;
+    font-weight: 750;
+    color: #351d2d;
+}
+
+.manager-header p {
+    margin: 0;
+    color: #876d7b;
+    font-size: 13px;
+}
+
+.manager-refresh {
+    border: 1px solid #d8bcc8;
+    background: #fffaf8;
+    color: #5a2948;
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.manager-refresh:hover {
+    background: #f1dce4;
+}
+
+.manager-refresh:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* COMMAND AREA */
+
+.manager-command-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 0.8fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.manager-sprint-panel {
+    background: #5a2948;
+    color: #fff8f4;
+    border-radius: 20px;
+    padding: 25px;
+    min-height: 205px;
+}
+
+.manager-signal-panel {
+    background: #e8c7d1;
+    border: 1px solid #ddc0ca;
+    border-radius: 20px;
+    padding: 25px;
+}
+
+.manager-panel-label {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    font-weight: 800;
+    color: #c997a9;
+}
+
+.manager-sprint-panel .manager-panel-label {
+    color: #d9b0c0;
+}
+
+.manager-sprint-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.manager-sprint-heading h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #fff8f4;
+}
+
+.manager-sprint-heading p {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #dec2cd;
+}
+
+.manager-progress-ring {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 6px solid #c58da2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.manager-progress-ring strong {
+    font-size: 17px;
+    line-height: 1;
+}
+
+.manager-progress-ring span {
+    margin-top: 4px;
+    font-size: 8px;
+    color: #e2c4cf;
+}
+
+.manager-progress-track {
+    height: 7px;
+    margin-top: 22px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.manager-progress-track div {
+    height: 100%;
+    background: #f0d5a8;
+    border-radius: inherit;
+    transition: width 0.3s ease;
+}
+
+.manager-sprint-footer {
+    margin-top: 17px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 11px;
+    color: #dfc5ce;
+}
+
+.manager-sprint-footer span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.manager-sprint-footer button {
+    margin-left: auto;
+    border: none;
+    background: #f0d5a8;
+    color: #48263a;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.manager-sprint-footer button:hover {
+    background: #f5dfbf;
+}
+
+.manager-sprint-footer button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* SIGNAL */
+
+.manager-signal-main {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.manager-signal-main > svg {
+    font-size: 31px;
+    color: #8d536b;
+}
+
+.manager-signal-main strong {
+    display: block;
+    font-size: 32px;
+    line-height: 1;
+    color: #5a2948;
+}
+
+.manager-signal-main span {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #765366;
+}
+
+.manager-signal-note {
+    margin-top: 22px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(90, 41, 72, 0.12);
+    font-size: 11px;
+    line-height: 1.5;
+    color: #765366;
+}
+
+/* WORKFLOW */
+
+.manager-workflow {
+    margin-bottom: 30px;
+}
+
+.manager-section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 13px;
+}
+
+.manager-section-heading span {
+    font-size: 10px;
+    letter-spacing: 1.7px;
+    font-weight: 800;
+    color: #9b657c;
+}
+
+.manager-section-heading h2 {
+    margin: 4px 0 0;
+    font-size: 20px;
+    color: #351d2d;
+}
+
+.manager-section-heading > strong {
+    font-size: 11px;
+    color: #876d7b;
+}
+
+.manager-workflow-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid #ead6dc;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fffaf8;
+}
+
+.manager-stage {
+    min-height: 104px;
+    padding: 18px 20px;
+    border-right: 1px solid #ead6dc;
+    position: relative;
+}
+
+.manager-stage:last-child {
+    border-right: none;
+}
+
+.manager-stage::after {
+    content: "";
+    position: absolute;
+    left: 20px;
+    bottom: 0;
+    width: 32px;
+    height: 3px;
+    background: #c9a0af;
+}
+
+.manager-stage.active::after {
+    width: 58px;
+    background: #8d536b;
+}
+
+.manager-stage.complete::after {
+    width: 58px;
+    background: #b77c92;
+}
+
+.manager-stage span {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.3px;
+    font-weight: 800;
+    color: #98788a;
+}
+
+.manager-stage strong {
+    display: block;
+    margin-top: 9px;
+    font-size: 27px;
+    color: #4d293e;
+}
+
+.manager-stage small {
+    color: #9a7d8a;
+    font-size: 10px;
+}
+
+/* MAIN CONTENT */
+
+.manager-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.8fr);
+    gap: 22px;
+}
+
+.manager-main-column {
+    min-width: 0;
+}
+
+.manager-main-column > .manager-section-heading button {
+    border: none;
+    background: transparent;
+    color: #8d536b;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* PROJECT RISK */
+
+.manager-project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.manager-project-row {
+    min-height: 72px;
+    padding: 12px 15px;
+    background: #fffaf8;
+    border: 1px solid #ead6dc;
+    border-radius: 13px;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 150px 18px;
+    align-items: center;
+    gap: 12px;
+}
+
+.manager-project-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #ead5db;
+    color: #8d536b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.manager-project-info {
+    min-width: 0;
+}
+
+.manager-project-info strong {
+    display: block;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.manager-project-info span {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    color: #9a7d8a;
+}
+
+.manager-project-progress > div:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.manager-project-progress span {
+    font-size: 11px;
+    font-weight: 750;
+    color: #5a2948;
+}
+
+.manager-project-progress small {
+    font-size: 9px;
+    color: #a0838e;
+}
+
+.manager-mini-track {
+    height: 5px;
+    margin-top: 7px;
+    background: #eadde1;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.manager-mini-track div {
+    height: 100%;
+    background: #9b657c;
+    border-radius: inherit;
+}
+
+.manager-risk-icon {
+    color: #9b657c;
+    font-size: 15px;
+}
+
+/* EMPTY */
+
+.manager-empty {
+    min-height: 90px;
+    border: 1px dashed #d8bec8;
+    border-radius: 14px;
+    background: #fffaf8;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 18px;
+    color: #876d7b;
+}
+
+.manager-empty svg {
+    font-size: 24px;
+    color: #9b657c;
+}
+
+.manager-empty strong {
+    display: block;
+    color: #513043;
+    font-size: 13px;
+}
+
+.manager-empty p {
+    margin: 4px 0 0;
+    font-size: 10px;
+}
+
+.manager-empty.compact {
+    min-height: 65px;
+}
+
+/* PRIORITY */
+
+.manager-priority-heading {
+    margin-top: 29px;
+}
+
+.manager-priority-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.manager-task-row {
+    width: 100%;
+    border: 1px solid #ead6dc;
+    background: #fffaf8;
+    border-radius: 11px;
+    padding: 11px 14px;
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) 15px;
+    gap: 12px;
+    align-items: center;
+    text-align: left;
+    color: #351d2d;
+    cursor: pointer;
+}
+
+.manager-task-row:hover {
+    border-color: #b98097;
+    transform: translateX(2px);
+}
+
+.manager-task-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #9b657c;
+}
+
+.manager-task-row strong {
+    display: block;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.manager-task-row small {
+    display: block;
+    margin-top: 3px;
+    color: #987b88;
+    font-size: 9px;
+}
+
+.manager-task-row > svg {
+    font-size: 10px;
+    color: #9b657c;
+}
+
+/* SIDE */
+
+.manager-side-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.manager-team-card,
+.manager-deadline-card {
+    background: #fffaf8;
+    border: 1px solid #ead6dc;
+    border-radius: 17px;
+    padding: 20px;
+}
+
+.manager-card-heading span {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    color: #9b657c;
+}
+
+.manager-card-heading h3 {
+    margin: 5px 0 0;
+    font-size: 16px;
+    color: #432638;
+}
+
+.manager-card-heading h3 svg {
+    color: #9b657c;
+    margin-right: 7px;
+}
+
+/* MEMBERS */
+
+.manager-member-stack {
+    margin-top: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.manager-member {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.manager-avatar {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #ead5db;
+    color: #6b3651;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.manager-member strong {
+    display: block;
+    font-size: 11px;
+    color: #4d293e;
+}
+
+.manager-member span {
+    display: block;
+    margin-top: 2px;
+    font-size: 9px;
+    color: #9a7d8a;
+}
+
+.manager-muted {
+    color: #9a7d8a;
+    font-size: 11px;
+}
+
+/* DEADLINES */
+
+.manager-deadline-list {
+    margin-top: 14px;
+}
+
+.manager-deadline {
+    width: 100%;
+    border: none;
+    border-top: 1px solid #eee0e4;
+    background: transparent;
+    padding: 11px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.manager-deadline:hover strong {
+    color: #8d536b;
+}
+
+.manager-deadline div {
+    min-width: 0;
+}
+
+.manager-deadline strong {
+    display: block;
+    font-size: 11px;
+    color: #4d293e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+}
+
+.manager-deadline span {
+    display: block;
+    margin-top: 3px;
+    color: #9a7d8a;
+    font-size: 9px;
+}
+
+.manager-deadline time {
+    white-space: nowrap;
+    font-size: 9px;
+    font-weight: 750;
+    color: #8d536b;
+}
+
+/* ACTION BAR */
+
+.manager-action-bar {
+    margin-top: 30px;
+    padding: 17px 20px;
+    background: #ead5db;
+    border: 1px solid #ddc1cb;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.manager-action-bar > div:first-child span {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+    color: #9b657c;
+}
+
+.manager-action-bar > div:first-child strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #4d293e;
+}
+
+.manager-action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.manager-action-buttons button {
+    border: 1px solid #c99dad;
+    background: #fffaf8;
+    color: #5a2948;
+    border-radius: 9px;
+    padding: 9px 13px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.manager-action-buttons button:hover {
+    background: #f5e4e8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .manager-command-grid,
+    .manager-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .manager-side-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .manager-dashboard {
+        padding: 22px 16px 30px;
+    }
+
+    .manager-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .manager-workflow-strip {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .manager-stage:nth-child(2) {
+        border-right: none;
+    }
+
+    .manager-stage:nth-child(-n + 2) {
+        border-bottom: 1px solid #ead6dc;
+    }
+
+    .manager-project-row {
+        grid-template-columns: 36px minmax(0, 1fr) 18px;
+    }
+
+    .manager-project-progress {
+        display: none;
+    }
+
+    .manager-side-column {
+        display: flex;
+    }
+
+    .manager-action-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .manager-action-buttons {
+        width: 100%;
+    }
+
+    .manager-action-buttons button {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 500px) {
+    .manager-sprint-heading {
+        align-items: flex-start;
+    }
+
+    .manager-progress-ring {
+        width: 62px;
+        height: 62px;
+    }
+
+    .manager-sprint-footer {
+        flex-wrap: wrap;
+    }
+
+    .manager-sprint-footer button {
+        margin-left: 0;
+    }
+
+    .manager-workflow-strip {
+        grid-template-columns: 1fr;
+    }
+
+    .manager-stage {
+        border-right: none;
+        border-bottom: 1px solid #ead6dc;
+    }
+
+    .manager-stage:last-child {
+        border-bottom: none;
+    }
+}
