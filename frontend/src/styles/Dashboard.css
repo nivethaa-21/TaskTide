@@ -1,59 +1,24 @@
 /* =========================================================
-   TASKTIDE — MAIN DASHBOARD
-   Clean project-focused workspace
+   TASKTIDE
+   MAIN PROJECT DASHBOARD
    ========================================================= */
 
 .dashboard-page {
     min-height: 100%;
 
-    padding: 34px 44px 50px;
+    padding: 30px 42px 32px;
 
     background:
         radial-gradient(
-            circle at 88% 4%,
-            rgba(190, 143, 157, 0.09),
-            transparent 27%
+            circle at 86% 8%,
+            rgba(165, 111, 130, 0.10),
+            transparent 24%
         ),
         #fbf8f6;
 
-    color: #402536;
-}
+    color: #422637;
 
-
-/* =========================================================
-   LOADING
-   ========================================================= */
-
-.dashboard-loading {
-    min-height: 65vh;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 9px;
-
-    color: #8f747f;
-
-    font-size: 11px;
-}
-
-.loading-dot {
-    width: 7px;
-    height: 7px;
-
-    border-radius: 50%;
-
-    background: #63354d;
-
-    animation: loadingPulse 1s ease-in-out infinite;
-}
-
-@keyframes loadingPulse {
-    50% {
-        opacity: 0.3;
-        transform: scale(0.7);
-    }
+    box-sizing: border-box;
 }
 
 
@@ -62,21 +27,19 @@
    ========================================================= */
 
 .dashboard-header {
-    min-height: 105px;
-
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
 
-    padding-bottom: 27px;
+    padding-bottom: 24px;
 
-    border-bottom: 1px solid #e3d6db;
+    border-bottom: 1px solid #e2d5da;
 }
 
 .dashboard-eyebrow {
-    margin-bottom: 10px;
+    margin-bottom: 9px;
 
-    color: #9c687d;
+    color: #99657a;
 
     font-size: 8px;
     font-weight: 800;
@@ -84,12 +47,12 @@
     letter-spacing: 0.19em;
 }
 
-.dashboard-heading h1 {
+.dashboard-header h1 {
     margin: 0;
 
-    color: #3d2332;
+    color: #3e2433;
 
-    font-size: 31px;
+    font-size: 30px;
     line-height: 1.1;
 
     font-weight: 760;
@@ -97,18 +60,18 @@
     letter-spacing: -0.045em;
 }
 
-.dashboard-heading p {
+.dashboard-header p {
     margin: 8px 0 0;
 
-    color: #8d737e;
+    color: #8c737d;
 
     font-size: 11px;
 }
 
 .dashboard-date {
-    padding-top: 3px;
+    padding-top: 2px;
 
-    color: #927884;
+    color: #967b86;
 
     font-size: 9px;
 }
@@ -119,69 +82,153 @@
    ========================================================= */
 
 .dashboard-error {
-    margin-top: 15px;
+    margin-top: 14px;
 
     padding: 10px 13px;
 
-    border: 1px solid #ddc4cc;
+    border: 1px solid #dfc6ce;
 
-    background: #fff3f5;
+    background: #fff4f5;
 
-    color: #713c52;
+    color: #743e55;
 
     font-size: 10px;
 }
 
 
 /* =========================================================
-   PROJECT COUNT
+   PROJECT OVERVIEW
    ========================================================= */
 
-.project-count-section {
+.project-overview {
     min-height: 145px;
 
     display: flex;
     align-items: center;
+    justify-content: space-between;
 
-    gap: 22px;
-
-    border-bottom: 1px solid #e3d6db;
+    border-bottom: 1px solid #e0d3d8;
 }
 
-.project-count-number {
-    color: #63344d;
 
-    font-size: 78px;
-    line-height: 0.9;
+/* =========================================================
+   TOTAL PROJECTS
+   ========================================================= */
 
-    font-weight: 760;
-
-    letter-spacing: -0.075em;
-}
-
-.project-count-copy {
+.project-total {
     display: flex;
     flex-direction: column;
 
-    gap: 5px;
-
-    padding-top: 8px;
+    gap: 6px;
 }
 
-.project-count-copy span {
-    color: #9c687d;
+.overview-label {
+    color: #9b687c;
 
     font-size: 8px;
     font-weight: 850;
 
-    letter-spacing: 0.18em;
+    letter-spacing: 0.17em;
 }
 
-.project-count-copy strong {
-    color: #5c3949;
+.project-total-line {
+    display: flex;
+    align-items: baseline;
 
-    font-size: 12px;
+    gap: 12px;
+}
+
+.project-total-line strong {
+    color: #63354d;
+
+    font-size: 68px;
+    line-height: 0.9;
+
+    font-weight: 760;
+
+    letter-spacing: -0.07em;
+}
+
+.project-total-line span {
+    color: #80636f;
+
+    font-size: 11px;
     font-weight: 600;
+}
+
+
+/* =========================================================
+   COMPLETION
+   ========================================================= */
+
+.completion-block {
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+}
+
+.completion-ring {
+    position: relative;
+
+    width: 62px;
+    height: 62px;
+}
+
+.completion-ring svg {
+    width: 100%;
+    height: 100%;
+
+    transform: rotate(-90deg);
+}
+
+.completion-ring circle {
+    fill: none;
+
+    stroke-width: 3;
+}
+
+.ring-background {
+    stroke: #e9dfe2;
+}
+
+.ring-progress {
+    stroke: #7b4961;
+
+    stroke-linecap: round;
+
+    pathLength: 100;
+
+    transition: stroke-dasharray 0.6s ease;
+}
+
+.completion-ring > span {
+    position: absolute;
+
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #63354d;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.completion-copy {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.completion-copy strong {
+    color: #553143;
+
+    font-size: 10px;
+    font-weight: 650;
 }
 
 
@@ -189,24 +236,22 @@
    ONGOING PROJECTS
    ========================================================= */
 
-.ongoing-section {
-    margin-top: 32px;
+.ongoing-projects {
+    margin-top: 29px;
 }
 
-.section-header {
+.ongoing-header {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
 
-    padding-bottom: 13px;
+    padding-bottom: 12px;
 
     border-bottom: 1px solid #dcd0d5;
 }
 
 .section-label {
-    display: block;
-
-    color: #9c687d;
+    color: #9b687c;
 
     font-size: 8px;
     font-weight: 850;
@@ -214,10 +259,10 @@
     letter-spacing: 0.18em;
 }
 
-.section-header h2 {
+.ongoing-header h2 {
     margin: 6px 0 0;
 
-    color: #492839;
+    color: #4a2939;
 
     font-size: 21px;
     font-weight: 720;
@@ -225,33 +270,33 @@
     letter-spacing: -0.035em;
 }
 
-.ongoing-count {
-    color: #9b7e89;
+.active-count {
+    color: #9b7f89;
 
     font-size: 9px;
 }
 
 
 /* =========================================================
-   PROJECT ROWS
+   ONGOING LIST
    ========================================================= */
 
-.project-rows {
+.ongoing-list {
     border-bottom: 1px solid #dcd0d5;
 }
 
-.project-row {
+.ongoing-project {
     width: 100%;
 
-    min-height: 102px;
+    min-height: 94px;
 
     display: grid;
 
     grid-template-columns:
         48px
         minmax(0, 1fr)
-        55px
-        25px;
+        52px
+        24px;
 
     align-items: center;
 
@@ -260,7 +305,7 @@
     border: 0;
     border-bottom: 1px solid #e9e0e3;
 
-    padding: 0 5px;
+    padding: 0 4px;
 
     background: transparent;
 
@@ -269,15 +314,15 @@
     cursor: pointer;
 
     transition:
-        background 0.22s ease,
-        padding-left 0.22s ease;
+        background 0.2s ease,
+        padding-left 0.2s ease;
 }
 
-.project-row:last-child {
+.ongoing-project:last-child {
     border-bottom: 0;
 }
 
-.project-row:hover {
+.ongoing-project:hover {
     padding-left: 12px;
 
     background: rgba(165, 111, 130, 0.055);
@@ -286,11 +331,11 @@
 .project-number {
     color: #aa7d8e;
 
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 800;
 }
 
-.project-main {
+.ongoing-details {
     min-width: 0;
 
     display: flex;
@@ -299,10 +344,10 @@
     gap: 6px;
 }
 
-.project-title {
+.ongoing-name {
     overflow: hidden;
 
-    color: #4a2939;
+    color: #4b293a;
 
     font-size: 12px;
     font-weight: 700;
@@ -311,41 +356,39 @@
     text-overflow: ellipsis;
 }
 
-.project-meta {
+.ongoing-meta {
     color: #a0838e;
 
     font-size: 8px;
 }
 
-.project-progress-track {
+.ongoing-track {
     width: 100%;
-    max-width: 650px;
+    max-width: 720px;
 
     height: 4px;
-
-    margin-top: 2px;
 
     overflow: hidden;
 
     background: #e9dfe2;
 }
 
-.project-progress-fill {
+.ongoing-fill {
     display: block;
 
     height: 100%;
 
     background: linear-gradient(
         90deg,
-        #63344d,
+        #63354d,
         #a66f82
     );
 
     transition: width 0.6s ease;
 }
 
-.project-percentage {
-    color: #704259;
+.ongoing-percent {
+    color: #71455c;
 
     font-size: 10px;
     font-weight: 750;
@@ -353,21 +396,21 @@
     text-align: right;
 }
 
-.project-arrow {
-    color: #a16f82;
+.ongoing-arrow {
+    color: #a06d81;
 
     font-size: 15px;
 
     opacity: 0;
 
-    transform: translateX(-3px);
+    transform: translateX(-4px);
 
     transition:
         opacity 0.2s ease,
         transform 0.2s ease;
 }
 
-.project-row:hover .project-arrow {
+.ongoing-project:hover .ongoing-arrow {
     opacity: 1;
 
     transform: translateX(0);
@@ -378,8 +421,8 @@
    EMPTY STATE
    ========================================================= */
 
-.empty-projects {
-    min-height: 145px;
+.empty-ongoing {
+    min-height: 120px;
 
     display: flex;
     align-items: center;
@@ -389,7 +432,7 @@
     border-bottom: 1px solid #dcd0d5;
 }
 
-.empty-mark {
+.empty-icon {
     width: 34px;
     height: 34px;
 
@@ -400,18 +443,18 @@
     border: 1px solid #cdb5be;
     border-radius: 50%;
 
-    color: #6d4056;
+    color: #6c3c55;
 
     font-size: 13px;
 }
 
-.empty-projects strong {
+.empty-ongoing strong {
     color: #573044;
 
     font-size: 10px;
 }
 
-.empty-projects p {
+.empty-ongoing p {
     margin: 4px 0 0;
 
     color: #9a818b;
@@ -421,81 +464,66 @@
 
 
 /* =========================================================
-   DELIVERY OUTLOOK
+   BOTTOM DETAIL
    ========================================================= */
 
-.delivery-outlook {
-    margin-top: 32px;
-
-    border-top: 1px solid #dcd0d5;
-    border-bottom: 1px solid #dcd0d5;
-}
-
-.outlook-heading {
+.dashboard-bottom {
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    padding: 13px 0 11px;
+    padding-top: 18px;
 
-    border-bottom: 1px solid #e5dade;
-}
+    color: #aa929b;
 
-.outlook-heading > span:last-child {
-    color: #a08791;
-
-    font-size: 8px;
-}
-
-.outlook-content {
-    min-height: 86px;
-
-    display: flex;
-    align-items: center;
-
-    gap: 26px;
-}
-
-.outlook-item {
-    display: flex;
-    align-items: baseline;
-
-    gap: 8px;
-}
-
-.outlook-item strong {
-    color: #63344d;
-
-    font-size: 24px;
-    font-weight: 760;
-
-    letter-spacing: -0.04em;
-}
-
-.outlook-item span {
-    color: #967b86;
-
-    font-size: 8px;
-    font-weight: 700;
-
-    text-transform: uppercase;
+    font-size: 7px;
 
     letter-spacing: 0.08em;
 }
 
-.outlook-divider {
-    width: 1px;
-    height: 27px;
+.dashboard-bottom span:first-child {
+    color: #987081;
 
-    background: #ddcfd4;
+    font-weight: 800;
+
+    letter-spacing: 0.16em;
 }
 
-.outlook-note {
-    margin-left: auto;
 
-    color: #9a818b;
+/* =========================================================
+   LOADING
+   ========================================================= */
 
-    font-size: 8px;
+.dashboard-loading {
+    min-height: 60vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    color: #8e737e;
+
+    font-size: 10px;
+}
+
+.dashboard-loading span {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #63354d;
+
+    animation: dashboardPulse 1s infinite ease-in-out;
+}
+
+@keyframes dashboardPulse {
+    50% {
+        opacity: 0.3;
+        transform: scale(0.7);
+    }
 }
 
 
@@ -503,30 +531,40 @@
    RESPONSIVE
    ========================================================= */
 
-@media (max-width: 900px) {
+@media (max-width: 800px) {
 
     .dashboard-page {
-        padding: 28px 27px 40px;
+        padding: 27px 27px 35px;
     }
 
-    .dashboard-heading h1 {
+    .dashboard-header h1 {
         font-size: 27px;
     }
 
-    .project-row {
+    .project-overview {
+        min-height: 125px;
+    }
+
+    .project-total-line strong {
+        font-size: 60px;
+    }
+
+    .ongoing-project {
         grid-template-columns:
-            38px
+            36px
             minmax(0, 1fr)
-            50px
+            45px
             20px;
+
+        gap: 10px;
     }
 }
 
 
-@media (max-width: 650px) {
+@media (max-width: 600px) {
 
     .dashboard-page {
-        padding: 23px 18px 35px;
+        padding: 22px 18px 30px;
     }
 
     .dashboard-header {
@@ -535,63 +573,65 @@
         gap: 12px;
     }
 
-    .dashboard-date {
-        padding-top: 0;
+    .project-overview {
+        min-height: 115px;
     }
 
-    .project-count-section {
-        min-height: 120px;
+    .completion-block {
+        gap: 8px;
     }
 
-    .project-count-number {
-        font-size: 62px;
+    .completion-ring {
+        width: 52px;
+        height: 52px;
     }
 
-    .project-row {
-        min-height: 88px;
+    .completion-copy {
+        display: none;
+    }
+
+    .project-total-line strong {
+        font-size: 54px;
+    }
+
+    .ongoing-project {
+        min-height: 84px;
 
         grid-template-columns:
-            28px
+            27px
             minmax(0, 1fr)
             42px
-            18px;
-
-        gap: 9px;
+            17px;
     }
 
-    .project-title {
+    .ongoing-name {
         font-size: 11px;
     }
 
-    .outlook-content {
-        gap: 17px;
-    }
-
-    .outlook-note {
+    .dashboard-bottom {
         display: none;
     }
 }
 
 
-@media (max-width: 430px) {
+@media (max-width: 420px) {
 
-    .dashboard-heading h1 {
-        font-size: 24px;
+    .dashboard-header h1 {
+        font-size: 23px;
     }
 
-    .project-count-section {
-        gap: 15px;
+    .project-total-line strong {
+        font-size: 48px;
     }
 
-    .project-count-number {
-        font-size: 55px;
+    .ongoing-arrow {
+        display: none;
     }
 
-    .project-count-copy strong {
-        font-size: 10px;
-    }
-
-    .project-percentage {
-        font-size: 9px;
+    .ongoing-project {
+        grid-template-columns:
+            25px
+            minmax(0, 1fr)
+            40px;
     }
 }
