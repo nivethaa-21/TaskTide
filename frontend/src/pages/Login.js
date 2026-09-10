@@ -37,7 +37,7 @@ export default function Login() {
 
             const response = await api.post("/auth/login", {
                 email: email.trim(),
-                password: password
+                password
             });
 
             const token = response.data?.token;
@@ -73,7 +73,7 @@ export default function Login() {
             navigate("/dashboard");
 
         } catch (error) {
-            console.error(error);
+            console.error("Login error:", error);
 
             alert(
                 error?.response?.data?.message ||
@@ -88,7 +88,7 @@ export default function Login() {
     return (
         <div className="tasktide-auth-page">
 
-            {/* BACKGROUND DESIGN */}
+            {/* FINAL LOGIN IMAGE */}
             <div
                 className="tasktide-login-background"
                 style={{
@@ -97,18 +97,15 @@ export default function Login() {
                 }}
             />
 
-            {/* REAL LOGIN PANEL */}
+            {/* REAL FUNCTIONAL FORM */}
             <div className="tasktide-login-panel">
-
-                {/* Hide Create Account artwork from PNG */}
-                <div className="tasktide-create-cover"></div>
 
                 <form
                     className="tasktide-real-login"
                     onSubmit={handleLogin}
                 >
 
-                    {/* EMAIL */}
+                    {/* USERNAME / EMAIL */}
                     <div className="tasktide-field tasktide-email">
 
                         <UserOutlined />
@@ -152,7 +149,7 @@ export default function Login() {
                             className="tasktide-eye"
                             onClick={() =>
                                 setShowPassword(
-                                    !showPassword
+                                    (value) => !value
                                 )
                             }
                             aria-label={
@@ -175,7 +172,6 @@ export default function Login() {
                     <div className="tasktide-options">
 
                         <label>
-
                             <input
                                 type="checkbox"
                                 checked={rememberMe}
@@ -187,7 +183,6 @@ export default function Login() {
                             />
 
                             <span>Remember me</span>
-
                         </label>
 
 
@@ -205,25 +200,25 @@ export default function Login() {
                     </div>
 
 
-                    {/* LOGIN */}
+                    {/* REAL LOGIN BUTTON */}
                     <button
                         type="submit"
                         className="tasktide-login-button"
                         disabled={loading}
                     >
-
-                        {loading
-                            ? "Signing in..."
-                            : "Login"}
+                        <span>
+                            {loading
+                                ? "Signing in..."
+                                : "Login"}
+                        </span>
 
                         {!loading && (
                             <ArrowRightOutlined />
                         )}
-
                     </button>
 
 
-                    {/* REGISTER ONLY */}
+                    {/* REGISTER */}
                     <div className="tasktide-register">
 
                         <span>
