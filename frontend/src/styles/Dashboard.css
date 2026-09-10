@@ -1,77 +1,79 @@
+/* =========================================================
+   TASKTIDE — MANAGER PROJECT COMMAND
+   Aubergine / Dusty Rose / Champagne
+   ========================================================= */
+
 .dashboard-page {
     min-height: 100%;
-    padding: 30px 34px 40px;
+    padding: 28px 32px 36px;
     background: #f7efe3;
     color: #35172f;
 }
 
 /* =========================================================
-   ADMIN CONTROL HEADER
+   HEADER
    ========================================================= */
 
-.admin-control-header {
+.manager-command-header {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 26px;
+    margin-bottom: 24px;
 }
 
-.admin-eyebrow {
+.manager-kicker {
     display: flex;
     align-items: center;
-    gap: 9px;
-    margin-bottom: 9px;
+    gap: 8px;
+    margin-bottom: 8px;
     color: #8e596f;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.17em;
 }
 
-.admin-eyebrow-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #b8798f;
+.manager-kicker svg {
+    font-size: 13px;
 }
 
-.admin-control-header h1 {
+.manager-command-header h1 {
     margin: 0;
-    font-size: 34px;
-    line-height: 1.05;
+    color: #35172f;
+    font-size: 31px;
+    line-height: 1.08;
     letter-spacing: -0.035em;
     font-weight: 800;
 }
 
-.admin-control-header p {
-    margin: 9px 0 0;
-    max-width: 680px;
-    color: #755d69;
-    font-size: 14px;
+.manager-command-header p {
+    margin: 8px 0 0;
+    color: #806b75;
+    font-size: 13px;
 }
 
-.admin-refresh-button {
+.manager-refresh {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
-    border: 1px solid rgba(53, 23, 47, 0.14);
-    border-radius: 11px;
-    padding: 10px 15px;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid rgba(53, 23, 47, 0.12);
+    border-radius: 10px;
     background: #fffaf4;
     color: #35172f;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     transition: 0.2s ease;
 }
 
-.admin-refresh-button:hover {
+.manager-refresh:hover {
     border-color: #b8798f;
     transform: translateY(-1px);
 }
 
-.admin-refresh-button:disabled {
-    opacity: 0.65;
+.manager-refresh:disabled {
+    opacity: 0.6;
     cursor: default;
     transform: none;
 }
@@ -80,24 +82,24 @@
    ERROR
    ========================================================= */
 
-.admin-error-banner {
+.manager-error {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-    padding: 13px 15px;
-    border: 1px solid rgba(53, 23, 47, 0.13);
-    border-radius: 12px;
-    background: #fff8ef;
-    color: #5e3d50;
-    font-size: 13px;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(53, 23, 47, 0.12);
+    border-radius: 11px;
+    background: #fffaf4;
+    color: #684858;
+    font-size: 12px;
 }
 
-.admin-error-banner span {
+.manager-error span {
     flex: 1;
 }
 
-.admin-error-banner button {
+.manager-error button {
     border: 0;
     background: transparent;
     color: #8e596f;
@@ -106,618 +108,635 @@
 }
 
 /* =========================================================
-   WORKSPACE PULSE
+   SPRINT COMMAND
    ========================================================= */
 
-.admin-pulse-grid {
+.manager-sprint-command {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 285px;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.admin-pulse-main {
-    min-height: 185px;
-    padding: 25px;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    min-height: 205px;
+    margin-bottom: 15px;
+    overflow: hidden;
     border-radius: 18px;
     background: #35172f;
     color: #f7efe3;
-    overflow: hidden;
-    position: relative;
 }
 
-.admin-pulse-main::after {
+.sprint-command-left {
+    position: relative;
+    padding: 27px 30px;
+}
+
+.sprint-command-left::after {
     content: "";
     position: absolute;
-    right: -70px;
-    top: -90px;
-    width: 230px;
-    height: 230px;
-    border: 1px solid rgba(247, 239, 227, 0.12);
-    border-radius: 50%;
+    right: 0;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: rgba(247, 239, 227, 0.13);
 }
 
-.pulse-heading {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
-
-.pulse-heading > span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 39px;
-    height: 39px;
-    border-radius: 11px;
-    background: #b8798f;
-    color: #35172f;
-    font-size: 18px;
-}
-
-.pulse-heading small,
-.admin-panel-heading small,
-.admin-section-heading small {
-    display: block;
-    color: #9d7788;
+.sprint-label {
+    margin-bottom: 11px;
+    color: #cbaab7;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.17em;
 }
 
-.pulse-heading small {
-    color: #cbaab7;
-}
-
-.pulse-heading h2,
-.admin-panel-heading h2,
-.admin-section-heading h2 {
-    margin: 3px 0 0;
-    font-size: 19px;
-    letter-spacing: -0.02em;
-}
-
-.pulse-heading h2 {
+.sprint-command-left h2 {
+    max-width: 600px;
+    margin: 0;
     color: #f7efe3;
+    font-size: 27px;
+    letter-spacing: -0.03em;
 }
 
-.pulse-metrics {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    margin-top: 30px;
-}
-
-.pulse-metric {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    min-width: 0;
-}
-
-.pulse-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 31px;
-    height: 31px;
-    border-radius: 9px;
-    background: rgba(247, 239, 227, 0.1);
-    color: #d9b4c1;
-}
-
-.pulse-metric strong {
-    display: block;
-    font-size: 21px;
-    line-height: 1;
-}
-
-.pulse-metric small {
-    display: block;
-    margin-top: 4px;
-    color: #cbaab7;
-    font-size: 11px;
-}
-
-/* =========================================================
-   HEALTH PANEL
-   ========================================================= */
-
-.admin-health-panel {
-    padding: 23px;
-    border: 1px solid rgba(53, 23, 47, 0.1);
-    border-radius: 18px;
-    background: #fffaf4;
-}
-
-.health-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #8e596f;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.15em;
-}
-
-.health-status {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-top: 25px;
-}
-
-.health-indicator {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #b8798f;
-    box-shadow: 0 0 0 5px rgba(184, 121, 143, 0.12);
-}
-
-.health-status strong {
-    font-size: 17px;
-}
-
-.admin-health-panel p {
-    margin: 10px 0 18px;
-    color: #806b75;
+.sprint-command-left p {
+    max-width: 570px;
+    margin: 9px 0 18px;
+    color: #cdb4bd;
     font-size: 12px;
     line-height: 1.55;
 }
 
-.health-line {
-    height: 4px;
-    overflow: hidden;
-    border-radius: 10px;
-    background: #eaded4;
-}
-
-.health-line span {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    background: #b8798f;
-}
-
-/* =========================================================
-   MAIN GRID
-   ========================================================= */
-
-.admin-main-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.admin-panel {
-    min-height: 260px;
-    padding: 23px;
-    border: 1px solid rgba(53, 23, 47, 0.1);
-    border-radius: 18px;
-    background: #fffaf4;
-}
-
-.admin-panel-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-}
-
-.admin-panel-heading > svg {
-    color: #b8798f;
-    font-size: 20px;
-}
-
-.admin-panel-heading h2,
-.admin-section-heading h2 {
-    color: #35172f;
-}
-
-/* =========================================================
-   ROLE DISTRIBUTION
-   ========================================================= */
-
-.role-distribution {
-    margin-top: 27px;
-}
-
-.role-row {
-    display: grid;
-    grid-template-columns: 155px minmax(0, 1fr) 35px;
-    align-items: center;
-    gap: 13px;
-    margin-bottom: 19px;
-}
-
-.role-row-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    font-size: 12px;
-    color: #654d5a;
-}
-
-.role-row-label span:not(.role-marker) {
-    flex: 1;
-}
-
-.role-row-label strong {
-    color: #35172f;
-}
-
-.role-marker {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-}
-
-.admin-marker {
-    background: #35172f;
-}
-
-.manager-marker {
-    background: #8e596f;
-}
-
-.member-marker {
-    background: #cbaab7;
-}
-
-.role-bar {
-    height: 7px;
-    overflow: hidden;
-    border-radius: 20px;
-    background: #eee2d8;
-}
-
-.role-bar span {
-    display: block;
-    height: 100%;
-    min-width: 2px;
-    border-radius: inherit;
-    background: #b8798f;
-    transition: width 0.4s ease;
-}
-
-.role-row > small {
-    color: #8e727d;
-    font-size: 10px;
-    text-align: right;
-}
-
-/* =========================================================
-   PANEL LINK
-   ========================================================= */
-
-.panel-link {
+.sprint-command-left button {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-top: 5px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: #8e596f;
+    padding: 9px 13px;
+    border: 1px solid rgba(247, 239, 227, 0.18);
+    border-radius: 9px;
+    background: rgba(247, 239, 227, 0.08);
+    color: #f7efe3;
     cursor: pointer;
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 11px;
+    font-weight: 700;
+    transition: 0.2s ease;
 }
 
-.panel-link:hover {
-    color: #35172f;
+.sprint-command-left button:hover {
+    background: rgba(247, 239, 227, 0.15);
 }
 
-/* =========================================================
-   DELIVERY
-   ========================================================= */
+.sprint-command-left button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
 
-.delivery-score {
+.sprint-command-progress {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 22px;
-    margin-top: 23px;
+    padding: 25px;
+    background: rgba(184, 121, 143, 0.09);
 }
 
-.score-circle {
+.sprint-progress-ring {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex: 0 0 108px;
-    height: 108px;
-    border: 7px solid #e8d6dc;
+    flex: 0 0 112px;
+    width: 112px;
+    height: 112px;
+    border: 7px solid rgba(247, 239, 227, 0.12);
+    border-top-color: #b8798f;
     border-right-color: #b8798f;
     border-radius: 50%;
 }
 
-.score-circle span {
-    color: #35172f;
-    font-size: 23px;
+.sprint-progress-ring span {
+    color: #f7efe3;
+    font-size: 24px;
     font-weight: 800;
 }
 
-.score-circle small {
-    margin-top: 2px;
-    color: #8e727d;
+.sprint-progress-ring small {
+    margin-top: 3px;
+    color: #cbaab7;
     font-size: 9px;
 }
 
-.delivery-copy strong {
-    font-size: 15px;
-}
-
-.delivery-copy p {
-    margin: 6px 0 0;
-    color: #806b75;
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.delivery-breakdown {
+.sprint-progress-details {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 22px;
+    gap: 14px;
 }
 
-.delivery-breakdown > div {
-    padding: 12px;
-    border-radius: 11px;
-    background: #f7efe3;
-}
-
-.delivery-breakdown span,
-.delivery-breakdown strong {
+.sprint-progress-details span {
     display: block;
-}
-
-.delivery-breakdown span {
-    color: #806b75;
+    color: #bfa5ae;
     font-size: 10px;
 }
 
-.delivery-breakdown strong {
-    margin-top: 4px;
+.sprint-progress-details strong {
+    display: block;
+    margin-top: 2px;
+    color: #f7efe3;
+    font-size: 19px;
+}
+
+/* =========================================================
+   WORKFLOW
+   ========================================================= */
+
+.manager-workflow {
+    padding: 18px 22px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(53, 23, 47, 0.09);
+    border-radius: 16px;
+    background: #fffaf4;
+}
+
+.workflow-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.workflow-title small {
+    color: #8e596f;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+}
+
+.workflow-title span {
+    color: #907983;
+    font-size: 10px;
+}
+
+.workflow-track {
+    display: flex;
+    align-items: center;
+}
+
+.workflow-stage {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 130px;
+}
+
+.workflow-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    background: #ead6dd;
+    color: #35172f;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.workflow-stage strong,
+.workflow-stage small {
+    display: block;
+}
+
+.workflow-stage strong {
+    color: #35172f;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+}
+
+.workflow-stage small {
+    margin-top: 2px;
+    color: #907983;
+    font-size: 9px;
+}
+
+.completed-stage .workflow-number {
+    background: #35172f;
+    color: #f7efe3;
+}
+
+.workflow-connector {
+    flex: 1;
+    height: 1px;
+    min-width: 20px;
+    margin: 0 10px;
+    background: #dfd0d0;
+}
+
+/* =========================================================
+   MANAGER COMMAND GRID
+   ========================================================= */
+
+.manager-command-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.manager-card {
+    padding: 21px;
+    border: 1px solid rgba(53, 23, 47, 0.09);
+    border-radius: 16px;
+    background: #fffaf4;
+}
+
+.manager-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.manager-card-header small {
+    display: block;
+    color: #9b7081;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+}
+
+.manager-card-header h2 {
+    margin: 4px 0 0;
+    color: #35172f;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+}
+
+.manager-card-header > svg {
+    color: #b8798f;
     font-size: 18px;
 }
 
 /* =========================================================
-   PROJECT LANDSCAPE
+   PROJECTS AT RISK
    ========================================================= */
 
-.admin-project-section,
-.admin-access-section {
-    padding: 23px;
-    margin-bottom: 16px;
-    border: 1px solid rgba(53, 23, 47, 0.1);
-    border-radius: 18px;
-    background: #fffaf4;
+.attention-list {
+    display: grid;
+    gap: 7px;
+    margin-top: 19px;
 }
 
-.admin-section-heading {
+.attention-list button {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 19px;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #eaded4;
+    border-radius: 11px;
+    background: #fdf8f1;
+    color: #35172f;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.18s ease;
 }
 
-.admin-section-heading button {
+.attention-list button:hover {
+    border-color: #b8798f;
+    transform: translateX(2px);
+}
+
+.attention-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #ead6dd;
+    color: #6c4054;
+}
+
+.attention-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.attention-copy strong,
+.attention-copy span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.attention-copy strong {
+    font-size: 11px;
+}
+
+.attention-copy span {
+    margin-top: 3px;
+    color: #8d7780;
+    font-size: 9px;
+}
+
+/* =========================================================
+   TEAM
+   ========================================================= */
+
+.team-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 20px 0 15px;
+}
+
+.team-summary strong {
+    color: #35172f;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.team-summary span {
+    color: #806b75;
+    font-size: 10px;
+}
+
+.team-people {
+    display: grid;
+    gap: 7px;
+}
+
+.team-person {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.team-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border-radius: 9px;
+    background: #35172f;
+    color: #f7efe3;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.team-person strong,
+.team-person span {
+    display: block;
+}
+
+.team-person strong {
+    color: #4f3545;
+    font-size: 10px;
+}
+
+.team-person span {
+    margin-top: 2px;
+    color: #9a818b;
+    font-size: 8px;
+}
+
+.manager-card-link {
     display: inline-flex;
     align-items: center;
     gap: 7px;
+    margin-top: 16px;
     padding: 0;
     border: 0;
     background: transparent;
     color: #8e596f;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 800;
 }
 
-.project-landscape {
+/* =========================================================
+   LOWER GRID
+   ========================================================= */
+
+.manager-lower-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 11px;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
 }
 
-.project-landscape-item {
-    min-width: 0;
-    padding: 16px;
-    border: 1px solid #eaded4;
-    border-radius: 14px;
-    background: #fdf8f1;
+/* =========================================================
+   PRIORITY
+   ========================================================= */
+
+.priority-list {
+    display: grid;
+    gap: 6px;
+    margin-top: 19px;
+}
+
+.priority-list button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 0;
+    border: 0;
+    border-bottom: 1px solid #eee3da;
+    background: transparent;
     color: #35172f;
     text-align: left;
     cursor: pointer;
-    transition: 0.2s ease;
 }
 
-.project-landscape-item:hover {
-    border-color: #b8798f;
-    transform: translateY(-2px);
+.priority-list button:last-child {
+    border-bottom: 0;
 }
 
-.project-item-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: #a16d82;
+.priority-list button > div {
+    flex: 1;
+    min-width: 0;
 }
 
-.project-item-symbol {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: #ead6dd;
+.priority-mark {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #8e596f;
 }
 
-.project-landscape-item h3 {
-    margin: 16px 0 4px;
+.priority-list strong,
+.priority-list small {
+    display: block;
     overflow: hidden;
-    font-size: 14px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.project-landscape-item p {
-    margin: 0;
-    color: #806b75;
+.priority-list strong {
     font-size: 11px;
 }
 
-.project-progress {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 17px;
-}
-
-.project-progress > span {
-    flex: 1;
-    height: 5px;
-    overflow: hidden;
-    border-radius: 10px;
-    background: #e9ddd3;
-}
-
-.project-progress i {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: #b8798f;
-}
-
-.project-progress strong {
-    color: #806b75;
-    font-size: 10px;
+.priority-list small {
+    margin-top: 3px;
+    color: #907983;
+    font-size: 9px;
 }
 
 /* =========================================================
-   ACCESS USERS
+   UPCOMING
    ========================================================= */
 
-.access-list {
+.upcoming-list {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 6px;
+    margin-top: 19px;
 }
 
-.access-user {
+.upcoming-list button {
     display: flex;
     align-items: center;
     gap: 11px;
-    min-width: 0;
-    padding: 11px;
-    border-radius: 12px;
-    background: #fdf8f1;
-}
-
-.access-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: #35172f;
-    color: #f7efe3;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.access-user-info {
-    min-width: 0;
-    flex: 1;
-}
-
-.access-user-info strong,
-.access-user-info span {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.access-user-info strong {
+    width: 100%;
+    padding: 7px 0;
+    border: 0;
+    background: transparent;
     color: #35172f;
-    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
 }
 
-.access-user-info span {
-    margin-top: 3px;
-    color: #907983;
-    font-size: 10px;
-}
-
-.access-role {
-    padding: 4px 7px;
-    border-radius: 7px;
-    background: #ead6dd;
-    color: #6c4054;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-}
-
-.role-admin {
-    background: #35172f;
-    color: #f7efe3;
-}
-
-.role-manager {
-    background: #ead6dd;
-    color: #6c4054;
-}
-
-.role-member {
-    background: #f0e7dc;
-    color: #806b75;
-}
-
-/* =========================================================
-   EMPTY / SIMPLE STATES
-   ========================================================= */
-
-.admin-empty-state {
+.date-box {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 150px;
-    color: #806b75;
-    text-align: center;
+    flex: 0 0 42px;
+    height: 42px;
+    border-radius: 9px;
+    background: #ead6dd;
 }
 
-.admin-empty-state > svg {
-    margin-bottom: 9px;
-    color: #b8798f;
-    font-size: 26px;
-}
-
-.admin-empty-state strong {
-    color: #35172f;
+.date-box strong {
     font-size: 14px;
+    line-height: 1;
 }
 
-.admin-empty-state p {
-    margin: 5px 0 0;
+.date-box small {
+    margin-top: 3px;
+    color: #7c5364;
+    font-size: 7px;
+    font-weight: 800;
+}
+
+.upcoming-list button > div:last-child {
+    min-width: 0;
+}
+
+.upcoming-list button > div:last-child strong,
+.upcoming-list button > div:last-child span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.upcoming-list button > div:last-child strong {
     font-size: 11px;
 }
 
-.admin-empty-state.compact {
-    min-height: 70px;
-    flex-direction: row;
-    gap: 8px;
+.upcoming-list button > div:last-child span {
+    margin-top: 3px;
+    color: #907983;
+    font-size: 9px;
 }
+
+/* =========================================================
+   EMPTY STATES
+   ========================================================= */
+
+.manager-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 135px;
+    text-align: center;
+}
+
+.manager-empty svg {
+    margin-bottom: 9px;
+    color: #b8798f;
+    font-size: 24px;
+}
+
+.manager-empty strong {
+    color: #35172f;
+    font-size: 12px;
+}
+
+.manager-empty span {
+    margin-top: 4px;
+    color: #907983;
+    font-size: 9px;
+}
+
+.manager-empty.small {
+    min-height: 50px;
+    align-items: flex-start;
+}
+
+/* =========================================================
+   ACTION BAR
+   ========================================================= */
+
+.manager-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: #ead6dd;
+}
+
+.manager-action-bar small {
+    display: block;
+    color: #80546a;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+.manager-action-bar strong {
+    display: block;
+    margin-top: 4px;
+    color: #35172f;
+    font-size: 12px;
+}
+
+.manager-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.manager-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1px solid rgba(53, 23, 47, 0.12);
+    border-radius: 9px;
+    background: #fffaf4;
+    color: #35172f;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.manager-actions button:hover {
+    border-color: #b8798f;
+}
+
+/* =========================================================
+   SIMPLE FALLBACK
+   ========================================================= */
 
 .dashboard-simple-state {
     display: flex;
@@ -734,11 +753,11 @@
     justify-content: center;
     width: 58px;
     height: 58px;
-    margin-bottom: 16px;
+    margin-bottom: 15px;
     border-radius: 16px;
     background: #ead6dd;
     color: #35172f;
-    font-size: 25px;
+    font-size: 24px;
 }
 
 .dashboard-simple-state h2 {
@@ -754,9 +773,25 @@
    RESPONSIVE
    ========================================================= */
 
-@media (max-width: 1100px) {
+@media (max-width: 1050px) {
 
-    .admin-pulse-grid {
+    .manager-sprint-command {
+        grid-template-columns: 1fr;
+    }
+
+    .sprint-command-left::after {
+        right: auto;
+        bottom: 0;
+        top: auto;
+        width: 100%;
+        height: 1px;
+    }
+
+    .sprint-command-progress {
+        justify-content: flex-start;
+    }
+
+    .manager-command-grid {
         grid-template-columns: 1fr;
     }
 
@@ -766,66 +801,81 @@
 
 }
 
-@media (max-width: 850px) {
-
-    .admin-main-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .pulse-metrics {
-        grid-template-columns: repeat(2, 1fr);
-        row-gap: 18px;
-    }
-
-}
-
-@media (max-width: 650px) {
+@media (max-width: 800px) {
 
     .dashboard-page {
-        padding: 20px 16px 30px;
+        padding: 22px 20px 30px;
     }
 
-    .admin-control-header {
+    .manager-command-header {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .admin-control-header h1 {
-        font-size: 28px;
-    }
-
-    .admin-pulse-main,
-    .admin-health-panel,
-    .admin-panel,
-    .admin-project-section,
-    .admin-access-section {
-        padding: 18px;
-        border-radius: 15px;
-    }
-
-    .role-row {
-        grid-template-columns: 120px minmax(0, 1fr) 30px;
-    }
-
-    .project-landscape {
+    .manager-lower-grid {
         grid-template-columns: 1fr;
     }
 
-    .access-list {
-        grid-template-columns: 1fr;
+    .workflow-track {
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+
+    .workflow-stage {
+        flex: 0 0 130px;
+    }
+
+    .workflow-connector {
+        flex: 0 0 25px;
     }
 
 }
 
-@media (max-width: 430px) {
+@media (max-width: 550px) {
 
-    .pulse-metrics {
-        grid-template-columns: 1fr 1fr;
+    .dashboard-page {
+        padding: 18px 14px 25px;
     }
 
-    .delivery-score {
+    .manager-command-header h1 {
+        font-size: 26px;
+    }
+
+    .manager-sprint-command {
+        border-radius: 14px;
+    }
+
+    .sprint-command-left,
+    .sprint-command-progress {
+        padding: 20px;
+    }
+
+    .sprint-command-left h2 {
+        font-size: 23px;
+    }
+
+    .sprint-command-progress {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .manager-card,
+    .manager-workflow {
+        padding: 17px;
+    }
+
+    .manager-action-bar {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .manager-actions {
+        width: 100%;
+    }
+
+    .manager-actions button {
+        flex: 1;
+        justify-content: center;
     }
 
 }
