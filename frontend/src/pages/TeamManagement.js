@@ -1,15 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-    PlusOutlined,
-    SearchOutlined,
-    ReloadOutlined,
-    EditOutlined,
-    DeleteOutlined,
-    TeamOutlined,
-    UserAddOutlined,
-    UserDeleteOutlined
-} from "@ant-design/icons";
-
+import React, { useEffect, useState } from "react";
 import {
     Button,
     Input,
@@ -19,6 +8,18 @@ import {
     message,
     Tag
 } from "antd";
+
+import {
+    PlusOutlined,
+    SearchOutlined,
+    EditOutlined,
+    DeleteOutlined,
+    TeamOutlined,
+    UserOutlined,
+    UserAddOutlined,
+    CrownOutlined,
+    DeleteFilled
+} from "@ant-design/icons";
 
 import api from "../services/api";
 import "../styles/TeamManagement.css";
@@ -33,120 +34,124 @@ export default function TeamManagement() {
 
     const [search, setSearch] = useState("");
 
+    // Team modal
     const [teamModalOpen, setTeamModalOpen] = useState(false);
     const [editingTeam, setEditingTeam] = useState(null);
 
-    const [form, setForm] = useState({
+    const [teamForm, setTeamForm] = useState({
         name: "",
         description: ""
     });
 
+    // People modal
     const [peopleModalOpen, setPeopleModalOpen] = useState(false);
     const [selectedTeam, setSelectedTeam] = useState(null);
 
     const [teamMembers, setTeamMembers] = useState([]);
     const [membersLoading, setMembersLoading] = useState(false);
 
+    // Add member
     const [selectedUser, setSelectedUser] = useState(null);
     const [selectedRole, setSelectedRole] = useState("MEMBER");
+    const [addingMember, setAddingMember] = useState(false);
 
-    /* =====================================================
-       LOAD TEAMS
-    ===================================================== */
+    // Role update
+    const [updatingMemberId, setUpdatingMemberId] = useState(null);
 
-    const loadTeams = async () => {
+    // --------------------------------------------------
+    // Helpers
+    // --------------------------------------------------
+
+    const getUserName = (user) => {
+        return (
+            user?.fullName ||
+            user?.username ||
+            user?.email ||
+            "Unknown User"
+        );
+    };
+
+    const getTeamLead = () => {
+        return teamMembers.find(
+            (member) =>
+                String(member.memberRole).toUpperCase() === "LEAD"
+        );
+    };
+
+    const getRegularMembers = () => {
+        return teamMembers.filter(
+            (member) =>
+                String(member.memberRole).toUpperCase() !== "LEAD"
+        );
+    };
+
+    // --------------------------------------------------
+    // Load teams and users
+    // --------------------------------------------------
+
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    const loadData = async () => {
 
         try {
-
             setLoading(true);
 
-            const response = await api.get("/teams");
+            const [teamsResponse, usersResponse] = await Promise.all([
+                api.get("/teams"),
+                api.get("/users")
+            ]);
 
-            setTeams(
-                Array.isArray(response.data)
-                    ? response.data
-                    : []
-            );
+            setTeams(Array.isArray(teamsResponse.data)
+                ? teamsResponse.data
+                : []);
+
+            setUsers(Array.isArray(usersResponse.data)
+                ? usersResponse.data
+                : []);
 
         } catch (error) {
 
-            console.error("Load teams error:", error);
+            console.error("Unable to load team data:", error);
 
-            message.error("Unable to load teams.");
+            message.error(
+                error.response?.data?.message ||
+                "Unable to load teams"
+            );
 
         } finally {
-
             setLoading(false);
         }
     };
 
-    /* =====================================================
-       LOAD USERS
-    ===================================================== */
+    // --------------------------------------------------
+    // Search
+    // --------------------------------------------------
 
-    const loadUsers = async () => {
+    const filteredTeams = teams.filter((team) => {
 
-        try {
+        const value = search.toLowerCase().trim();
 
-            const response = await api.get("/users");
-
-            setUsers(
-                Array.isArray(response.data)
-                    ? response.data
-                    : []
-            );
-
-        } catch (error) {
-
-            console.error("Load users error:", error);
-
-            message.error("Unable to load users.");
-        }
-    };
-
-    useEffect(() => {
-
-        loadTeams();
-        loadUsers();
-
-    }, []);
-
-    /* =====================================================
-       SEARCH
-    ===================================================== */
-
-    const filteredTeams = useMemo(() => {
-
-        const keyword = search.trim().toLowerCase();
-
-        if (!keyword) {
-            return teams;
+        if (!value) {
+            return true;
         }
 
-        return teams.filter((team) => {
+        return (
+            team.name?.toLowerCase().includes(value) ||
+            team.description?.toLowerCase().includes(value)
+        );
+    });
 
-            const name = String(team.name || "").toLowerCase();
+    // --------------------------------------------------
+    // Team modal
+    // --------------------------------------------------
 
-            const description =
-                String(team.description || "").toLowerCase();
-
-            return (
-                name.includes(keyword) ||
-                description.includes(keyword)
-            );
-        });
-
-    }, [teams, search]);
-
-    /* =====================================================
-       CREATE TEAM
-    ===================================================== */
-
-    const openCreate = () => {
+    const openCreateTeam = () => {
 
         setEditingTeam(null);
 
-        setForm({
+        setTeamForm({
             name: "",
             description: ""
         });
@@ -154,15 +159,11 @@ export default function TeamManagement() {
         setTeamModalOpen(true);
     };
 
-    /* =====================================================
-       EDIT TEAM
-    ===================================================== */
-
-    const openEdit = (team) => {
+    const openEditTeam = (team) => {
 
         setEditingTeam(team);
 
-        setForm({
+        setTeamForm({
             name: team.name || "",
             description: team.description || ""
         });
@@ -170,18 +171,31 @@ export default function TeamManagement() {
         setTeamModalOpen(true);
     };
 
-    /* =====================================================
-       SAVE TEAM
-    ===================================================== */
+    const closeTeamModal = () => {
 
-    const handleSaveTeam = async () => {
+        if (saving) {
+            return;
+        }
 
-        const teamName = form.name.trim();
+        setTeamModalOpen(false);
+        setEditingTeam(null);
+    };
 
-        if (!teamName) {
+    const handleTeamFormChange = (field, value) => {
 
-            message.warning("Please enter a team name.");
+        setTeamForm((previous) => ({
+            ...previous,
+            [field]: value
+        }));
+    };
 
+    const saveTeam = async () => {
+
+        const name = teamForm.name.trim();
+        const description = teamForm.description.trim();
+
+        if (!name) {
+            message.warning("Please enter a team name");
             return;
         }
 
@@ -190,8 +204,8 @@ export default function TeamManagement() {
             setSaving(true);
 
             const payload = {
-                name: teamName,
-                description: form.description.trim()
+                name,
+                description
             };
 
             if (editingTeam) {
@@ -201,73 +215,102 @@ export default function TeamManagement() {
                     payload
                 );
 
-                message.success("Team updated successfully.");
+                message.success("Team updated successfully");
 
             } else {
 
-                await api.post("/teams", payload);
+                await api.post(
+                    "/teams",
+                    payload
+                );
 
-                message.success("Team created successfully.");
+                message.success("Team created successfully");
             }
 
             setTeamModalOpen(false);
+            setEditingTeam(null);
 
-            await loadTeams();
+            await loadData();
 
         } catch (error) {
 
-            console.error("Save team error:", error);
+            console.error("Unable to save team:", error);
 
-            message.error("Unable to save team.");
+            message.error(
+                error.response?.data?.message ||
+                "Unable to save team"
+            );
 
         } finally {
-
             setSaving(false);
         }
     };
 
-    /* =====================================================
-       DELETE TEAM
-    ===================================================== */
+    // --------------------------------------------------
+    // Delete team
+    // --------------------------------------------------
 
-    const handleDeleteTeam = (team) => {
+    const deleteTeam = (team) => {
 
         Modal.confirm({
-
             title: "Delete this team?",
-
-            content:
-                `The team "${team.name}" will be permanently deleted.`,
-
+            content: `The team "${team.name}" will be permanently deleted.`,
             okText: "Delete",
-
-            okType: "danger",
-
             cancelText: "Cancel",
+            okButtonProps: {
+                danger: true
+            },
 
-            onOk: async () => {
+            async onOk() {
 
                 try {
 
                     await api.delete(`/teams/${team.id}`);
 
-                    message.success("Team deleted successfully.");
+                    message.success("Team deleted successfully");
 
-                    await loadTeams();
+                    await loadData();
 
                 } catch (error) {
 
-                    console.error("Delete team error:", error);
+                    console.error("Unable to delete team:", error);
 
-                    message.error("Unable to delete team.");
+                    message.error(
+                        error.response?.data?.message ||
+                        "Unable to delete team"
+                    );
                 }
             }
         });
     };
 
-    /* =====================================================
-       LOAD TEAM MEMBERS
-    ===================================================== */
+    // --------------------------------------------------
+    // People modal
+    // --------------------------------------------------
+
+    const openMemberManager = async (team) => {
+
+        setSelectedTeam(team);
+        setPeopleModalOpen(true);
+
+        setSelectedUser(null);
+        setSelectedRole("MEMBER");
+
+        await loadTeamMembers(team.id);
+    };
+
+    const closePeopleModal = () => {
+
+        if (addingMember || updatingMemberId !== null) {
+            return;
+        }
+
+        setPeopleModalOpen(false);
+        setSelectedTeam(null);
+        setTeamMembers([]);
+        setSelectedUser(null);
+        setSelectedRole("MEMBER");
+    };
 
     const loadTeamMembers = async (teamId) => {
 
@@ -279,74 +322,68 @@ export default function TeamManagement() {
                 `/team-members/team/${teamId}`
             );
 
-            const members = Array.isArray(response.data)
-                ? response.data
-                : [];
-
-            setTeamMembers(members);
+            setTeamMembers(
+                Array.isArray(response.data)
+                    ? response.data
+                    : []
+            );
 
         } catch (error) {
 
-            console.error("Load team members error:", error);
+            console.error(
+                "Unable to load team members:",
+                error
+            );
 
             setTeamMembers([]);
 
-            message.error("Unable to load team members.");
+            message.error(
+                error.response?.data?.message ||
+                "Unable to load team members"
+            );
 
         } finally {
-
             setMembersLoading(false);
         }
     };
 
-    /* =====================================================
-       OPEN PEOPLE MODAL
-    ===================================================== */
+    // --------------------------------------------------
+    // Available users
+    // --------------------------------------------------
 
-    const openPeopleModal = async (team) => {
+    const availableUsers = users.filter((user) => {
 
-        setSelectedTeam(team);
+        const alreadyMember = teamMembers.some(
+            (member) =>
+                Number(member.userId) === Number(user.id)
+        );
 
-        setSelectedUser(null);
+        return !alreadyMember;
+    });
 
-        setSelectedRole("MEMBER");
-
-        setTeamMembers([]);
-
-        setPeopleModalOpen(true);
-
-        await loadTeamMembers(team.id);
-    };
-
-    /* =====================================================
-       ADD TEAM MEMBER
-    ===================================================== */
+    // --------------------------------------------------
+    // Add member
+    // --------------------------------------------------
 
     const handleAddMember = async () => {
 
         if (!selectedTeam) {
-
-            message.error("No team selected.");
-
+            message.warning("Please select a team");
             return;
         }
 
         if (!selectedUser) {
-
-            message.warning("Please select a person.");
-
+            message.warning("Please select a user");
             return;
         }
 
         try {
 
+            setAddingMember(true);
+
             const payload = {
-                team: {
-                    id: selectedTeam.id
-                },
-                user: {
-                    id: selectedUser
-                },
+                teamId: Number(selectedTeam.id),
+                userId: Number(selectedUser),
                 memberRole: selectedRole
             };
 
@@ -357,55 +394,104 @@ export default function TeamManagement() {
                 payload
             );
 
-            message.success(
-                selectedRole === "LEAD"
-                    ? "Team lead assigned."
-                    : "Team member added."
-            );
+            message.success("Member added to team");
 
             setSelectedUser(null);
+            setSelectedRole("MEMBER");
 
             await loadTeamMembers(selectedTeam.id);
 
         } catch (error) {
 
             console.error(
-                "Add team member error:",
+                "Unable to add team member:",
                 error
             );
 
-            console.error(
-                "Server response:",
-                error?.response?.data
+            message.error(
+                error.response?.data?.message ||
+                error.response?.data ||
+                "Unable to add member"
             );
 
-            message.error(
-                error?.response?.data?.message ||
-                "Unable to add this person."
-            );
+        } finally {
+            setAddingMember(false);
         }
     };
 
-    /* =====================================================
-       REMOVE TEAM MEMBER
-    ===================================================== */
+    // --------------------------------------------------
+    // Change member role
+    // --------------------------------------------------
 
-    const handleRemoveMember = (member) => {
+    const handleRoleChange = async (member, newRole) => {
+
+        if (!member?.id || !selectedTeam) {
+            return;
+        }
+
+        const oldRole = String(
+            member.memberRole || "MEMBER"
+        ).toUpperCase();
+
+        const role = String(newRole).toUpperCase();
+
+        if (oldRole === role) {
+            return;
+        }
+
+        try {
+
+            setUpdatingMemberId(member.id);
+
+            await api.put(
+                `/team-members/${member.id}`,
+                {
+                    teamId: Number(selectedTeam.id),
+                    userId: Number(member.userId),
+                    memberRole: role
+                }
+            );
+
+            message.success(
+                `${member.userName} is now ${role}`
+            );
+
+            await loadTeamMembers(selectedTeam.id);
+
+        } catch (error) {
+
+            console.error(
+                "Unable to change member role:",
+                error
+            );
+
+            message.error(
+                error.response?.data?.message ||
+                error.response?.data ||
+                "Unable to change member role"
+            );
+
+        } finally {
+            setUpdatingMemberId(null);
+        }
+    };
+
+    // --------------------------------------------------
+    // Remove member
+    // --------------------------------------------------
+
+    const handleDeleteMember = (member) => {
 
         Modal.confirm({
-
-            title: "Remove this person?",
-
-            content:
-                `${member.userName || "This person"} will be removed from the team.`,
-
+            title: "Remove this member?",
+            content: `${member.userName} will be removed from ${selectedTeam?.name}. Their user account will not be deleted.`,
             okText: "Remove",
-
-            okType: "danger",
-
             cancelText: "Cancel",
+            okButtonProps: {
+                danger: true
+            },
 
-            onOk: async () => {
+            async onOk() {
 
                 try {
 
@@ -413,7 +499,9 @@ export default function TeamManagement() {
                         `/team-members/${member.id}`
                     );
 
-                    message.success("Person removed.");
+                    message.success(
+                        `${member.userName} removed from team`
+                    );
 
                     await loadTeamMembers(
                         selectedTeam.id
@@ -422,78 +510,30 @@ export default function TeamManagement() {
                 } catch (error) {
 
                     console.error(
-                        "Remove member error:",
+                        "Unable to remove team member:",
                         error
                     );
 
                     message.error(
-                        "Unable to remove person."
+                        error.response?.data?.message ||
+                        "Unable to remove member"
                     );
                 }
             }
         });
     };
 
-    /* =====================================================
-       TEAM LEAD
-    ===================================================== */
-
-    const teamLead = teamMembers.find(
-        (member) =>
-            String(member.memberRole).toUpperCase() === "LEAD"
-    );
-
-    /* =====================================================
-       REGULAR MEMBERS
-    ===================================================== */
-
-    const regularMembers = teamMembers.filter(
-        (member) =>
-            String(member.memberRole).toUpperCase() !== "LEAD"
-    );
-
-    /* =====================================================
-       USERS AVAILABLE FOR THIS TEAM
-    ===================================================== */
-
-    const availableUsers = users.filter((user) => {
-
-        return !teamMembers.some((member) => {
-
-            return Number(member.userId) === Number(user.id);
-
-        });
-
-    });
-
-    /* =====================================================
-       USER LABEL
-    ===================================================== */
-
-    const getUserName = (user) => {
-
-        return (
-            user.fullName ||
-            user.username ||
-            user.email ||
-            "Unknown User"
-        );
-    };
-
-    /* =====================================================
-       RENDER
-    ===================================================== */
+    // --------------------------------------------------
+    // Render
+    // --------------------------------------------------
 
     return (
-
         <div className="team-page">
 
-            {/* HEADER */}
-
+            {/* PAGE HEADER */}
             <div className="team-page-header">
 
                 <div>
-
                     <div className="team-eyebrow">
                         WORKSPACE STRUCTURE
                     </div>
@@ -501,24 +541,22 @@ export default function TeamManagement() {
                     <h1>Teams</h1>
 
                     <p>
-                        Build focused delivery groups and assign people to them.
+                        Organise people into focused delivery groups.
                     </p>
-
                 </div>
 
                 <Button
-                    className="team-create-button"
                     type="primary"
                     icon={<PlusOutlined />}
-                    onClick={openCreate}
+                    className="team-create-button"
+                    onClick={openCreateTeam}
                 >
-                    New Team
+                    Create Team
                 </Button>
 
             </div>
 
             {/* TOOLBAR */}
-
             <div className="team-toolbar">
 
                 <Input
@@ -532,17 +570,16 @@ export default function TeamManagement() {
                     allowClear
                 />
 
-                <Button
-                    icon={<ReloadOutlined />}
-                    onClick={loadTeams}
-                >
-                    Refresh
-                </Button>
+                <div className="team-count">
+                    {filteredTeams.length}{" "}
+                    {filteredTeams.length === 1
+                        ? "team"
+                        : "teams"}
+                </div>
 
             </div>
 
-            {/* TEAM LIST */}
-
+            {/* CONTENT */}
             {loading ? (
 
                 <div className="team-loading">
@@ -556,19 +593,25 @@ export default function TeamManagement() {
 
                     <TeamOutlined />
 
-                    <span>
+                    <h3>
                         {search
-                            ? "No teams match your search."
-                            : "No teams created yet."}
-                    </span>
+                            ? "No matching teams"
+                            : "No teams yet"}
+                    </h3>
+
+                    <p>
+                        {search
+                            ? "Try a different search."
+                            : "Create your first team to organise your workspace."}
+                    </p>
 
                     {!search && (
                         <Button
                             type="primary"
-                            onClick={openCreate}
                             icon={<PlusOutlined />}
+                            onClick={openCreateTeam}
                         >
-                            Create your first team
+                            Create Team
                         </Button>
                     )}
 
@@ -596,16 +639,12 @@ export default function TeamManagement() {
                                 </div>
 
                                 <div>
-
-                                    <h2>
-                                        {team.name}
-                                    </h2>
+                                    <h2>{team.name}</h2>
 
                                     <p>
                                         {team.description ||
                                             "No description provided."}
                                     </p>
-
                                 </div>
 
                             </div>
@@ -614,9 +653,9 @@ export default function TeamManagement() {
 
                                 <Button
                                     type="text"
-                                    icon={<UserAddOutlined />}
+                                    icon={<UserOutlined />}
                                     onClick={() =>
-                                        openPeopleModal(team)
+                                        openMemberManager(team)
                                     }
                                 >
                                     People
@@ -626,16 +665,18 @@ export default function TeamManagement() {
                                     type="text"
                                     icon={<EditOutlined />}
                                     onClick={() =>
-                                        openEdit(team)
+                                        openEditTeam(team)
                                     }
-                                />
+                                >
+                                    Edit
+                                </Button>
 
                                 <Button
                                     type="text"
                                     danger
                                     icon={<DeleteOutlined />}
                                     onClick={() =>
-                                        handleDeleteTeam(team)
+                                        deleteTeam(team)
                                     }
                                 />
 
@@ -648,59 +689,67 @@ export default function TeamManagement() {
                 </div>
             )}
 
-            {/* =================================================
-                CREATE / EDIT TEAM MODAL
-            ================================================= */}
-
+            {/* CREATE / EDIT TEAM MODAL */}
             <Modal
-                title={
-                    editingTeam
-                        ? "Edit Team"
-                        : "Create Team"
-                }
                 open={teamModalOpen}
-                onCancel={() =>
-                    setTeamModalOpen(false)
+                title={
+                    <div className="modal-heading">
+                        <span className="modal-heading-icon">
+                            <TeamOutlined />
+                        </span>
+
+                        <div>
+                            <strong>
+                                {editingTeam
+                                    ? "Edit Team"
+                                    : "Create Team"}
+                            </strong>
+
+                            <small>
+                                {editingTeam
+                                    ? "Update the team workspace details."
+                                    : "Create a focused delivery group."}
+                            </small>
+                        </div>
+                    </div>
                 }
-                onOk={handleSaveTeam}
+                onCancel={closeTeamModal}
+                onOk={saveTeam}
                 okText={
                     editingTeam
                         ? "Save Changes"
                         : "Create Team"
                 }
                 confirmLoading={saving}
+                centered
             >
 
                 <div className="team-form">
 
-                    <label>
-                        Team Name
-                    </label>
+                    <label>Team Name</label>
 
                     <Input
-                        value={form.name}
-                        placeholder="Example: Frontend Team"
+                        value={teamForm.name}
+                        placeholder="e.g. Frontend Team"
                         onChange={(event) =>
-                            setForm({
-                                ...form,
-                                name: event.target.value
-                            })
+                            handleTeamFormChange(
+                                "name",
+                                event.target.value
+                            )
                         }
                     />
 
-                    <label>
-                        Description
-                    </label>
+                    <label>Description</label>
 
                     <Input.TextArea
+                        value={teamForm.description}
+                        placeholder="What does this team work on?"
                         rows={4}
-                        value={form.description}
-                        placeholder="Describe what this team works on."
                         onChange={(event) =>
-                            setForm({
-                                ...form,
-                                description: event.target.value
-                            })
+                            handleTeamFormChange(
+                                "description",
+                                event.target.value
+                            )
                         }
                     />
 
@@ -708,208 +757,276 @@ export default function TeamManagement() {
 
             </Modal>
 
-            {/* =================================================
-                PEOPLE MODAL
-            ================================================= */}
-
+            {/* PEOPLE MODAL */}
             <Modal
-                className="people-modal"
-                title={
-                    selectedTeam
-                        ? `${selectedTeam.name} · People`
-                        : "Team People"
-                }
                 open={peopleModalOpen}
-                onCancel={() =>
-                    setPeopleModalOpen(false)
-                }
-                footer={null}
-                width={650}
-            >
+                title={
+                    <div className="modal-heading">
 
-                {membersLoading ? (
+                        <span className="modal-heading-icon">
+                            <UserOutlined />
+                        </span>
 
-                    <div className="team-loading small">
-                        <Spin />
-                        <span>Loading people...</span>
-                    </div>
+                        <div>
+                            <strong>
+                                {selectedTeam?.name}
+                            </strong>
 
-                ) : (
-
-                    <>
-
-                        {/* ADD PERSON */}
-
-                        <div className="member-add-section">
-
-                            <div className="member-add-title">
-                                Add people
-                            </div>
-
-                            <div className="member-add-row">
-
-                                <Select
-                                    className="member-user-select"
-                                    showSearch
-                                    allowClear
-                                    value={selectedUser}
-                                    placeholder="Choose a person"
-                                    optionFilterProp="label"
-                                    onChange={(value) =>
-                                        setSelectedUser(value)
-                                    }
-                                    options={availableUsers.map(
-                                        (user) => ({
-                                            value: user.id,
-                                            label: getUserName(user)
-                                        })
-                                    )}
-                                />
-
-                                <Select
-                                    className="member-role-select"
-                                    value={selectedRole}
-                                    onChange={setSelectedRole}
-                                    options={[
-                                        {
-                                            value: "MEMBER",
-                                            label: "Team Member"
-                                        },
-                                        {
-                                            value: "LEAD",
-                                            label: "Team Lead"
-                                        }
-                                    ]}
-                                />
-
-                                <Button
-                                    className="member-add-button"
-                                    type="primary"
-                                    icon={<UserAddOutlined />}
-                                    onClick={handleAddMember}
-                                >
-                                    Add
-                                </Button>
-
-                            </div>
-
+                            <small>
+                                Manage team members and roles
+                            </small>
                         </div>
 
-                        {/* CURRENT PEOPLE */}
+                    </div>
+                }
+                footer={null}
+                onCancel={closePeopleModal}
+                width={700}
+                centered
+            >
 
-                        <div className="team-people-section">
+                {/* ADD MEMBER */}
+                <div className="member-add-section">
 
-                            {/* LEAD */}
+                    <div className="member-add-title">
+                        <UserAddOutlined />
+                        <span>Add Member</span>
+                    </div>
 
-                            <div className="people-heading">
-                                TEAM LEAD
-                            </div>
+                    <div className="member-add-row">
 
-                            {teamLead ? (
+                        <Select
+                            className="member-user-select"
+                            placeholder="Select a user"
+                            value={selectedUser}
+                            onChange={setSelectedUser}
+                            showSearch
+                            optionFilterProp="label"
+                            options={availableUsers.map(
+                                (user) => ({
+                                    value: user.id,
+                                    label: getUserName(user)
+                                })
+                            )}
+                            notFoundContent="No available users"
+                        />
 
-                                <div className="person-row">
+                        <Select
+                            className="member-role-select"
+                            value={selectedRole}
+                            onChange={setSelectedRole}
+                            options={[
+                                {
+                                    value: "MEMBER",
+                                    label: "Member"
+                                },
+                                {
+                                    value: "LEAD",
+                                    label: "Team Lead"
+                                }
+                            ]}
+                        />
 
-                                    <div className="person-avatar">
-                                        {(
-                                            teamLead.userName ||
-                                            "?"
-                                        )
-                                            .charAt(0)
-                                            .toUpperCase()}
+                        <Button
+                            type="primary"
+                            icon={<PlusOutlined />}
+                            loading={addingMember}
+                            disabled={!selectedUser}
+                            className="member-add-button"
+                            onClick={handleAddMember}
+                        >
+                            Add
+                        </Button>
+
+                    </div>
+
+                </div>
+
+                {/* CURRENT MEMBERS */}
+                <div className="team-people-section">
+
+                    <div className="people-heading">
+
+                        <div>
+                            <span className="people-heading-title">
+                                People
+                            </span>
+
+                            <span className="people-heading-count">
+                                {teamMembers.length}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    {membersLoading ? (
+
+                        <div className="people-loading">
+                            <Spin />
+                            <span>Loading members...</span>
+                        </div>
+
+                    ) : teamMembers.length === 0 ? (
+
+                        <div className="people-empty">
+                            <UserOutlined />
+
+                            <span>
+                                No members assigned to this team yet.
+                            </span>
+                        </div>
+
+                    ) : (
+
+                        <div className="people-list">
+
+                            {/* TEAM LEAD */}
+                            {getTeamLead() && (
+                                <div className="member-group">
+
+                                    <div className="member-heading">
+                                        TEAM LEAD
                                     </div>
 
-                                    <div className="person-name">
-                                        {teamLead.userName ||
-                                            "Unknown User"}
-                                    </div>
-
-                                    <Tag>
-                                        LEAD
-                                    </Tag>
-
-                                    <Button
-                                        type="text"
-                                        danger
-                                        icon={
-                                            <UserDeleteOutlined />
+                                    <MemberRow
+                                        member={getTeamLead()}
+                                        updatingMemberId={
+                                            updatingMemberId
                                         }
-                                        onClick={() =>
-                                            handleRemoveMember(
-                                                teamLead
-                                            )
+                                        onRoleChange={
+                                            handleRoleChange
+                                        }
+                                        onDelete={
+                                            handleDeleteMember
                                         }
                                     />
 
                                 </div>
-
-                            ) : (
-
-                                <div className="people-empty">
-                                    No team lead assigned yet.
-                                </div>
-
                             )}
 
-                            {/* MEMBERS */}
+                            {/* OTHER MEMBERS */}
+                            {getRegularMembers().length > 0 && (
+                                <div className="member-group">
 
-                            <div className="people-heading member-heading">
-                                TEAM MEMBERS
-                            </div>
-
-                            {regularMembers.length > 0 ? (
-
-                                regularMembers.map((member) => (
-
-                                    <div
-                                        className="person-row"
-                                        key={member.id}
-                                    >
-
-                                        <div className="person-avatar">
-                                            {(
-                                                member.userName ||
-                                                "?"
-                                            )
-                                                .charAt(0)
-                                                .toUpperCase()}
-                                        </div>
-
-                                        <div className="person-name">
-                                            {member.userName ||
-                                                "Unknown User"}
-                                        </div>
-
-                                        <Button
-                                            type="text"
-                                            danger
-                                            icon={
-                                                <UserDeleteOutlined />
-                                            }
-                                            onClick={() =>
-                                                handleRemoveMember(
-                                                    member
-                                                )
-                                            }
-                                        />
-
+                                    <div className="member-heading">
+                                        TEAM MEMBERS
                                     </div>
 
-                                ))
+                                    {getRegularMembers().map(
+                                        (member) => (
+                                            <MemberRow
+                                                key={member.id}
+                                                member={member}
+                                                updatingMemberId={
+                                                    updatingMemberId
+                                                }
+                                                onRoleChange={
+                                                    handleRoleChange
+                                                }
+                                                onDelete={
+                                                    handleDeleteMember
+                                                }
+                                            />
+                                        )
+                                    )}
 
-                            ) : (
-
-                                <div className="people-empty">
-                                    No team members assigned yet.
                                 </div>
-
                             )}
 
                         </div>
+                    )}
 
-                    </>
-                )}
+                </div>
 
             </Modal>
+
+        </div>
+    );
+}
+
+
+// --------------------------------------------------
+// Member Row
+// --------------------------------------------------
+
+function MemberRow({
+    member,
+    updatingMemberId,
+    onRoleChange,
+    onDelete
+}) {
+
+    const role = String(
+        member.memberRole || "MEMBER"
+    ).toUpperCase();
+
+    const isUpdating =
+        Number(updatingMemberId) === Number(member.id);
+
+    return (
+        <div className="person-row">
+
+            <div className="person-avatar">
+                {role === "LEAD"
+                    ? <CrownOutlined />
+                    : <UserOutlined />}
+            </div>
+
+            <div className="person-info">
+
+                <div className="person-name">
+                    {member.userName || "Unknown User"}
+                </div>
+
+                <Tag
+                    className={
+                        role === "LEAD"
+                            ? "member-role-tag member-role-lead"
+                            : "member-role-tag member-role-member"
+                    }
+                >
+                    {role === "LEAD"
+                        ? "TEAM LEAD"
+                        : "MEMBER"}
+                </Tag>
+
+            </div>
+
+            <div className="person-actions">
+
+                <Select
+                    size="small"
+                    className="person-role-select"
+                    value={role}
+                    loading={isUpdating}
+                    disabled={isUpdating}
+                    onChange={(value) =>
+                        onRoleChange(member, value)
+                    }
+                    options={[
+                        {
+                            value: "MEMBER",
+                            label: "Member"
+                        },
+                        {
+                            value: "LEAD",
+                            label: "Team Lead"
+                        }
+                    ]}
+                />
+
+                <Button
+                    type="text"
+                    danger
+                    size="small"
+                    icon={<DeleteFilled />}
+                    disabled={isUpdating}
+                    onClick={() => onDelete(member)}
+                >
+                    Remove
+                </Button>
+
+            </div>
 
         </div>
     );
