@@ -14,7 +14,7 @@ import {
     CalendarOutlined,
     UserOutlined,
     FlagOutlined,
-    MoreOutlined
+
 } from "@ant-design/icons";
 
 import api from "../services/api";
