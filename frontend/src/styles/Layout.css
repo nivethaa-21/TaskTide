@@ -1,361 +1,680 @@
 /* =========================================================
-   TASKTIDE APPLICATION LAYOUT
+   TASKTIDE
+   WORKSPACE RAIL LAYOUT
+
+   Palette:
+   Aubergine  #35172F
+   Dusty Rose #B8798F
+   Champagne  #F7EFE3
    ========================================================= */
 
-.tasktide-layout {
-    display: flex;
+
+/* =========================================================
+   ROOT SHELL
+   ========================================================= */
+
+.tasktide-shell {
+    width: 100%;
+    height: 100vh;
     min-height: 100vh;
 
-    background: #f4eee8;
+    display: flex;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 85% 0%,
+            rgba(184, 121, 143, 0.08),
+            transparent 25%
+        ),
+        #fbf6ef;
+
+    color: #35172f;
 }
 
 
 /* =========================================================
-   MAIN AREA
+   LEFT WORKSPACE RAIL
    ========================================================= */
 
-.tasktide-main {
-    flex: 1;
-    min-width: 0;
-    min-height: 100vh;
-
-    background: #f4eee8;
-}
-
-
-/* =========================================================
-   NAVBAR
-   ========================================================= */
-
-.tasktide-navbar {
-    height: 62px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 0 28px;
-
-    box-sizing: border-box;
-
-    background: #fffdf9;
-
-    border-bottom: 1px solid #e7dcde;
-}
-
-
-/* BRAND */
-
-.navbar-title {
-    display: flex;
-    align-items: center;
-
-    gap: 11px;
-}
-
-.navbar-mark {
-    width: 31px;
-    height: 31px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 8px;
-
-    background: #3d2635;
-
-    color: #fffdf9;
-
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.navbar-title div:last-child {
-    display: flex;
-    flex-direction: column;
-}
-
-.navbar-title strong {
-    color: #3d2635;
-
-    font-size: 14px;
-    font-weight: 800;
-
-    line-height: 1.1;
-}
-
-.navbar-title span {
-    margin-top: 3px;
-
-    color: #a08d94;
-
-    font-size: 8px;
-    font-weight: 700;
-
-    letter-spacing: 0.8px;
-}
-
-
-/* LOGOUT */
-
-.navbar-logout {
-    height: 34px;
-
-    display: flex;
-    align-items: center;
-    gap: 7px;
-
-    padding: 0 13px;
-
-    border: 1px solid #e2d3d7;
-    border-radius: 8px;
-
-    background: #fffdf9;
-
-    color: #654b58;
-
-    font-size: 10px;
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition: all 0.2s ease;
-}
-
-.navbar-logout:hover {
-    background: #f2e1e5;
-
-    border-color: #d49aa6;
-
-    color: #3d2635;
-}
-
-.navbar-logout .anticon {
-    font-size: 11px;
-}
-
-
-/* =========================================================
-   SIDEBAR
-   ========================================================= */
-
-.tasktide-sidebar {
-    position: relative;
+.tasktide-rail {
+    width: 68px;
+    height: 100vh;
 
     flex-shrink: 0;
 
-    min-height: 100vh;
+    box-sizing: border-box;
 
-    background: #3d2635 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 
-    border-right: 1px solid #4b3341;
+    background: #35172f;
+
+    border-right: 1px solid
+        rgba(255, 255, 255, 0.05);
+
+    position: relative;
+
+    z-index: 50;
 }
 
 
 /* =========================================================
-   SIDEBAR BRAND
+   RAIL TOP
    ========================================================= */
 
-.sidebar-brand {
-    height: 78px;
+.tasktide-rail-top {
+    width: 100%;
 
     display: flex;
-    align-items: center;
+    justify-content: center;
 
-    padding: 0 20px;
-
-    box-sizing: border-box;
-
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 18px;
+    padding-bottom: 21px;
 }
 
-.sidebar-logo {
-    width: 34px;
-    height: 34px;
+
+.tasktide-rail-logo {
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid
+        rgba(247, 239, 227, 0.18);
+
+    border-radius: 11px;
+
+    background: #f7efe3;
+
+    color: #35172f;
+
+    font-family: inherit;
+
+    font-size: 17px;
+    font-weight: 950;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 7px 18px
+        rgba(0, 0, 0, 0.15);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.tasktide-rail-logo:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 10px 24px
+        rgba(0, 0, 0, 0.22);
+}
+
+
+/* =========================================================
+   RAIL NAVIGATION
+   ========================================================= */
+
+.tasktide-rail-navigation {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 8px;
+}
+
+
+.tasktide-rail-item {
+    width: 42px;
+    height: 42px;
+
+    position: relative;
+
+    border: none;
+    border-radius: 11px;
+
+    background: transparent;
+
+    color:
+        rgba(247, 239, 227, 0.55);
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    margin-right: 10px;
+    cursor: pointer;
+
+    transition:
+        background 0.18s ease,
+        color 0.18s ease,
+        transform 0.18s ease;
+}
+
+
+.tasktide-rail-item:hover {
+    color: #f7efe3;
+
+    background:
+        rgba(247, 239, 227, 0.09);
+
+    transform: translateX(1px);
+}
+
+
+.tasktide-rail-item.active {
+    color: #35172f;
+
+    background: #d9a8b8;
+
+    box-shadow:
+        0 8px 20px
+        rgba(217, 168, 184, 0.18);
+}
+
+
+.tasktide-rail-item.active::before {
+    content: "";
+
+    position: absolute;
+
+    left: -13px;
+
+    width: 3px;
+    height: 23px;
+
+    border-radius: 0 5px 5px 0;
+
+    background: #d9a8b8;
+}
+
+
+.tasktide-rail-icon {
+    font-size: 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* =========================================================
+   TOOLTIP
+   ========================================================= */
+
+.tasktide-rail-tooltip {
+    position: absolute;
+
+    left: 53px;
+
+    top: 50%;
+
+    transform:
+        translateY(-50%)
+        translateX(-5px);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    white-space: nowrap;
+
+    padding: 8px 11px;
+
+    border-radius: 7px;
+
+    background: #24101f;
+
+    color: #f7efe3;
+
+    border: 1px solid
+        rgba(247, 239, 227, 0.1);
+
+    font-size: 9px;
+    font-weight: 800;
+
+    box-shadow:
+        0 9px 22px
+        rgba(36, 16, 31, 0.23);
+
+    transition:
+        opacity 0.15s ease,
+        transform 0.15s ease;
+
+    z-index: 100;
+}
+
+
+.tasktide-rail-item:hover
+.tasktide-rail-tooltip {
+    opacity: 1;
+
+    transform:
+        translateY(-50%)
+        translateX(0);
+}
+
+
+/* =========================================================
+   RAIL BOTTOM
+   ========================================================= */
+
+.tasktide-rail-bottom {
+    width: 100%;
+
+    margin-top: auto;
+
+    padding-bottom: 17px;
+
+    display: flex;
+    justify-content: center;
+}
+
+
+/* =========================================================
+   MAIN WORKSPACE
+   ========================================================= */
+
+.tasktide-workspace {
+    min-width: 0;
+
+    flex: 1;
+
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   TOP NAVBAR
+   ========================================================= */
+
+.tasktide-navbar {
+    height: 67px;
+
+    flex-shrink: 0;
+
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+
+    gap: 25px;
+
+    padding: 0 27px;
+
+    background:
+        rgba(255, 250, 244, 0.94);
+
+    border-bottom: 1px solid
+        #eadcda;
+
+    backdrop-filter: blur(14px);
+
+    position: relative;
+
+    z-index: 40;
+}
+
+
+/* =========================================================
+   BRAND
+   ========================================================= */
+
+.tasktide-brand {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    flex-shrink: 0;
+
+    cursor: pointer;
+}
+
+
+.tasktide-brand-mark {
+    width: 32px;
+    height: 32px;
 
     border-radius: 9px;
 
-    background: #d49aa6;
-
-    color: #3d2635;
-
-    font-size: 16px;
-    font-weight: 900;
-}
-
-.sidebar-brand > div:last-child {
     display: flex;
-    flex-direction: column;
-}
+    align-items: center;
+    justify-content: center;
 
-.sidebar-brand strong {
-    color: #fffaf7;
+    background: #35172f;
 
-    font-size: 15px;
-    font-weight: 800;
-}
-
-.sidebar-brand span {
-    margin-top: 4px;
-
-    color: #bda6ae;
-
-    font-size: 7px;
-    font-weight: 700;
-
-    letter-spacing: 1.4px;
-}
-
-
-/* =========================================================
-   MENU LABEL
-   ========================================================= */
-
-.sidebar-label {
-    padding: 23px 20px 9px;
-
-    color: #b99fa8;
-
-    font-size: 8px;
-    font-weight: 800;
-
-    letter-spacing: 1.5px;
-}
-
-
-/* =========================================================
-   MENU
-   ========================================================= */
-
-.tasktide-menu {
-    background: transparent !important;
-
-    border-inline-end: none !important;
-}
-
-.tasktide-menu .ant-menu-item {
-    width: calc(100% - 20px);
-
-    height: 42px;
-
-    margin: 3px 10px;
-
-    padding-left: 14px !important;
-
-    border-radius: 8px;
-
-    color: #d8c8cd !important;
-
-    font-size: 11px;
-}
-
-.tasktide-menu .ant-menu-item a {
-    color: inherit !important;
-}
-
-.tasktide-menu .ant-menu-item .anticon {
-    color: #bba2ab !important;
+    color: #f7efe3;
 
     font-size: 14px;
+    font-weight: 950;
 }
 
 
-/* HOVER */
-
-.tasktide-menu .ant-menu-item:hover {
-    background: #513847 !important;
-
-    color: #fffaf7 !important;
-}
-
-.tasktide-menu .ant-menu-item:hover .anticon {
-    color: #e1b0ba !important;
-}
-
-
-/* SELECTED */
-
-.tasktide-menu .ant-menu-item-selected {
-    background: #f0dfe2 !important;
-
-    color: #3d2635 !important;
-}
-
-.tasktide-menu .ant-menu-item-selected a {
-    color: #3d2635 !important;
-}
-
-.tasktide-menu .ant-menu-item-selected .anticon {
-    color: #925c6d !important;
-}
-
-
-/* =========================================================
-   SIDEBAR NOTE
-   ========================================================= */
-
-.sidebar-note {
-    position: absolute;
-
-    left: 16px;
-    right: 16px;
-    bottom: 20px;
-
-    padding: 14px;
-
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-
-    background: rgba(255, 255, 255, 0.045);
-}
-
-.sidebar-note span {
+.tasktide-brand-copy strong {
     display: block;
 
-    color: #b99fa8;
+    color: #35172f;
+
+    font-size: 12px;
+    line-height: 1;
+
+    letter-spacing: 1px;
+}
+
+
+.tasktide-brand-copy span {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #a18b95;
 
     font-size: 7px;
-    font-weight: 800;
+    font-weight: 900;
 
     letter-spacing: 1.2px;
 }
 
-.sidebar-note strong {
-    display: block;
 
-    margin-top: 7px;
+/* =========================================================
+   LOCATION
+   ========================================================= */
 
-    color: #fffaf7;
+.tasktide-location {
+    min-width: 0;
 
-    font-size: 11px;
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding-left: 24px;
+
+    border-left: 1px solid #eadcda;
+
+    font-size: 10px;
+
+    white-space: nowrap;
 }
 
-.sidebar-note p {
-    margin: 4px 0 0;
 
-    color: #b9a7ad;
+.tasktide-location span {
+    color: #a18b95;
+}
 
-    font-size: 8px;
 
-    line-height: 1.4;
+.tasktide-location b {
+    color: #d1bfc3;
+
+    font-weight: 500;
+}
+
+
+.tasktide-location strong {
+    color: #35172f;
+
+    font-size: 10px;
 }
 
 
 /* =========================================================
-   CONTENT
+   NAVBAR RIGHT
+   ========================================================= */
+
+.tasktide-navbar-right {
+    margin-left: auto;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    min-width: 0;
+}
+
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+.tasktide-search-button {
+    height: 37px;
+
+    min-width: 190px;
+
+    padding: 0 10px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    border: 1px solid #e7d9d9;
+
+    border-radius: 9px;
+
+    background: #fbf6ef;
+
+    color: #9a858e;
+
+    font-family: inherit;
+
+    font-size: 9px;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.18s ease,
+        background 0.18s ease;
+}
+
+
+.tasktide-search-button:hover {
+    border-color: #c99aaa;
+
+    background: #fffaf4;
+
+    color: #704458;
+}
+
+
+.tasktide-search-button span {
+    flex: 1;
+
+    text-align: left;
+}
+
+
+.tasktide-search-button kbd {
+    min-width: 18px;
+    height: 18px;
+
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #e4d5d6;
+
+    border-radius: 5px;
+
+    background: #fffaf4;
+
+    color: #a18b95;
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   USER
+   ========================================================= */
+
+.tasktide-user {
+    height: 39px;
+
+    padding: 0 9px 0 5px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    border-left: 1px solid #eadcda;
+
+    margin-left: 2px;
+}
+
+
+.tasktide-user-avatar {
+    width: 30px;
+    height: 30px;
+
+    border-radius: 9px;
+
+    background: #d9a8b8;
+
+    color: #35172f;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 9px;
+    font-weight: 950;
+}
+
+
+.tasktide-user-copy {
+    max-width: 100px;
+
+    min-width: 0;
+}
+
+
+.tasktide-user-copy strong {
+    display: block;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    color: #35172f;
+
+    font-size: 9px;
+}
+
+
+.tasktide-user-copy span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: #a18b95;
+
+    font-size: 7px;
+
+    text-transform: capitalize;
+}
+
+
+/* =========================================================
+   LOGOUT
+   ========================================================= */
+
+.tasktide-logout {
+    width: 35px;
+    height: 35px;
+
+    border: 1px solid #e7d9d9;
+
+    border-radius: 9px;
+
+    background: transparent;
+
+    color: #806d79;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    transition:
+        background 0.18s ease,
+        color 0.18s ease,
+        border-color 0.18s ease;
+}
+
+
+.tasktide-logout:hover {
+    background: #f1e1e3;
+
+    color: #35172f;
+
+    border-color: #d7b0bb;
+}
+
+
+/* =========================================================
+   PAGE CONTENT
    ========================================================= */
 
 .tasktide-content {
-    min-height: calc(100vh - 62px);
+    flex: 1;
 
-    background: #f4eee8;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    background: transparent;
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        #d8bdc3
+        transparent;
+}
+
+
+/* =========================================================
+   WEBKIT SCROLLBAR
+   ========================================================= */
+
+.tasktide-content::-webkit-scrollbar {
+    width: 7px;
+}
+
+
+.tasktide-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+.tasktide-content::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+
+    background: #d8bdc3;
+}
+
+
+.tasktide-content::-webkit-scrollbar-thumb:hover {
+    background: #b8798f;
 }
 
 
@@ -363,44 +682,107 @@
    RESPONSIVE
    ========================================================= */
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
 
-    .tasktide-sidebar {
-        width: 70px !important;
-        min-width: 70px !important;
-        max-width: 70px !important;
+    .tasktide-location {
+        padding-left: 14px;
     }
 
-    .sidebar-brand {
+    .tasktide-search-button {
+        min-width: 40px;
+        width: 40px;
+
         justify-content: center;
-
-        padding: 0;
     }
 
-    .sidebar-brand > div:last-child,
-    .sidebar-label,
-    .sidebar-note,
-    .tasktide-menu .ant-menu-title-content {
+    .tasktide-search-button span,
+    .tasktide-search-button kbd {
         display: none;
     }
 
-    .sidebar-logo {
-        margin: 0;
+    .tasktide-user-copy {
+        display: none;
     }
 
-    .tasktide-menu .ant-menu-item {
-        width: 50px;
+}
 
-        margin: 4px 10px;
 
-        padding-left: 17px !important;
+@media (max-width: 680px) {
+
+    .tasktide-rail {
+        width: 57px;
     }
 
     .tasktide-navbar {
-        padding: 0 16px;
+        height: 61px;
+
+        padding: 0 14px;
+
+        gap: 12px;
     }
 
-    .navbar-title div:last-child {
+    .tasktide-brand-copy {
         display: none;
     }
+
+    .tasktide-location {
+        border-left: none;
+
+        padding-left: 0;
+    }
+
+    .tasktide-location span,
+    .tasktide-location b {
+        display: none;
+    }
+
+    .tasktide-location strong {
+        font-size: 9px;
+    }
+
+    .tasktide-user {
+        display: none;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .tasktide-rail {
+        width: 53px;
+    }
+
+    .tasktide-rail-logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    .tasktide-rail-item {
+        width: 38px;
+        height: 38px;
+    }
+
+    .tasktide-navbar {
+        padding: 0 10px;
+    }
+
+    .tasktide-location {
+        display: none;
+    }
+
+    .tasktide-navbar-right {
+        gap: 5px;
+    }
+
+    .tasktide-search-button {
+        width: 34px;
+        height: 34px;
+    }
+
+    .tasktide-logout {
+        width: 34px;
+        height: 34px;
+    }
+
 }

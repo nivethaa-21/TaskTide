@@ -8,16 +8,24 @@ import "../styles/Layout.css";
 
 export default function MainLayout() {
     return (
-        <div className="tasktide-layout">
+        <div className="tasktide-shell">
+
+            {/* Left workspace rail */}
             <Sidebar />
 
-            <div className="tasktide-main">
+            {/* Main application area */}
+            <div className="tasktide-workspace">
+
+                {/* Top command bar */}
                 <Navbar />
 
+                {/* Page content */}
                 <main className="tasktide-content">
                     <Outlet />
                 </main>
+
             </div>
+
         </div>
     );
 }

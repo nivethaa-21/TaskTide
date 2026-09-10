@@ -1,104 +1,156 @@
 import React from "react";
-import { Layout, Menu } from "antd";
+
 import {
-    DashboardOutlined,
+    AppstoreOutlined,
     ProjectOutlined,
     TeamOutlined,
     BarChartOutlined,
+    SafetyOutlined,
     SettingOutlined
 } from "@ant-design/icons";
-import { Link, useLocation } from "react-router-dom";
 
-const { Sider } = Layout;
+import { useLocation, useNavigate } from "react-router-dom";
+
 
 export default function Sidebar() {
+
     const location = useLocation();
+    const navigate = useNavigate();
+
+
+    const navigationItems = [
+
+        {
+            key: "/dashboard",
+            label: "Dashboard",
+            icon: <AppstoreOutlined />
+        },
+
+        {
+            key: "/projects",
+            label: "Projects",
+            icon: <ProjectOutlined />
+        },
+
+        {
+            key: "/teams",
+            label: "Teams",
+            icon: <TeamOutlined />
+        },
+
+        {
+            key: "/reports",
+            label: "Reports",
+            icon: <BarChartOutlined />
+        },
+
+        {
+            key: "/admin",
+            label: "Administration",
+            icon: <SafetyOutlined />
+        }
+
+    ];
+
+
+    const isActive = (path) => {
+
+        if (path === "/dashboard") {
+            return location.pathname === "/dashboard";
+        }
+
+        return (
+            location.pathname === path ||
+            location.pathname.startsWith(`${path}/`)
+        );
+
+    };
+
 
     return (
-        <Sider
-            width={220}
-            className="tasktide-sidebar"
-            theme="light"
-        >
 
-            <div className="sidebar-brand">
+        <aside className="tasktide-rail">
 
-                <div className="sidebar-logo">
+
+            {/* =================================================
+               TOP LOGO
+               ================================================= */}
+
+            <div className="tasktide-rail-top">
+
+                <button
+                    className="tasktide-rail-logo"
+                    onClick={() => navigate("/dashboard")}
+                    title="TaskTide"
+                >
                     T
-                </div>
-
-                <div>
-                    <strong>TaskTide</strong>
-                    <span>WORKSPACE</span>
-                </div>
+                </button>
 
             </div>
 
-            <div className="sidebar-label">
-                MENU
+
+            {/* =================================================
+               MAIN NAVIGATION
+               ================================================= */}
+
+            <nav className="tasktide-rail-navigation">
+
+                {navigationItems.map((item) => (
+
+                    <button
+                        key={item.key}
+                        className={
+                            `tasktide-rail-item ${
+                                isActive(item.key)
+                                    ? "active"
+                                    : ""
+                            }`
+                        }
+                        onClick={() =>
+                            navigate(item.key)
+                        }
+                        title={item.label}
+                    >
+
+                        <span className="tasktide-rail-icon">
+                            {item.icon}
+                        </span>
+
+                        <span className="tasktide-rail-tooltip">
+                            {item.label}
+                        </span>
+
+                    </button>
+
+                ))}
+
+            </nav>
+
+
+            {/* =================================================
+               BOTTOM
+               ================================================= */}
+
+            <div className="tasktide-rail-bottom">
+
+                <button
+                    className="tasktide-rail-item"
+                    title="Workspace settings"
+                >
+
+                    <span className="tasktide-rail-icon">
+                        <SettingOutlined />
+                    </span>
+
+                    <span className="tasktide-rail-tooltip">
+                        Workspace settings
+                    </span>
+
+                </button>
+
             </div>
 
-            <Menu
-                mode="inline"
-                selectedKeys={[location.pathname]}
-                className="tasktide-menu"
-                items={[
-                    {
-                        key: "/dashboard",
-                        icon: <DashboardOutlined />,
-                        label: (
-                            <Link to="/dashboard">
-                                Dashboard
-                            </Link>
-                        )
-                    },
-                    {
-                        key: "/projects",
-                        icon: <ProjectOutlined />,
-                        label: (
-                            <Link to="/projects">
-                                Projects
-                            </Link>
-                        )
-                    },
-                    {
-                        key: "/teams",
-                        icon: <TeamOutlined />,
-                        label: (
-                            <Link to="/teams">
-                                Teams
-                            </Link>
-                        )
-                    },
-                    {
-                        key: "/reports",
-                        icon: <BarChartOutlined />,
-                        label: (
-                            <Link to="/reports">
-                                Reports
-                            </Link>
-                        )
-                    },
-                    {
-                        key: "/admin",
-                        icon: <SettingOutlined />,
-                        label: (
-                            <Link to="/admin">
-                                Admin
-                            </Link>
-                        )
-                    }
-                ]}
-            />
+        </aside>
 
-            <div className="sidebar-note">
-                <span>TEAM WORKSPACE</span>
-                <strong>Keep things moving.</strong>
-                <p>
-                    Plan, collaborate and deliver.
-                </p>
-            </div>
-
-        </Sider>
     );
 }
