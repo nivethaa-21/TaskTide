@@ -492,3 +492,114 @@ body,
     }
 
 }
+/* =========================================================
+   TASKTIDE REGISTER PAGE
+   ========================================================= */
+
+.tasktide-register-panel {
+    top: 11%;
+    right: 7.5%;
+    width: 33%;
+    height: 80%;
+}
+
+.tasktide-real-register {
+    height: 100%;
+}
+
+
+/* REGISTER INPUTS */
+
+.register-field {
+    left: 8.5%;
+    width: 83%;
+    height: 8.8%;
+}
+
+
+/* FIELD POSITIONS */
+
+.register-name {
+    top: 25%;
+}
+
+.register-username {
+    top: 37%;
+}
+
+.register-email {
+    top: 49%;
+}
+
+.register-password {
+    top: 61%;
+}
+
+
+/* REGISTER BUTTON */
+
+.tasktide-register-button {
+    top: 74%;
+    height: 9.5%;
+}
+
+
+/* LOGIN LINK */
+
+.register-login-link {
+    top: 91%;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1200px) {
+
+    .tasktide-register-panel {
+        right: 6%;
+        width: 35%;
+    }
+
+}
+
+
+@media (max-width: 900px) {
+
+    .tasktide-register-panel {
+        right: 4%;
+        width: 43%;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .tasktide-register-panel {
+        top: 7%;
+        right: 5%;
+        width: 90%;
+        height: 86%;
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .tasktide-register-panel {
+        top: 6%;
+        right: 5%;
+        width: 90%;
+        height: 88%;
+    }
+
+    .register-field {
+        height: 9%;
+    }
+
+    .tasktide-register-button {
+        font-size: 13px;
+    }
+
+}

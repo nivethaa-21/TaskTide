@@ -1,6 +1,13 @@
 import React, { useState } from "react";
-
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import {
+    UserOutlined,
+    MailOutlined,
+    LockOutlined,
+    EyeOutlined,
+    EyeInvisibleOutlined,
+    ArrowRightOutlined
+} from "@ant-design/icons";
 
 import api from "../services/api";
 
@@ -15,101 +22,25 @@ export default function Register() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
-    const [errors, setErrors] = useState({});
-
+    const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
 
-
-    const validateForm = () => {
-
-        const newErrors = {};
-
-
-        if (!username.trim()) {
-
-            newErrors.username =
-                "Username is required";
-
-        } else if (!/^[A-Za-z]+$/.test(username)) {
-
-            newErrors.username =
-                "Username should contain only alphabets";
-
-        }
-
-
-        if (!fullName.trim()) {
-
-            newErrors.fullName =
-                "Full name is required";
-
-        } else if (!/^[A-Za-z ]+$/.test(fullName)) {
-
-            newErrors.fullName =
-                "Full name should contain only alphabets and spaces";
-
-        }
-
-
-        if (!email.trim()) {
-
-            newErrors.email =
-                "Email is required";
-
-        } else if (
-            !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)
-        ) {
-
-            newErrors.email =
-                "Enter a valid email address";
-
-        }
-
-
-        if (!password) {
-
-            newErrors.password =
-                "Password is required";
-
-        } else if (password.length < 6) {
-
-            newErrors.password =
-                "Password must contain at least 6 characters";
-
-        } else if (!/[A-Z]/.test(password)) {
-
-            newErrors.password =
-                "Password must contain at least one uppercase letter";
-
-        } else if (!/[a-z]/.test(password)) {
-
-            newErrors.password =
-                "Password must contain at least one lowercase letter";
-
-        } else if (!/[0-9]/.test(password)) {
-
-            newErrors.password =
-                "Password must contain at least one number";
-
-        } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
-
-            newErrors.password =
-                "Password must contain at least one special character";
-
-        }
-
-
-        setErrors(newErrors);
-
-        return Object.keys(newErrors).length === 0;
-    };
-
-
-    const onSubmit = async (e) => {
+    const handleRegister = async (e) => {
 
         e.preventDefault();
 
-        if (!validateForm()) {
+        if (
+            !username.trim() ||
+            !fullName.trim() ||
+            !email.trim() ||
+            !password.trim()
+        ) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        if (password.length < 6) {
+            alert("Password must contain at least 6 characters.");
             return;
         }
 
@@ -118,51 +49,38 @@ export default function Register() {
             setLoading(true);
 
             const response = await api.post("/users", {
-
-                username: username,
-
-                fullName: fullName,
-
-                email: email,
-
+                username: username.trim(),
+                fullName: fullName.trim(),
+                email: email.trim(),
                 password: password,
-
-                role: "ROLE_MEMBER"
-
+                role: "MEMBER"
             });
 
-            console.log(
-                "Registration successful:",
-                response.data
-            );
+            console.log("Registration response:", response.data);
 
-            alert(
-                "Registration successful! Please login."
-            );
+            alert("Account created successfully!");
 
             navigate("/login");
 
-        } catch (err) {
+        } catch (error) {
 
-            console.error(
-                "Registration error:",
-                err
-            );
+            console.error("Registration error:", error);
 
-            if (err.response) {
+            if (error?.response?.status === 403) {
 
-                const message =
-                    err.response.data?.message ||
-                    "Registration failed";
+                alert(
+                    "Registration is currently restricted. Please contact the administrator."
+                );
 
-                alert(message);
+            } else if (error?.response?.data?.message) {
+
+                alert(error.response.data.message);
 
             } else {
 
                 alert(
-                    "Unable to connect to the server"
+                    "Registration failed. Please check the details and try again."
                 );
-
             }
 
         } finally {
@@ -175,255 +93,160 @@ export default function Register() {
 
     return (
 
-        <div className="auth-page">
+        <div className="tasktide-auth-page">
 
-            <div className="auth-card register-card">
+            {/* CLEAN BACKGROUND */}
+            <div
+                className="tasktide-login-background"
+                style={{
+                    backgroundImage:
+                        `url("${process.env.PUBLIC_URL}/tasktide-login-bg.png")`
+                }}
+            />
 
+            {/* REGISTER PANEL */}
+            <div className="tasktide-login-panel tasktide-register-panel">
 
-                {/* LEFT REGISTER FORM */}
+                <form
+                    className="tasktide-real-login tasktide-real-register"
+                    onSubmit={handleRegister}
+                >
 
-                <div className="auth-content">
+                    {/* FULL NAME */}
+                    <div className="tasktide-field register-field register-name">
 
-                    <div className="auth-content-inner register-inner">
+                        <UserOutlined />
 
-                        <div className="mobile-brand">
-
-                            <div className="brand-logo">
-                                T
-                            </div>
-
-                            <span>
-                                TaskTide
-                            </span>
-
-                        </div>
-
-
-                        <div className="auth-heading">
-
-                            <span className="heading-label">
-                                GET STARTED
-                            </span>
-
-                            <h2>
-                                Create your account
-                            </h2>
-
-                            <p>
-                                Set up your profile and start
-                                managing your work.
-                            </p>
-
-                        </div>
-
-
-                        <form
-                            className="auth-form"
-                            onSubmit={onSubmit}
-                        >
-
-
-                            {/* USERNAME */}
-
-                            <div className="field-wrapper">
-
-                                <label htmlFor="register-username">
-                                    Username
-                                </label>
-
-                                <input
-                                    id="register-username"
-                                    type="text"
-                                    placeholder="Choose a username"
-                                    value={username}
-                                    onChange={(e) =>
-                                        setUsername(
-                                            e.target.value
-                                        )
-                                    }
-                                    className="auth-input"
-                                />
-
-                                {errors.username && (
-                                    <p className="auth-error">
-                                        {errors.username}
-                                    </p>
-                                )}
-
-                            </div>
-
-
-                            {/* FULL NAME */}
-
-                            <div className="field-wrapper">
-
-                                <label htmlFor="register-fullname">
-                                    Full name
-                                </label>
-
-                                <input
-                                    id="register-fullname"
-                                    type="text"
-                                    placeholder="Enter your full name"
-                                    value={fullName}
-                                    onChange={(e) =>
-                                        setFullName(
-                                            e.target.value
-                                        )
-                                    }
-                                    className="auth-input"
-                                />
-
-                                {errors.fullName && (
-                                    <p className="auth-error">
-                                        {errors.fullName}
-                                    </p>
-                                )}
-
-                            </div>
-
-
-                            {/* EMAIL */}
-
-                            <div className="field-wrapper">
-
-                                <label htmlFor="register-email">
-                                    Email
-                                </label>
-
-                                <input
-                                    id="register-email"
-                                    type="email"
-                                    placeholder="Enter your email"
-                                    value={email}
-                                    onChange={(e) =>
-                                        setEmail(
-                                            e.target.value
-                                        )
-                                    }
-                                    className="auth-input"
-                                />
-
-                                {errors.email && (
-                                    <p className="auth-error">
-                                        {errors.email}
-                                    </p>
-                                )}
-
-                            </div>
-
-
-                            {/* PASSWORD */}
-
-                            <div className="field-wrapper">
-
-                                <label htmlFor="register-password">
-                                    Password
-                                </label>
-
-                                <input
-                                    id="register-password"
-                                    type="password"
-                                    placeholder="Create a strong password"
-                                    value={password}
-                                    onChange={(e) =>
-                                        setPassword(
-                                            e.target.value
-                                        )
-                                    }
-                                    className="auth-input"
-                                />
-
-                                {errors.password && (
-                                    <p className="auth-error">
-                                        {errors.password}
-                                    </p>
-                                )}
-
-                            </div>
-
-
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="auth-button"
-                            >
-
-                                {loading
-                                    ? "Creating account..."
-                                    : "Create account"}
-
-                                <span>→</span>
-
-                            </button>
-
-                        </form>
-
-
-                        <p className="auth-footer">
-
-                            Already have an account?
-
-                            {" "}
-
-                            <Link
-                                to="/login"
-                                className="auth-link"
-                            >
-                                Sign in
-                            </Link>
-
-                        </p>
+                        <input
+                            type="text"
+                            aria-label="Full Name"
+                            placeholder="Full Name"
+                            value={fullName}
+                            onChange={(e) =>
+                                setFullName(e.target.value)
+                            }
+                            autoComplete="name"
+                        />
 
                     </div>
 
-                </div>
+
+                    {/* USERNAME */}
+                    <div className="tasktide-field register-field register-username">
+
+                        <UserOutlined />
+
+                        <input
+                            type="text"
+                            aria-label="Username"
+                            placeholder="Username"
+                            value={username}
+                            onChange={(e) =>
+                                setUsername(e.target.value)
+                            }
+                            autoComplete="username"
+                        />
+
+                    </div>
 
 
-                {/* RIGHT BRAND AREA */}
+                    {/* EMAIL */}
+                    <div className="tasktide-field register-field register-email">
 
-                <div className="auth-showcase register-showcase">
+                        <MailOutlined />
 
-                    <div className="auth-brand">
+                        <input
+                            type="email"
+                            aria-label="Email"
+                            placeholder="Email Address"
+                            value={email}
+                            onChange={(e) =>
+                                setEmail(e.target.value)
+                            }
+                            autoComplete="email"
+                        />
 
-                        <div className="brand-logo">
-                            T
-                        </div>
+                    </div>
+
+
+                    {/* PASSWORD */}
+                    <div className="tasktide-field register-field register-password">
+
+                        <LockOutlined />
+
+                        <input
+                            type={
+                                showPassword
+                                    ? "text"
+                                    : "password"
+                            }
+                            aria-label="Password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) =>
+                                setPassword(e.target.value)
+                            }
+                            autoComplete="new-password"
+                        />
+
+                        <button
+                            type="button"
+                            className="tasktide-eye"
+                            onClick={() =>
+                                setShowPassword(
+                                    (value) => !value
+                                )
+                            }
+                            aria-label={
+                                showPassword
+                                    ? "Hide password"
+                                    : "Show password"
+                            }
+                        >
+                            {showPassword ? (
+                                <EyeInvisibleOutlined />
+                            ) : (
+                                <EyeOutlined />
+                            )}
+                        </button>
+
+                    </div>
+
+
+                    {/* REGISTER BUTTON */}
+                    <button
+                        type="submit"
+                        className="tasktide-login-button tasktide-register-button"
+                        disabled={loading}
+                    >
 
                         <span>
-                            TaskTide
+                            {loading
+                                ? "Creating account..."
+                                : "Create Account"}
                         </span>
+
+                        {!loading && (
+                            <ArrowRightOutlined />
+                        )}
+
+                    </button>
+
+
+                    {/* LOGIN LINK */}
+                    <div className="tasktide-register register-login-link">
+
+                        <span>
+                            Already have an account?
+                        </span>
+
+                        <Link to="/login">
+                            Login
+                        </Link>
 
                     </div>
 
-
-                    <div className="showcase-content">
-
-                        <span className="showcase-label">
-                            ONE PLACE FOR YOUR TEAM
-                        </span>
-
-                        <h1>
-                            Plan less.
-                            <br />
-                            <span>Do more.</span>
-                        </h1>
-
-                        <p>
-                            Keep projects organised, give every
-                            task a clear owner and know exactly
-                            what needs to happen next.
-                        </p>
-
-
-                        <div className="feature-list">
-
-
-                        </div>
-
-                    </div>
-
-                </div>
+                </form>
 
             </div>
 
