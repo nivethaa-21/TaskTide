@@ -11,9 +11,9 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    /* -------------------------------------------------------
-       Logged-in user
-    ------------------------------------------------------- */
+    /* =====================================================
+       CURRENT USER
+    ===================================================== */
 
     const user = useMemo(() => {
         try {
@@ -34,79 +34,72 @@ export default function Dashboard() {
               user?.username ||
               "User";
 
-    /* -------------------------------------------------------
-       Load dashboard data
-    ------------------------------------------------------- */
+    /* =====================================================
+       LOAD PROJECTS + TASKS
+    ===================================================== */
 
     useEffect(() => {
-        let mounted = true;
+        let active = true;
 
-        const loadData = async () => {
+        const loadDashboard = async () => {
             try {
                 setLoading(true);
                 setError("");
 
-                const [projectsResponse, tasksResponse] =
+                const [projectResponse, taskResponse] =
                     await Promise.all([
                         api.get("/projects"),
                         api.get("/tasks")
                     ]);
 
-                if (!mounted) return;
+                if (!active) return;
 
                 setProjects(
-                    Array.isArray(projectsResponse.data)
-                        ? projectsResponse.data
+                    Array.isArray(projectResponse.data)
+                        ? projectResponse.data
                         : []
                 );
 
                 setTasks(
-                    Array.isArray(tasksResponse.data)
-                        ? tasksResponse.data
+                    Array.isArray(taskResponse.data)
+                        ? taskResponse.data
                         : []
                 );
             } catch (err) {
-                console.error("Dashboard loading error:", err);
+                console.error(
+                    "Unable to load dashboard:",
+                    err
+                );
 
-                if (mounted) {
+                if (active) {
                     setError(
                         err?.response?.data?.message ||
                         "Unable to load workspace data."
                     );
                 }
             } finally {
-                if (mounted) {
+                if (active) {
                     setLoading(false);
                 }
             }
         };
 
-        loadData();
+        loadDashboard();
 
         return () => {
-            mounted = false;
+            active = false;
         };
     }, []);
 
-    /* -------------------------------------------------------
-       Helpers
-    ------------------------------------------------------- */
+    /* =====================================================
+       HELPERS
+    ===================================================== */
 
-    const normalizeStatus = (value) =>
+    const normalize = (value) =>
         String(value || "")
             .trim()
             .toUpperCase()
             .replace(/[\s-]+/g, "_");
-
-    const isCompletedTask = (task) => {
-        const status = normalizeStatus(task?.status);
-
-        return (
-            status === "DONE" ||
-            status === "COMPLETED" ||
-            status === "COMPLETE"
-        );
-    };
 
     const getProjectTasks = (projectId) => {
         return tasks.filter((task) => {
@@ -123,15 +116,21 @@ export default function Dashboard() {
         });
     };
 
+    const isTaskCompleted = (task) => {
+        const status = normalize(task?.status);
+
+        return (
+            status === "DONE" ||
+            status === "COMPLETED" ||
+            status === "COMPLETE"
+        );
+    };
+
+    /* =====================================================
+       PROJECT PROGRESS
+    ===================================================== */
+
     const getProgress = (project) => {
-        const projectTasks =
-            getProjectTasks(project?.id);
-
-        /*
-         * If the backend already provides progress,
-         * prefer it.
-         */
-
         const backendProgress =
             project?.progress ??
             project?.completionPercentage ??
@@ -140,13 +139,21 @@ export default function Dashboard() {
 
         if (
             backendProgress !== null &&
+            backendProgress !== undefined &&
+            backendProgress !== "" &&
             !Number.isNaN(Number(backendProgress))
         ) {
             return Math.max(
                 0,
-                Math.min(100, Number(backendProgress))
+                Math.min(
+                    100,
+                    Math.round(Number(backendProgress))
+                )
             );
         }
+
+        const projectTasks =
+            getProjectTasks(project?.id);
 
         if (projectTasks.length === 0) {
             return 0;
@@ -154,7 +161,7 @@ export default function Dashboard() {
 
         const completed =
             projectTasks.filter(
-                isCompletedTask
+                isTaskCompleted
             ).length;
 
         return Math.round(
@@ -162,63 +169,69 @@ export default function Dashboard() {
         );
     };
 
-    /*
-     * Determine whether the project itself is ongoing.
-     * We first respect an explicit backend project status.
-     * Otherwise we use progress.
-     */
+    /* =====================================================
+       PROJECT STATUS
 
-    const isProjectOngoing = (project) => {
-        const status = normalizeStatus(
-            project?.status
-        );
+       IMPORTANT:
+       If backend gives a project status, respect it.
+       Only completed/closed projects are treated as done.
+       Everything else with an explicit status is ongoing.
+    ===================================================== */
 
-        if (
+    const isCompletedProject = (project) => {
+        const status = normalize(project?.status);
+
+        return (
             status === "COMPLETED" ||
             status === "COMPLETE" ||
             status === "DONE" ||
-            status === "CLOSED"
-        ) {
-            return false;
+            status === "CLOSED" ||
+            status === "ARCHIVED"
+        );
+    };
+
+    const isOngoingProject = (project) => {
+        /*
+         * First priority:
+         * explicit project status from backend.
+         */
+        if (project?.status) {
+            return !isCompletedProject(project);
         }
 
-        if (
-            status === "ACTIVE" ||
-            status === "ONGOING" ||
-            status === "IN_PROGRESS" ||
-            status === "INPROGRESS" ||
-            status === "OPEN"
-        ) {
-            return true;
-        }
-
+        /*
+         * Second priority:
+         * calculate from tasks.
+         */
         return getProgress(project) < 100;
     };
 
-    /* -------------------------------------------------------
-       Project calculations
-    ------------------------------------------------------- */
+    /* =====================================================
+       PROJECT GROUPS
+    ===================================================== */
 
     const ongoingProjects = projects.filter(
-        isProjectOngoing
+        isOngoingProject
     );
 
     const completedProjects = projects.filter(
-        (project) => !isProjectOngoing(project)
+        isCompletedProject
     );
 
-    const overallCompletion =
-        projects.length > 0
-            ? Math.round(
-                  (completedProjects.length /
-                      projects.length) *
-                      100
-              )
-            : 0;
+    const totalProjects = projects.length;
 
-    /* -------------------------------------------------------
-       Date
-    ------------------------------------------------------- */
+    const completionPercentage =
+        totalProjects === 0
+            ? 0
+            : Math.round(
+                  (completedProjects.length /
+                      totalProjects) *
+                      100
+              );
+
+    /* =====================================================
+       DATE
+    ===================================================== */
 
     const today = new Intl.DateTimeFormat(
         "en-IN",
@@ -229,15 +242,15 @@ export default function Dashboard() {
         }
     ).format(new Date());
 
-    /* -------------------------------------------------------
-       Loading
-    ------------------------------------------------------- */
+    /* =====================================================
+       LOADING
+    ===================================================== */
 
     if (loading) {
         return (
             <div className="dashboard-page">
                 <div className="dashboard-loading">
-                    <span />
+                    <span className="dashboard-loader" />
                     Loading workspace
                 </div>
             </div>
@@ -251,11 +264,11 @@ export default function Dashboard() {
                HEADER
             ================================================= */}
 
-            <header className="dashboard-header">
+            <div className="dashboard-header">
 
                 <div>
-                    <div className="dashboard-eyebrow">
-                        WORKSPACE / OVERVIEW
+                    <div className="dashboard-kicker">
+                        WORKSPACE / PROJECTS
                     </div>
 
                     <h1>
@@ -263,7 +276,7 @@ export default function Dashboard() {
                     </h1>
 
                     <p>
-                        Your project workspace at a glance.
+                        Keep track of the projects currently moving forward.
                     </p>
                 </div>
 
@@ -271,7 +284,7 @@ export default function Dashboard() {
                     {today}
                 </div>
 
-            </header>
+            </div>
 
 
             {error && (
@@ -285,73 +298,90 @@ export default function Dashboard() {
                PROJECT OVERVIEW
             ================================================= */}
 
-            <section className="project-overview">
+            <section className="dashboard-overview">
 
-                <div className="project-total">
+                <div className="overview-project-count">
 
-                    <span className="overview-label">
-                        TOTAL PROJECTS
+                    <span className="small-label">
+                        PROJECTS
                     </span>
 
-                    <div className="project-total-line">
-
-                        <strong>
-                            {String(
-                                projects.length
-                            ).padStart(2, "0")}
-                        </strong>
-
-                        <span>
-                            projects
-                        </span>
-
+                    <div className="big-project-number">
+                        {String(totalProjects).padStart(
+                            2,
+                            "0"
+                        )}
                     </div>
+
+                    <span className="count-caption">
+                        total projects in workspace
+                    </span>
 
                 </div>
 
 
-                <div className="completion-block">
+                <div className="overview-divider" />
 
-                    <div className="completion-ring">
+
+                <div className="overview-progress">
+
+                    <div className="progress-ring">
 
                         <svg
-                            viewBox="0 0 42 42"
-                            aria-hidden="true"
+                            viewBox="0 0 100 100"
                         >
                             <circle
-                                className="ring-background"
-                                cx="21"
-                                cy="21"
-                                r="17"
+                                className="ring-track"
+                                cx="50"
+                                cy="50"
+                                r="42"
                             />
 
                             <circle
-                                className="ring-progress"
-                                cx="21"
-                                cy="21"
-                                r="17"
+                                className="ring-value"
+                                cx="50"
+                                cy="50"
+                                r="42"
                                 style={{
-                                    strokeDasharray: `${overallCompletion} 100`
+                                    strokeDasharray: `${completionPercentage * 2.639} 263.9`
                                 }}
                             />
                         </svg>
 
-                        <span>
-                            {overallCompletion}%
-                        </span>
+                        <div className="ring-text">
+                            <strong>
+                                {completionPercentage}%
+                            </strong>
+
+                            <span>
+                                complete
+                            </span>
+                        </div>
 
                     </div>
 
-                    <div className="completion-copy">
 
-                        <span className="overview-label">
-                            WORKSPACE COMPLETION
+                    <div className="overview-progress-copy">
+
+                        <span className="small-label">
+                            WORKSPACE PROGRESS
                         </span>
 
                         <strong>
-                            {completedProjects.length} of{" "}
-                            {projects.length} completed
+                            {ongoingProjects.length}{" "}
+                            {ongoingProjects.length === 1
+                                ? "project"
+                                : "projects"}{" "}
+                            currently in motion
                         </strong>
+
+                        <p>
+                            {completedProjects.length}{" "}
+                            {completedProjects.length === 1
+                                ? "project"
+                                : "projects"}{" "}
+                            completed
+                        </p>
 
                     </div>
 
@@ -364,12 +394,12 @@ export default function Dashboard() {
                ONGOING PROJECTS
             ================================================= */}
 
-            <section className="ongoing-projects">
+            <section className="dashboard-project-section">
 
-                <div className="ongoing-header">
+                <div className="section-heading">
 
                     <div>
-                        <span className="section-label">
+                        <span className="section-kicker">
                             ACTIVE WORKSPACE
                         </span>
 
@@ -378,39 +408,19 @@ export default function Dashboard() {
                         </h2>
                     </div>
 
-                    <span className="active-count">
+                    <div className="section-count">
                         {String(
                             ongoingProjects.length
                         ).padStart(2, "0")}{" "}
                         active
-                    </span>
+                    </div>
 
                 </div>
 
 
-                {ongoingProjects.length === 0 ? (
+                {ongoingProjects.length > 0 ? (
 
-                    <div className="empty-ongoing">
-
-                        <div className="empty-icon">
-                            ✓
-                        </div>
-
-                        <div>
-                            <strong>
-                                No ongoing projects
-                            </strong>
-
-                            <p>
-                                All current projects have been completed.
-                            </p>
-                        </div>
-
-                    </div>
-
-                ) : (
-
-                    <div className="ongoing-list">
+                    <div className="project-list">
 
                         {ongoingProjects.map(
                             (project, index) => {
@@ -431,7 +441,7 @@ export default function Dashboard() {
                                 return (
                                     <button
                                         type="button"
-                                        className="ongoing-project"
+                                        className="project-item"
                                         key={
                                             project?.id ??
                                             index
@@ -447,52 +457,56 @@ export default function Dashboard() {
                                         }}
                                     >
 
-                                        <span className="project-number">
+                                        <div className="project-index">
                                             {String(
                                                 index + 1
                                             ).padStart(
                                                 2,
                                                 "0"
                                             )}
-                                        </span>
+                                        </div>
 
 
-                                        <span className="ongoing-details">
+                                        <div className="project-information">
 
-                                            <span className="ongoing-name">
-                                                {projectName}
-                                            </span>
+                                            <div className="project-title-line">
 
-                                            <span className="ongoing-meta">
-                                                {projectTasks.length}{" "}
-                                                {projectTasks.length ===
-                                                1
-                                                    ? "task"
-                                                    : "tasks"}
-                                            </span>
+                                                <span className="project-name">
+                                                    {projectName}
+                                                </span>
 
-                                            <span className="ongoing-track">
+                                                <span className="project-task-count">
+                                                    {projectTasks.length}{" "}
+                                                    {projectTasks.length ===
+                                                    1
+                                                        ? "task"
+                                                        : "tasks"}
+                                                </span>
+
+                                            </div>
+
+
+                                            <div className="project-bar">
 
                                                 <span
-                                                    className="ongoing-fill"
                                                     style={{
                                                         width: `${progress}%`
                                                     }}
                                                 />
 
-                                            </span>
+                                            </div>
 
-                                        </span>
+                                        </div>
 
 
-                                        <span className="ongoing-percent">
+                                        <div className="project-progress">
                                             {progress}%
-                                        </span>
+                                        </div>
 
 
-                                        <span className="ongoing-arrow">
+                                        <div className="project-open">
                                             →
-                                        </span>
+                                        </div>
 
                                     </button>
                                 );
@@ -500,25 +514,50 @@ export default function Dashboard() {
                         )}
 
                     </div>
+
+                ) : (
+
+                    <div className="dashboard-empty">
+
+                        <div className="empty-check">
+                            ✓
+                        </div>
+
+                        <div>
+                            <strong>
+                                No ongoing projects
+                            </strong>
+
+                            <p>
+                                Projects currently in progress will appear here.
+                            </p>
+                        </div>
+
+                    </div>
+
                 )}
 
             </section>
 
 
             {/* =================================================
-               SMALL FOOT NOTE
+               BOTTOM WORKSPACE LINE
             ================================================= */}
 
-            <div className="dashboard-bottom">
+            <div className="dashboard-footer-line">
 
                 <span>
-                    TASKTIDE WORKSPACE
+                    TASKTIDE / PROJECT CONTROL
                 </span>
 
                 <span>
-                    {ongoingProjects.length > 0
-                        ? "Projects currently in motion"
-                        : "Workspace is up to date"}
+                    {totalProjects === 0
+                        ? "No projects yet"
+                        : `${totalProjects} ${
+                              totalProjects === 1
+                                  ? "project"
+                                  : "projects"
+                          } in workspace`}
                 </span>
 
             </div>
