@@ -1,9 +1,17 @@
 /* =========================================================
-   TASKTIDE — CINEMATIC LOGIN
+   TASKTIDE — FINAL CINEMATIC LOGIN
    ========================================================= */
 
 * {
     box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
 }
 
 .tasktide-auth-page {
@@ -15,12 +23,18 @@
 
     overflow: hidden;
 
-    background: #f8f1ee;
+    background: #f6eee9;
+
+    font-family:
+        Inter,
+        "Segoe UI",
+        Arial,
+        sans-serif;
 }
 
 
 /* =========================================================
-   TARGET IMAGE
+   FULL BACKGROUND IMAGE
    ========================================================= */
 
 .tasktide-login-background {
@@ -31,8 +45,14 @@
     width: 100%;
     height: 100%;
 
-    background-image: url("/tasktide-login-bg.png");
     background-repeat: no-repeat;
+
+    /*
+       IMPORTANT:
+       The image itself contains the complete visual design.
+       We only control how it fits the browser.
+    */
+
     background-position: center center;
     background-size: cover;
 
@@ -41,19 +61,24 @@
 
 
 /* =========================================================
-   LOGIN OVERLAY
+   LOGIN AREA
    ========================================================= */
 
 .tasktide-login-overlay {
     position: absolute;
 
-    z-index: 5;
+    z-index: 10;
 
-    top: 14.8%;
-    right: 9.4%;
+    /*
+       These values place the real HTML form
+       over the login section of the target image.
+    */
 
-    width: 31.1%;
-    height: 76%;
+    top: 15%;
+    right: 8.8%;
+
+    width: 31.5%;
+    height: 72%;
 
     display: flex;
     justify-content: center;
@@ -63,57 +88,47 @@
 
 
 /* =========================================================
-   REAL FORM
+   LOGIN FORM
    ========================================================= */
 
 .tasktide-real-login {
-    position: relative;
-
     width: 100%;
     height: 100%;
-
-    pointer-events: auto;
 
     display: flex;
     flex-direction: column;
     align-items: center;
 
-    padding-top: 30.8%;
+    padding-top: 31%;
 
-    font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
+    pointer-events: auto;
 }
 
 
-/*
-   The background image already contains:
-   - TaskTide logo
-   - Welcome Back
-   - Description
-
-   Therefore we intentionally do NOT recreate them here.
-*/
-
-
 /* =========================================================
-   INPUTS
+   INPUT
    ========================================================= */
 
 .tasktide-input-wrap {
     position: relative;
 
-    width: 83.5%;
-    height: 58px;
+    width: 83%;
+
+    height: 57px;
 
     display: flex;
     align-items: center;
 
-    border: 1px solid rgba(80, 48, 65, 0.22);
-    border-radius: 32px;
+    margin-bottom: 16px;
 
-    background: rgba(255, 255, 255, 0.08);
+    border:
+        1px solid
+        rgba(71, 48, 59, 0.25);
+
+    border-radius: 30px;
+
+    background:
+        rgba(255, 255, 255, 0.15);
 
     transition:
         border-color 0.2s ease,
@@ -121,21 +136,15 @@
         background 0.2s ease;
 }
 
-.tasktide-email-wrap {
-    margin-bottom: 17px;
-}
-
-.tasktide-password-wrap {
-    margin-bottom: 14px;
-}
-
 .tasktide-input-wrap:focus-within {
-    border-color: rgba(169, 93, 122, 0.7);
+    border-color: #b86a86;
 
-    background: rgba(255, 255, 255, 0.18);
+    background:
+        rgba(255, 255, 255, 0.28);
 
     box-shadow:
-        0 0 0 3px rgba(207, 123, 151, 0.10);
+        0 0 0 3px
+        rgba(184, 106, 134, 0.10);
 }
 
 
@@ -146,18 +155,18 @@
 .tasktide-input-icon {
     position: absolute;
 
-    left: 22px;
+    left: 20px;
 
     color: #3d2635;
 
-    font-size: 18px;
+    font-size: 17px;
 
-    z-index: 2;
+    pointer-events: none;
 }
 
 
 /* =========================================================
-   INPUT
+   INPUT FIELD
    ========================================================= */
 
 .tasktide-input-wrap input {
@@ -165,38 +174,40 @@
     height: 100%;
 
     padding:
-        0 48px 0 56px;
+        0 50px
+        0 53px;
 
     border: none;
     outline: none;
 
     background: transparent;
 
-    color: #3d2635;
+    color: #35252e;
 
     font-family:
+        Inter,
+        "Segoe UI",
         Arial,
-        Helvetica,
         sans-serif;
 
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .tasktide-input-wrap input::placeholder {
-    color: #766a6d;
+    color: #716269;
 
     opacity: 1;
 }
 
 
 /* =========================================================
-   PASSWORD EYE
+   PASSWORD BUTTON
    ========================================================= */
 
 .tasktide-eye-button {
     position: absolute;
 
-    right: 19px;
+    right: 17px;
 
     width: 30px;
     height: 30px;
@@ -213,13 +224,13 @@
 
     color: #3d2635;
 
-    font-size: 16px;
+    font-size: 15px;
 
     cursor: pointer;
 }
 
 .tasktide-eye-button:hover {
-    color: #a75d79;
+    color: #a75575;
 }
 
 
@@ -228,38 +239,51 @@
    ========================================================= */
 
 .tasktide-login-options {
-    width: 83.5%;
+    width: 83%;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    margin-bottom: 20px;
+    margin:
+        -1px
+        0
+        19px;
 }
+
+
+/* =========================================================
+   REMEMBER
+   ========================================================= */
 
 .tasktide-remember {
     display: flex;
     align-items: center;
 
-    gap: 9px;
+    gap: 7px;
 
-    color: #3d2635;
+    color: #44363d;
 
-    font-size: 12px;
+    font-size: 10px;
 
     cursor: pointer;
 }
 
 .tasktide-remember input {
-    width: 17px;
-    height: 17px;
+    width: 15px;
+    height: 15px;
 
     margin: 0;
 
-    accent-color: #9a5572;
+    accent-color: #a85877;
 
     cursor: pointer;
 }
+
+
+/* =========================================================
+   FORGOT PASSWORD
+   ========================================================= */
 
 .tasktide-forgot {
     padding: 0;
@@ -268,9 +292,9 @@
 
     background: transparent;
 
-    color: #c65e83;
+    color: #bd587b;
 
-    font-size: 12px;
+    font-size: 10px;
     font-weight: 600;
 
     cursor: pointer;
@@ -286,40 +310,43 @@
    ========================================================= */
 
 .tasktide-login-button {
-    width: 83.5%;
-    height: 54px;
+    width: 83%;
+    height: 53px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    gap: 13px;
+    gap: 10px;
 
     border: none;
+
     border-radius: 28px;
 
     background:
         linear-gradient(
             100deg,
-            #75405d 0%,
-            #a65a79 52%,
-            #d9789a 100%
+            #75415d 0%,
+            #a75b79 52%,
+            #d87b9a 100%
         );
 
     color: #fffaf8;
 
     font-family:
+        Inter,
+        "Segoe UI",
         Arial,
-        Helvetica,
         sans-serif;
 
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 700;
 
     cursor: pointer;
 
     box-shadow:
-        0 10px 24px rgba(115, 57, 84, 0.20);
+        0 9px 22px
+        rgba(110, 54, 80, 0.22);
 
     transition:
         transform 0.2s ease,
@@ -331,7 +358,8 @@
     transform: translateY(-1px);
 
     box-shadow:
-        0 13px 28px rgba(115, 57, 84, 0.28);
+        0 13px 27px
+        rgba(110, 54, 80, 0.29);
 }
 
 .tasktide-login-button:active:not(:disabled) {
@@ -350,14 +378,17 @@
    ========================================================= */
 
 .tasktide-divider {
-    width: 83.5%;
+    width: 83%;
 
     display: flex;
     align-items: center;
 
-    gap: 14px;
+    gap: 12px;
 
-    margin: 20px 0;
+    margin:
+        19px
+        0
+        16px;
 }
 
 .tasktide-divider span {
@@ -365,13 +396,15 @@
 
     height: 1px;
 
-    background: rgba(80, 48, 65, 0.18);
+    background:
+        rgba(72, 47, 59, 0.20);
 }
 
 .tasktide-divider b {
-    color: #5f5155;
+    color: #6d5d64;
 
-    font-size: 10px;
+    font-size: 8px;
+
     font-weight: 500;
 }
 
@@ -381,26 +414,30 @@
    ========================================================= */
 
 .tasktide-create-account {
-    width: 83.5%;
-    height: 49px;
+    width: 83%;
+    height: 48px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    gap: 10px;
+    gap: 8px;
 
-    border: 1px solid rgba(160, 75, 105, 0.55);
-    border-radius: 25px;
+    border:
+        1px solid
+        rgba(157, 82, 110, 0.60);
 
-    background: rgba(255, 255, 255, 0.05);
+    border-radius: 26px;
+
+    background:
+        rgba(255, 255, 255, 0.10);
 
     color: #3d2635;
 
-    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
 
-    font-size: 13px;
-    font-weight: 500;
+    text-decoration: none;
 
     transition:
         background 0.2s ease,
@@ -408,18 +445,19 @@
         transform 0.2s ease;
 }
 
-.tasktide-create-account .anticon {
-    font-size: 16px;
-}
-
 .tasktide-create-account:hover {
     color: #3d2635;
 
-    background: rgba(214, 130, 157, 0.10);
+    background:
+        rgba(220, 137, 162, 0.14);
 
-    border-color: #b36380;
+    border-color: #a95876;
 
     transform: translateY(-1px);
+}
+
+.tasktide-create-account .anticon {
+    font-size: 14px;
 }
 
 
@@ -428,11 +466,14 @@
    ========================================================= */
 
 .tasktide-register-text {
-    margin: 17px 0 0;
+    margin:
+        15px
+        0
+        0;
 
-    color: #716468;
+    color: #75676c;
 
-    font-size: 10px;
+    font-size: 9px;
 
     text-align: center;
 }
@@ -440,7 +481,7 @@
 .tasktide-register-text a {
     margin-left: 5px;
 
-    color: #c45d82;
+    color: #bd587b;
 
     font-weight: 700;
 
@@ -449,18 +490,53 @@
 
 .tasktide-register-text a:hover {
     color: #3d2635;
+
+    text-decoration: underline;
 }
 
 
 /* =========================================================
-   RESPONSIVE
+   DESKTOP — LARGE
+   ========================================================= */
+
+@media (min-width: 1600px) {
+
+    .tasktide-login-overlay {
+        right: 9%;
+
+        width: 31%;
+    }
+
+    .tasktide-real-login {
+        padding-top: 30%;
+    }
+
+    .tasktide-input-wrap,
+    .tasktide-login-options,
+    .tasktide-login-button,
+    .tasktide-divider,
+    .tasktide-create-account {
+        width: 82%;
+    }
+}
+
+
+/* =========================================================
+   LAPTOP
    ========================================================= */
 
 @media (max-width: 1200px) {
 
     .tasktide-login-overlay {
-        right: 7.5%;
-        width: 34%;
+        right: 6.5%;
+
+        width: 35%;
+
+        top: 14%;
+    }
+
+    .tasktide-real-login {
+        padding-top: 30%;
     }
 
     .tasktide-input-wrap,
@@ -473,64 +549,113 @@
 }
 
 
-@media (max-width: 900px) {
+/* =========================================================
+   SMALL LAPTOP
+   ========================================================= */
+
+@media (max-width: 1000px) {
 
     .tasktide-login-overlay {
         right: 4%;
-        width: 42%;
+
+        width: 40%;
     }
 
     .tasktide-real-login {
-        padding-top: 31%;
+        padding-top: 30%;
+    }
+
+    .tasktide-input-wrap {
+        height: 52px;
+    }
+
+    .tasktide-login-button {
+        height: 50px;
+    }
+
+    .tasktide-input-wrap input {
+        font-size: 12px;
     }
 }
 
 
-@media (max-width: 700px) {
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 760px) {
 
     .tasktide-auth-page {
         min-height: 100vh;
+
+        height: auto;
+
         overflow-y: auto;
     }
 
     .tasktide-login-background {
-        background-position: 28% center;
+        position: fixed;
+
+        background-position: center center;
+
+        background-size: cover;
     }
 
     .tasktide-login-overlay {
-        top: 0;
-        right: 0;
+        position: relative;
 
-        width: 52%;
-        height: 100%;
+        top: auto;
+        right: auto;
+
+        width: 100%;
+
+        min-height: 100vh;
+
+        padding:
+            30px
+            20px;
+
+        align-items: center;
     }
 
     .tasktide-real-login {
-        padding-top: 34%;
+        width: min(420px, 100%);
+
+        height: auto;
+
+        min-height: 650px;
+
+        justify-content: center;
+
+        padding-top: 180px;
+
+        padding-bottom: 35px;
     }
 }
 
 
-@media (max-width: 520px) {
+/* =========================================================
+   MOBILE
+   ========================================================= */
 
-    .tasktide-login-background {
-        background-position: 20% center;
-    }
+@media (max-width: 500px) {
 
     .tasktide-login-overlay {
-        position: absolute;
-
-        top: 50%;
-        right: 4%;
-
-        width: 92%;
-        height: 90%;
-
-        transform: translateY(-50%);
+        padding:
+            20px
+            12px;
     }
 
     .tasktide-real-login {
-        padding-top: 32%;
+        padding-top: 155px;
+    }
+
+    .tasktide-input-wrap,
+    .tasktide-login-options,
+    .tasktide-login-button,
+    .tasktide-divider,
+    .tasktide-create-account {
+        width: 90%;
     }
 
     .tasktide-input-wrap {
@@ -541,14 +666,42 @@
         height: 50px;
     }
 
-    .tasktide-input-wrap input {
-        font-size: 13px;
+    .tasktide-login-options {
+        margin-bottom: 17px;
     }
 }
 
 
 /* =========================================================
-   ACCESSIBILITY
+   VERY SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 360px) {
+
+    .tasktide-real-login {
+        padding-top: 135px;
+    }
+
+    .tasktide-input-wrap,
+    .tasktide-login-options,
+    .tasktide-login-button,
+    .tasktide-divider,
+    .tasktide-create-account {
+        width: 94%;
+    }
+
+    .tasktide-input-wrap {
+        height: 47px;
+    }
+
+    .tasktide-login-button {
+        height: 47px;
+    }
+}
+
+
+/* =========================================================
+   FOCUS ACCESSIBILITY
    ========================================================= */
 
 .tasktide-login-button:focus-visible,
@@ -556,5 +709,6 @@
 .tasktide-forgot:focus-visible,
 .tasktide-eye-button:focus-visible {
     outline: 2px solid #c45d82;
+
     outline-offset: 3px;
 }

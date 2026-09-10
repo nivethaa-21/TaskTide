@@ -25,27 +25,30 @@ export default function Login() {
     const [rememberMe, setRememberMe] = useState(false);
     const [loading, setLoading] = useState(false);
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
+    const handleLogin = async (event) => {
+        event.preventDefault();
 
         if (!email.trim() || !password.trim()) {
             alert("Please enter your email and password.");
             return;
         }
 
-        setLoading(true);
-
         try {
+            setLoading(true);
+
             const response = await api.post("/auth/login", {
                 email: email.trim(),
                 password
             });
 
-            const { token, user } = response.data;
+            const token = response.data?.token;
+            const user = response.data?.user;
 
-            if (token) {
-                localStorage.setItem("token", token);
+            if (!token) {
+                throw new Error("Authentication token was not received.");
             }
+
+            localStorage.setItem("token", token);
 
             if (rememberMe) {
                 localStorage.setItem("rememberMe", "true");
@@ -60,18 +63,22 @@ export default function Login() {
                         token
                     },
                     "",
-                    {}
+                    {
+                        email,
+                        password
+                    }
                 )
             );
 
             alert("Login successful!");
             navigate("/dashboard");
         } catch (error) {
-            const message =
-                error?.response?.data?.message ||
-                "Invalid Email or Password";
+            console.error("Login error:", error);
 
-            alert(message);
+            alert(
+                error?.response?.data?.message ||
+                "Invalid Email or Password"
+            );
         } finally {
             setLoading(false);
         }
@@ -80,17 +87,22 @@ export default function Login() {
     return (
         <div className="tasktide-auth-page">
 
-            {/* =====================================================
-                TARGET IMAGE
-                ===================================================== */}
+            {/* =================================================
+                BACKGROUND IMAGE
+                Image must be inside /public
+            ================================================= */}
 
-            <div className="tasktide-login-background" />
+            <div
+                className="tasktide-login-background"
+                style={{
+                    backgroundImage:
+                        `url("${process.env.PUBLIC_URL}/tasktide-login-bg.png")`
+                }}
+            />
 
-
-            {/* =====================================================
-                REAL REACT LOGIN AREA
-                Positioned over the login panel in the image
-                ===================================================== */}
+            {/* =================================================
+                REAL LOGIN FORM
+            ================================================= */}
 
             <div className="tasktide-login-overlay">
 
@@ -99,9 +111,9 @@ export default function Login() {
                     onSubmit={handleLogin}
                 >
 
-                    {/* Username / Email */}
+                    {/* EMAIL */}
 
-                    <div className="tasktide-input-wrap tasktide-email-wrap">
+                    <div className="tasktide-input-wrap">
 
                         <UserOutlined className="tasktide-input-icon" />
 
@@ -110,25 +122,33 @@ export default function Login() {
                             aria-label="Username or Email"
                             placeholder="Username or Email"
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(event) =>
+                                setEmail(event.target.value)
+                            }
                             autoComplete="username"
                         />
 
                     </div>
 
 
-                    {/* Password */}
+                    {/* PASSWORD */}
 
-                    <div className="tasktide-input-wrap tasktide-password-wrap">
+                    <div className="tasktide-input-wrap">
 
                         <LockOutlined className="tasktide-input-icon" />
 
                         <input
-                            type={showPassword ? "text" : "password"}
+                            type={
+                                showPassword
+                                    ? "text"
+                                    : "password"
+                            }
                             aria-label="Password"
                             placeholder="Password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(event) =>
+                                setPassword(event.target.value)
+                            }
                             autoComplete="current-password"
                         />
 
@@ -141,7 +161,9 @@ export default function Login() {
                                     : "Show password"
                             }
                             onClick={() =>
-                                setShowPassword((previous) => !previous)
+                                setShowPassword(
+                                    (previous) => !previous
+                                )
                             }
                         >
                             {showPassword ? (
@@ -154,7 +176,7 @@ export default function Login() {
                     </div>
 
 
-                    {/* Options */}
+                    {/* OPTIONS */}
 
                     <div className="tasktide-login-options">
 
@@ -163,15 +185,16 @@ export default function Login() {
                             <input
                                 type="checkbox"
                                 checked={rememberMe}
-                                onChange={(e) =>
-                                    setRememberMe(e.target.checked)
+                                onChange={(event) =>
+                                    setRememberMe(
+                                        event.target.checked
+                                    )
                                 }
                             />
 
                             <span>Remember me</span>
 
                         </label>
-
 
                         <button
                             type="button"
@@ -188,7 +211,7 @@ export default function Login() {
                     </div>
 
 
-                    {/* Login */}
+                    {/* LOGIN BUTTON */}
 
                     <button
                         type="submit"
@@ -197,15 +220,19 @@ export default function Login() {
                     >
 
                         <span>
-                            {loading ? "Signing in..." : "Login"}
+                            {loading
+                                ? "Signing in..."
+                                : "Login"}
                         </span>
 
-                        {!loading && <ArrowRightOutlined />}
+                        {!loading && (
+                            <ArrowRightOutlined />
+                        )}
 
                     </button>
 
 
-                    {/* Divider */}
+                    {/* DIVIDER */}
 
                     <div className="tasktide-divider">
 
@@ -218,21 +245,18 @@ export default function Login() {
                     </div>
 
 
-                    {/* Create account */}
+                    {/* CREATE ACCOUNT */}
 
                     <Link
                         to="/register"
                         className="tasktide-create-account"
                     >
-
                         <UserAddOutlined />
-
                         <span>Create an account</span>
-
                     </Link>
 
 
-                    {/* Register */}
+                    {/* REGISTER */}
 
                     <p className="tasktide-register-text">
 
