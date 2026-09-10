@@ -1,93 +1,53 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState
+} from "react";
+
 import {
-    UserAddOutlined,
-    ReloadOutlined,
-    EditOutlined,
-    DeleteOutlined,
+    UserOutlined,
     TeamOutlined,
     ProjectOutlined,
-    CheckSquareOutlined,
-    SafetyOutlined,
-    ArrowLeftOutlined
+    CheckCircleOutlined,
+    ReloadOutlined,
+    PlusOutlined,
+    EditOutlined,
+    DeleteOutlined,
+    SearchOutlined,
+    SettingOutlined
 } from "@ant-design/icons";
-import {
-    Button,
-    Empty,
-    Form,
-    Input,
-    Modal,
-    Select,
-    Spin,
-    Table,
-    Tag,
-    message
-} from "antd";
 
 import api from "../services/api";
 import "../styles/AdminDashboard.css";
 
-const ROLE_OPTIONS = [
-    { value: "ROLE_ADMIN", label: "Admin" },
-    { value: "ROLE_MANAGER", label: "Manager" },
-    { value: "ROLE_MEMBER", label: "Member" }
-];
-
-function getRoleLabel(role) {
-    const value = Array.isArray(role) ? role[0] : role;
-
-    if (!value) return "Member";
-
-    return value
-        .replace("ROLE_", "")
-        .toLowerCase()
-        .replace(/^./, (letter) => letter.toUpperCase());
-}
-
-function getRoleValue(role) {
-    if (Array.isArray(role)) {
-        return role[0] || "ROLE_MEMBER";
-    }
-
-    return role || "ROLE_MEMBER";
-}
-
-function getUserName(user) {
-    return (
-        user.fullName ||
-        user.username ||
-        user.email ||
-        "Unnamed User"
-    );
-}
+const EMPTY_FORM = {
+    fullName: "",
+    username: "",
+    email: "",
+    password: "",
+    role: "MEMBER"
+};
 
 export default function AdminDashboard() {
-    const navigate = useNavigate();
-
     const [users, setUsers] = useState([]);
     const [projects, setProjects] = useState([]);
     const [sprints, setSprints] = useState([]);
     const [tasks, setTasks] = useState([]);
 
     const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
+    const [saving, setSaving] = useState(false);
 
-    const [searchText, setSearchText] = useState("");
+    const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("ALL");
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState(null);
-    const [saving, setSaving] = useState(false);
+    const [form, setForm] = useState(EMPTY_FORM);
 
-    const [form] = Form.useForm();
-
-    const loadAdminData = async (showMessage = false) => {
+    const loadAdminData = useCallback(async () => {
         try {
-            if (showMessage) {
-                setRefreshing(true);
-            } else {
-                setLoading(true);
-            }
+            setLoading(true);
 
             const [
                 usersResponse,
@@ -124,113 +84,118 @@ export default function AdminDashboard() {
                     ? tasksResponse.data
                     : []
             );
-
-            if (showMessage) {
-                message.success("Admin data refreshed");
-            }
         } catch (error) {
-            console.error("Admin dashboard loading error:", error);
+            console.error(
+                "Admin dashboard error:",
+                error
+            );
 
-            const status = error?.response?.status;
-
-            if (status === 403) {
-                message.error(
-                    "You do not have permission to access admin data."
-                );
-            } else {
-                message.error(
-                    error?.response?.data?.message ||
-                    "Unable to load admin data."
-                );
-            }
+            alert(
+                error?.response?.data?.message ||
+                "Unable to load admin data."
+            );
         } finally {
             setLoading(false);
-            setRefreshing(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         loadAdminData();
-    }, []);
-
-    const statistics = useMemo(() => {
-        let adminCount = 0;
-        let managerCount = 0;
-        let memberCount = 0;
-
-        users.forEach((user) => {
-            const role = getRoleValue(user.role);
-
-            if (role === "ROLE_ADMIN") {
-                adminCount += 1;
-            } else if (role === "ROLE_MANAGER") {
-                managerCount += 1;
-            } else {
-                memberCount += 1;
-            }
-        });
-
-        const completedTasks = tasks.filter(
-            (task) => task.status === "DONE"
-        ).length;
-
-        return {
-            users: users.length,
-            admins: adminCount,
-            managers: managerCount,
-            members: memberCount,
-            projects: projects.length,
-            sprints: sprints.length,
-            tasks: tasks.length,
-            completedTasks
-        };
-    }, [users, projects, sprints, tasks]);
+    }, [loadAdminData]);
 
     const filteredUsers = useMemo(() => {
-        const search = searchText.trim().toLowerCase();
+        const query = search
+            .trim()
+            .toLowerCase();
 
         return users.filter((user) => {
-            const role = getRoleValue(user.role);
+            const matchesSearch =
+                !query ||
+                String(user?.fullName || "")
+                    .toLowerCase()
+                    .includes(query) ||
+                String(user?.username || "")
+                    .toLowerCase()
+                    .includes(query) ||
+                String(user?.email || "")
+                    .toLowerCase()
+                    .includes(query);
 
             const matchesRole =
-                roleFilter === "ALL" || role === roleFilter;
+                roleFilter === "ALL" ||
+                String(user?.role || "")
+                    .toUpperCase() === roleFilter;
 
-            const matchesSearch =
-                !search ||
-                String(user.fullName || "")
-                    .toLowerCase()
-                    .includes(search) ||
-                String(user.username || "")
-                    .toLowerCase()
-                    .includes(search) ||
-                String(user.email || "")
-                    .toLowerCase()
-                    .includes(search);
-
-            return matchesRole && matchesSearch;
+            return matchesSearch && matchesRole;
         });
-    }, [users, searchText, roleFilter]);
+    }, [users, search, roleFilter]);
 
-    const openAddModal = () => {
+    const completedTasks = tasks.filter(
+        (task) => task?.status === "DONE"
+    ).length;
+
+    const activeTasks = tasks.filter(
+        (task) =>
+            task?.status === "IN_PROGRESS"
+    ).length;
+
+    const adminCount = users.filter(
+        (user) =>
+            String(user?.role || "")
+                .toUpperCase() === "ADMIN"
+    ).length;
+
+    const managerCount = users.filter(
+        (user) =>
+            String(user?.role || "")
+                .toUpperCase() === "MANAGER"
+    ).length;
+
+    const memberCount = users.filter(
+        (user) =>
+            String(user?.role || "")
+                .toUpperCase() === "MEMBER"
+    ).length;
+
+    const getInitials = (user) => {
+        const name =
+            user?.fullName ||
+            user?.username ||
+            user?.email ||
+            "User";
+
+        const parts = name
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        if (parts.length >= 2) {
+            return (
+                parts[0][0] +
+                parts[parts.length - 1][0]
+            ).toUpperCase();
+        }
+
+        return name
+            .substring(0, 2)
+            .toUpperCase();
+    };
+
+    const openCreateModal = () => {
         setEditingUser(null);
-
-        form.resetFields();
-
-        form.setFieldsValue({
-            role: "ROLE_MEMBER"
-        });
-
+        setForm(EMPTY_FORM);
         setModalOpen(true);
     };
 
     const openEditModal = (user) => {
         setEditingUser(user);
 
-        form.setFieldsValue({
-            username: user.username || "",
-            fullName: user.fullName || "",
-            email: user.email || "",
-            role: getRoleValue(user.role)
+        setForm({
+            fullName: user?.fullName || "",
+            username: user?.username || "",
+            email: user?.email || "",
+            password: "",
+            role: user?.role || "MEMBER"
         });
 
         setModalOpen(true);
@@ -241,52 +206,100 @@ export default function AdminDashboard() {
 
         setModalOpen(false);
         setEditingUser(null);
-        form.resetFields();
+        setForm(EMPTY_FORM);
     };
 
-    const handleSaveUser = async (values) => {
+    const handleChange = (event) => {
+        const {
+            name,
+            value
+        } = event.target;
+
+        setForm((current) => ({
+            ...current,
+            [name]: value
+        }));
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+
+        if (
+            !form.fullName.trim() ||
+            !form.username.trim() ||
+            !form.email.trim()
+        ) {
+            alert(
+                "Please fill in name, username and email."
+            );
+            return;
+        }
+
+        if (
+            !editingUser &&
+            !form.password.trim()
+        ) {
+            alert("Please enter a password.");
+            return;
+        }
+
         try {
             setSaving(true);
 
             const payload = {
-                username: values.username,
-                fullName: values.fullName,
-                email: values.email,
-                role: values.role
+                fullName:
+                    form.fullName.trim(),
+                username:
+                    form.username.trim(),
+                email:
+                    form.email.trim(),
+                role: form.role
             };
 
-            if (!editingUser) {
-                payload.password = values.password;
-                await api.post("/users", payload);
-                message.success("User created successfully");
-            } else {
-                /*
-                 * Keep the existing password unless a new one
-                 * is explicitly entered.
-                 */
-                if (values.password) {
-                    payload.password = values.password;
-                }
-
-                await api.put(`/users/${editingUser.id}`, payload);
-                message.success("User updated successfully");
+            if (form.password.trim()) {
+                payload.password =
+                    form.password;
             }
 
-            setModalOpen(false);
-            setEditingUser(null);
-            form.resetFields();
+            if (editingUser) {
+                await api.put(
+                    `/users/${editingUser.id}`,
+                    payload
+                );
 
-            await loadAdminData();
-        } catch (error) {
-            console.error("User save error:", error);
-
-            if (error?.response?.status === 403) {
-                message.error(
-                    "Only an administrator can modify users."
+                alert(
+                    "User updated successfully."
                 );
             } else {
-                message.error(
-                    error?.response?.data?.message ||
+                await api.post(
+                    "/users",
+                    payload
+                );
+
+                alert(
+                    "User created successfully."
+                );
+            }
+
+            closeModal();
+            await loadAdminData();
+        } catch (error) {
+            console.error(
+                "User save error:",
+                error
+            );
+
+            if (
+                error?.response?.status ===
+                403
+            ) {
+                alert(
+                    "Admin permission is required for this action."
+                );
+            } else {
+                alert(
+                    error?.response?.data
+                        ?.message ||
                     "Unable to save user."
                 );
             }
@@ -295,397 +308,686 @@ export default function AdminDashboard() {
         }
     };
 
-    const handleDeleteUser = (user) => {
-        Modal.confirm({
-            title: "Remove this user?",
-            content: `This will permanently remove ${getUserName(user)} from the system.`,
-            okText: "Remove",
-            cancelText: "Cancel",
-            okButtonProps: {
-                danger: true
-            },
-            onOk: async () => {
-                try {
-                    await api.delete(`/users/${user.id}`);
+    const handleDelete = async (user) => {
+        const name =
+            user?.fullName ||
+            user?.username ||
+            "this user";
 
-                    message.success("User removed successfully");
+        const confirmed =
+            window.confirm(
+                `Delete ${name}?`
+            );
 
-                    await loadAdminData();
-                } catch (error) {
-                    console.error("User deletion error:", error);
+        if (!confirmed) return;
 
-                    if (error?.response?.status === 403) {
-                        message.error(
-                            "Only an administrator can remove users."
-                        );
-                    } else {
-                        message.error(
-                            error?.response?.data?.message ||
-                            "Unable to remove user."
-                        );
-                    }
-                }
-            }
-        });
-    };
+        try {
+            await api.delete(
+                `/users/${user.id}`
+            );
 
-    const columns = [
-        {
-            title: "User",
-            key: "user",
-            render: (_, user) => (
-                <div className="admin-user-cell">
-                    <div className="admin-avatar">
-                        {getUserName(user).charAt(0).toUpperCase()}
-                    </div>
+            alert(
+                "User deleted successfully."
+            );
 
-                    <div>
-                        <strong>{getUserName(user)}</strong>
+            await loadAdminData();
+        } catch (error) {
+            console.error(
+                "User delete error:",
+                error
+            );
 
-                        <span>
-                            @{user.username || "user"}
-                        </span>
-                    </div>
-                </div>
-            )
-        },
-        {
-            title: "Email",
-            dataIndex: "email",
-            key: "email",
-            render: (email) => (
-                <span className="admin-email">
-                    {email || "—"}
-                </span>
-            )
-        },
-        {
-            title: "Role",
-            key: "role",
-            render: (_, user) => {
-                const role = getRoleValue(user.role);
-
-                return (
-                    <Tag className={`role-tag ${role.toLowerCase()}`}>
-                        {getRoleLabel(role)}
-                    </Tag>
+            if (
+                error?.response?.status ===
+                403
+            ) {
+                alert(
+                    "Admin permission is required to delete users."
+                );
+            } else {
+                alert(
+                    error?.response?.data
+                        ?.message ||
+                    "Unable to delete user."
                 );
             }
-        },
-        {
-            title: "Actions",
-            key: "actions",
-            width: 150,
-            render: (_, user) => (
-                <div className="admin-actions">
-                    <Button
-                        type="text"
-                        icon={<EditOutlined />}
-                        onClick={() => openEditModal(user)}
-                    >
-                        Edit
-                    </Button>
-
-                    <Button
-                        type="text"
-                        danger
-                        icon={<DeleteOutlined />}
-                        onClick={() => handleDeleteUser(user)}
-                    />
-                </div>
-            )
         }
-    ];
+    };
+
+    const getRoleClass = (role) => {
+        return `admin-role-${String(
+            role || "MEMBER"
+        ).toLowerCase()}`;
+    };
 
     return (
-        <div className="admin-page">
-            <section className="admin-header">
+        <div className="tasktide-admin-page">
+
+            {/* HEADER */}
+
+            <div className="admin-header">
+
                 <div>
-                    <button
-                        className="admin-back"
-                        onClick={() => navigate("/dashboard")}
-                    >
-                        <ArrowLeftOutlined />
-                        Dashboard
-                    </button>
-
-                    <div className="admin-heading-row">
-                        <div className="admin-heading-icon">
-                            <SafetyOutlined />
-                        </div>
-
-                        <div>
-                            <h1>Administration</h1>
-                            <p>
-                                Manage workspace users and monitor system activity.
-                            </p>
-                        </div>
+                    <div className="admin-eyebrow">
+                        ADMINISTRATION
                     </div>
+
+                    <h1>
+                        Workspace Control
+                    </h1>
+
+                    <p>
+                        Manage users and monitor
+                        the live TaskTide workspace
+                        from one place.
+                    </p>
                 </div>
 
                 <div className="admin-header-actions">
-                    <Button
-                        icon={<ReloadOutlined />}
-                        loading={refreshing}
-                        onClick={() => loadAdminData(true)}
-                    >
-                        Refresh
-                    </Button>
 
-                    <Button
-                        type="primary"
-                        icon={<UserAddOutlined />}
-                        onClick={openAddModal}
-                    >
-                        Add User
-                    </Button>
-                </div>
-            </section>
-
-            <section className="admin-stat-grid">
-                <div className="admin-stat-card">
-                    <div className="admin-stat-icon">
-                        <TeamOutlined />
-                    </div>
-
-                    <div>
-                        <span>Total Users</span>
-                        <strong>{statistics.users}</strong>
-                        <small>
-                            {statistics.members} members
-                        </small>
-                    </div>
-                </div>
-
-                <div className="admin-stat-card">
-                    <div className="admin-stat-icon">
-                        <SafetyOutlined />
-                    </div>
-
-                    <div>
-                        <span>Administrators</span>
-                        <strong>{statistics.admins}</strong>
-                        <small>
-                            {statistics.managers} managers
-                        </small>
-                    </div>
-                </div>
-
-                <div className="admin-stat-card">
-                    <div className="admin-stat-icon">
-                        <ProjectOutlined />
-                    </div>
-
-                    <div>
-                        <span>Projects</span>
-                        <strong>{statistics.projects}</strong>
-                        <small>
-                            {statistics.sprints} sprints
-                        </small>
-                    </div>
-                </div>
-
-                <div className="admin-stat-card">
-                    <div className="admin-stat-icon">
-                        <CheckSquareOutlined />
-                    </div>
-
-                    <div>
-                        <span>Tasks</span>
-                        <strong>{statistics.tasks}</strong>
-                        <small>
-                            {statistics.completedTasks} completed
-                        </small>
-                    </div>
-                </div>
-            </section>
-
-            <section className="admin-panel">
-                <div className="admin-panel-header">
-                    <div>
-                        <h2>Workspace users</h2>
-                        <p>
-                            Search, filter and manage registered users.
-                        </p>
-                    </div>
-
-                    <span className="admin-result-count">
-                        {filteredUsers.length} users
-                    </span>
-                </div>
-
-                <div className="admin-filters">
-                    <Input
-                        value={searchText}
-                        onChange={(event) =>
-                            setSearchText(event.target.value)
+                    <button
+                        className="admin-refresh"
+                        onClick={
+                            loadAdminData
                         }
-                        placeholder="Search by name, username or email"
-                        allowClear
-                    />
+                        disabled={loading}
+                    >
+                        <ReloadOutlined />
+                        Refresh
+                    </button>
 
-                    <Select
-                        value={roleFilter}
-                        onChange={setRoleFilter}
-                        options={[
-                            {
-                                value: "ALL",
-                                label: "All roles"
-                            },
-                            ...ROLE_OPTIONS
-                        ]}
-                    />
+                    <button
+                        className="admin-add"
+                        onClick={
+                            openCreateModal
+                        }
+                    >
+                        <PlusOutlined />
+                        Add user
+                    </button>
+
                 </div>
+
+            </div>
+
+
+            {/* SYSTEM OVERVIEW */}
+
+            <section className="admin-overview">
+
+                <div className="admin-overview-intro">
+
+                    <div className="admin-control-icon">
+                        <SettingOutlined />
+                    </div>
+
+                    <div>
+                        <span>
+                            LIVE WORKSPACE
+                        </span>
+
+                        <strong>
+                            System overview
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <div className="admin-stat">
+
+                    <ProjectOutlined />
+
+                    <div>
+                        <strong>
+                            {projects.length}
+                        </strong>
+
+                        <span>
+                            Projects
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <div className="admin-stat">
+
+                    <TeamOutlined />
+
+                    <div>
+                        <strong>
+                            {users.length}
+                        </strong>
+
+                        <span>
+                            Users
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <div className="admin-stat">
+
+                    <CheckCircleOutlined />
+
+                    <div>
+                        <strong>
+                            {completedTasks}
+                        </strong>
+
+                        <span>
+                            Completed
+                        </span>
+                    </div>
+
+                </div>
+
+
+                <div className="admin-stat">
+
+                    <UserOutlined />
+
+                    <div>
+                        <strong>
+                            {activeTasks}
+                        </strong>
+
+                        <span>
+                            Active tasks
+                        </span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            {/* ROLE DISTRIBUTION */}
+
+            <section className="admin-role-strip">
+
+                <div>
+                    <span>
+                        ADMIN
+                    </span>
+
+                    <strong>
+                        {adminCount}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        MANAGERS
+                    </span>
+
+                    <strong>
+                        {managerCount}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        MEMBERS
+                    </span>
+
+                    <strong>
+                        {memberCount}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        SPRINTS
+                    </span>
+
+                    <strong>
+                        {sprints.length}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        TOTAL TASKS
+                    </span>
+
+                    <strong>
+                        {tasks.length}
+                    </strong>
+                </div>
+
+            </section>
+
+
+            {/* USER MANAGEMENT */}
+
+            <section className="admin-users-panel">
+
+                <div className="admin-panel-header">
+
+                    <div>
+                        <span>
+                            ACCESS CONTROL
+                        </span>
+
+                        <h2>
+                            User directory
+                        </h2>
+                    </div>
+
+                    <strong>
+                        {filteredUsers.length}
+                    </strong>
+
+                </div>
+
+
+                <div className="admin-toolbar">
+
+                    <div className="admin-search">
+
+                        <SearchOutlined />
+
+                        <input
+                            type="text"
+                            placeholder="Search users..."
+                            value={search}
+                            onChange={(event) =>
+                                setSearch(
+                                    event.target.value
+                                )
+                            }
+                        />
+
+                    </div>
+
+
+                    <select
+                        value={roleFilter}
+                        onChange={(event) =>
+                            setRoleFilter(
+                                event.target.value
+                            )
+                        }
+                    >
+                        <option value="ALL">
+                            All roles
+                        </option>
+
+                        <option value="ADMIN">
+                            Admin
+                        </option>
+
+                        <option value="MANAGER">
+                            Manager
+                        </option>
+
+                        <option value="MEMBER">
+                            Member
+                        </option>
+                    </select>
+
+                </div>
+
 
                 {loading ? (
+
                     <div className="admin-loading">
-                        <Spin size="large" />
-                        <span>Loading administration data...</span>
+
+                        <div>
+                            T
+                        </div>
+
+                        <strong>
+                            Loading workspace...
+                        </strong>
+
+                        <span>
+                            Fetching current
+                            administration data.
+                        </span>
+
                     </div>
+
                 ) : filteredUsers.length === 0 ? (
+
                     <div className="admin-empty">
-                        <Empty
-                            description={
-                                users.length === 0
-                                    ? "No users found"
-                                    : "No users match your filters"
-                            }
-                        />
+
+                        <TeamOutlined />
+
+                        <h3>
+                            No users found
+                        </h3>
+
+                        <p>
+                            Try another search or
+                            role filter.
+                        </p>
+
                     </div>
+
                 ) : (
-                    <Table
-                        rowKey={(user) => user.id}
-                        columns={columns}
-                        dataSource={filteredUsers}
-                        pagination={{
-                            pageSize: 7,
-                            showSizeChanger: false
-                        }}
-                    />
+
+                    <div className="admin-user-list">
+
+                        {filteredUsers.map(
+                            (user) => (
+
+                                <div
+                                    className="admin-user-row"
+                                    key={user.id}
+                                >
+
+                                    <div className="admin-user-identity">
+
+                                        <div className="admin-avatar">
+                                            {getInitials(
+                                                user
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <strong>
+                                                {user?.fullName ||
+                                                    user?.username ||
+                                                    "Unnamed user"}
+                                            </strong>
+
+                                            <span>
+                                                @
+                                                {user?.username ||
+                                                    "unknown"}
+                                            </span>
+                                        </div>
+
+                                    </div>
+
+
+                                    <div className="admin-user-email">
+
+                                        <span>
+                                            EMAIL
+                                        </span>
+
+                                        <strong>
+                                            {user?.email ||
+                                                "No email"}
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <span className="admin-column-label">
+                                            ROLE
+                                        </span>
+
+                                        <div
+                                            className={`admin-role-badge ${getRoleClass(
+                                                user?.role
+                                            )}`}
+                                        >
+                                            {user?.role ||
+                                                "MEMBER"}
+                                        </div>
+
+                                    </div>
+
+
+                                    <div className="admin-actions">
+
+                                        <button
+                                            onClick={() =>
+                                                openEditModal(
+                                                    user
+                                                )
+                                            }
+                                            title="Edit user"
+                                        >
+                                            <EditOutlined />
+                                        </button>
+
+                                        <button
+                                            onClick={() =>
+                                                handleDelete(
+                                                    user
+                                                )
+                                            }
+                                            title="Delete user"
+                                        >
+                                            <DeleteOutlined />
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            )
+                        )}
+
+                    </div>
+
                 )}
+
             </section>
 
-            <Modal
-                title={
-                    editingUser
-                        ? "Edit User"
-                        : "Add New User"
-                }
-                open={modalOpen}
-                onCancel={closeModal}
-                footer={null}
-                destroyOnClose
-            >
-                <Form
-                    form={form}
-                    layout="vertical"
-                    onFinish={handleSaveUser}
+
+            {/* MODAL */}
+
+            {modalOpen && (
+
+                <div
+                    className="admin-modal-overlay"
+                    onMouseDown={(event) => {
+                        if (
+                            event.target ===
+                            event.currentTarget
+                        ) {
+                            closeModal();
+                        }
+                    }}
                 >
-                    <Form.Item
-                        label="Full name"
-                        name="fullName"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter the full name"
+
+                    <div className="admin-modal">
+
+                        <div className="admin-modal-header">
+
+                            <div>
+                                <span>
+                                    {editingUser
+                                        ? "EDIT USER"
+                                        : "CREATE USER"}
+                                </span>
+
+                                <h2>
+                                    {editingUser
+                                        ? "Update account"
+                                        : "Add new account"}
+                                </h2>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={
+                                    closeModal
+                                }
+                            >
+                                ×
+                            </button>
+
+                        </div>
+
+
+                        <form
+                            className="admin-form"
+                            onSubmit={
+                                handleSubmit
                             }
-                        ]}
-                    >
-                        <Input placeholder="Enter full name" />
-                    </Form.Item>
-
-                    <Form.Item
-                        label="Username"
-                        name="username"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter a username"
-                            }
-                        ]}
-                    >
-                        <Input placeholder="Enter username" />
-                    </Form.Item>
-
-                    <Form.Item
-                        label="Email"
-                        name="email"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please enter an email"
-                            },
-                            {
-                                type: "email",
-                                message: "Please enter a valid email"
-                            }
-                        ]}
-                    >
-                        <Input placeholder="Enter email address" />
-                    </Form.Item>
-
-                    <Form.Item
-                        label={
-                            editingUser
-                                ? "New password (optional)"
-                                : "Password"
-                        }
-                        name="password"
-                        rules={
-                            editingUser
-                                ? []
-                                : [
-                                    {
-                                        required: true,
-                                        message: "Please enter a password"
-                                    },
-                                    {
-                                        min: 6,
-                                        message:
-                                            "Password must contain at least 6 characters"
-                                    }
-                                ]
-                        }
-                    >
-                        <Input.Password
-                            placeholder={
-                                editingUser
-                                    ? "Leave blank to keep current password"
-                                    : "Enter password"
-                            }
-                        />
-                    </Form.Item>
-
-                    <Form.Item
-                        label="Role"
-                        name="role"
-                        rules={[
-                            {
-                                required: true,
-                                message: "Please select a role"
-                            }
-                        ]}
-                    >
-                        <Select options={ROLE_OPTIONS} />
-                    </Form.Item>
-
-                    <div className="admin-modal-actions">
-                        <Button onClick={closeModal}>
-                            Cancel
-                        </Button>
-
-                        <Button
-                            type="primary"
-                            htmlType="submit"
-                            loading={saving}
                         >
-                            {editingUser
-                                ? "Save Changes"
-                                : "Create User"}
-                        </Button>
+
+                            <div className="admin-form-grid">
+
+                                <div className="admin-field">
+
+                                    <label>
+                                        Full name
+                                    </label>
+
+                                    <input
+                                        name="fullName"
+                                        value={
+                                            form.fullName
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        placeholder="Enter full name"
+                                    />
+
+                                </div>
+
+
+                                <div className="admin-field">
+
+                                    <label>
+                                        Username
+                                    </label>
+
+                                    <input
+                                        name="username"
+                                        value={
+                                            form.username
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        placeholder="Enter username"
+                                    />
+
+                                </div>
+
+
+                                <div className="admin-field full">
+
+                                    <label>
+                                        Email
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={
+                                            form.email
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        placeholder="name@example.com"
+                                    />
+
+                                </div>
+
+
+                                <div className="admin-field">
+
+                                    <label>
+                                        Password
+                                    </label>
+
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        value={
+                                            form.password
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        placeholder={
+                                            editingUser
+                                                ? "Leave blank to keep current"
+                                                : "Enter password"
+                                        }
+                                    />
+
+                                </div>
+
+
+                                <div className="admin-field">
+
+                                    <label>
+                                        Role
+                                    </label>
+
+                                    <select
+                                        name="role"
+                                        value={
+                                            form.role
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                    >
+                                        <option value="MEMBER">
+                                            MEMBER
+                                        </option>
+
+                                        <option value="MANAGER">
+                                            MANAGER
+                                        </option>
+
+                                        <option value="ADMIN">
+                                            ADMIN
+                                        </option>
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+
+                            <div className="admin-modal-actions">
+
+                                <button
+                                    type="button"
+                                    className="admin-cancel"
+                                    onClick={
+                                        closeModal
+                                    }
+                                    disabled={
+                                        saving
+                                    }
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="admin-save"
+                                    disabled={
+                                        saving
+                                    }
+                                >
+                                    {saving
+                                        ? "Saving..."
+                                        : editingUser
+                                            ? "Update user"
+                                            : "Create user"}
+                                </button>
+
+                            </div>
+
+                        </form>
+
                     </div>
-                </Form>
-            </Modal>
+
+                </div>
+
+            )}
+
         </div>
     );
 }
