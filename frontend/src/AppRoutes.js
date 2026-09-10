@@ -8,7 +8,7 @@ import SprintBoard from "./pages/SprintBoard";
 import TaskDetails from "./pages/TaskDetails";
 import Reports from "./pages/Reports";
 import TeamManagement from "./pages/TeamManagement";
-import AdminDashboard from "./pages/AdminDashboard";
+import AdminDashboardView from "./pages/AdminDashboardView";
 
 import MainLayout from "./layout/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -16,20 +16,12 @@ import ProtectedRoute from "./components/ProtectedRoute";
 export default function AppRoutes() {
     return (
         <Routes>
-
-            {/* =========================
-                PUBLIC ROUTES
-            ========================== */}
-
+            {/* Public Routes */}
             <Route path="/" element={<Login />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
-
-            {/* =========================
-                PROTECTED APPLICATION
-            ========================== */}
-
+            {/* Protected Application */}
             <Route
                 element={
                     <ProtectedRoute>
@@ -37,12 +29,7 @@ export default function AppRoutes() {
                     </ProtectedRoute>
                 }
             >
-
-                {/* =========================
-                    DASHBOARD
-                    All roles
-                ========================== */}
-
+                {/* Main Dashboard */}
                 <Route
                     path="/dashboard"
                     element={
@@ -50,7 +37,7 @@ export default function AppRoutes() {
                             allowedRoles={[
                                 "ADMIN",
                                 "MANAGER",
-                                "MEMBER"
+                                "MEMBER",
                             ]}
                         >
                             <Dashboard />
@@ -58,12 +45,7 @@ export default function AppRoutes() {
                     }
                 />
 
-
-                {/* =========================
-                    PROJECTS
-                    All roles
-                ========================== */}
-
+                {/* Projects */}
                 <Route
                     path="/projects"
                     element={
@@ -71,7 +53,7 @@ export default function AppRoutes() {
                             allowedRoles={[
                                 "ADMIN",
                                 "MANAGER",
-                                "MEMBER"
+                                "MEMBER",
                             ]}
                         >
                             <ProjectList />
@@ -79,13 +61,7 @@ export default function AppRoutes() {
                     }
                 />
 
-
-                {/* =========================
-                    SPRINT BOARD
-                    Manager + Member
-                    Admin can also access
-                ========================== */}
-
+                {/* Sprint Board */}
                 <Route
                     path="/board/:id"
                     element={
@@ -93,7 +69,7 @@ export default function AppRoutes() {
                             allowedRoles={[
                                 "ADMIN",
                                 "MANAGER",
-                                "MEMBER"
+                                "MEMBER",
                             ]}
                         >
                             <SprintBoard />
@@ -101,12 +77,7 @@ export default function AppRoutes() {
                     }
                 />
 
-
-                {/* =========================
-                    TASK DETAILS
-                    All roles
-                ========================== */}
-
+                {/* Task Details */}
                 <Route
                     path="/task/:id"
                     element={
@@ -114,7 +85,7 @@ export default function AppRoutes() {
                             allowedRoles={[
                                 "ADMIN",
                                 "MANAGER",
-                                "MEMBER"
+                                "MEMBER",
                             ]}
                         >
                             <TaskDetails />
@@ -122,19 +93,14 @@ export default function AppRoutes() {
                     }
                 />
 
-
-                {/* =========================
-                    REPORTS
-                    Admin + Manager
-                ========================== */}
-
+                {/* Reports */}
                 <Route
                     path="/reports"
                     element={
                         <ProtectedRoute
                             allowedRoles={[
                                 "ADMIN",
-                                "MANAGER"
+                                "MANAGER",
                             ]}
                         >
                             <Reports />
@@ -142,42 +108,26 @@ export default function AppRoutes() {
                     }
                 />
 
-
-                {/* =========================
-                    TEAM MANAGEMENT
-                    Admin only
-                ========================== */}
-
+                {/* Teams */}
                 <Route
                     path="/teams"
                     element={
-                        <ProtectedRoute
-                            allowedRoles={["ADMIN"]}
-                        >
+                        <ProtectedRoute allowedRoles={["ADMIN"]}>
                             <TeamManagement />
                         </ProtectedRoute>
                     }
                 />
 
-
-                {/* =========================
-                    ADMINISTRATION
-                    Admin only
-                ========================== */}
-
+                {/* Direct Admin Control Center */}
                 <Route
                     path="/admin"
                     element={
-                        <ProtectedRoute
-                            allowedRoles={["ADMIN"]}
-                        >
-                            <AdminDashboard />
+                        <ProtectedRoute allowedRoles={["ADMIN"]}>
+                            <AdminDashboardView />
                         </ProtectedRoute>
                     }
                 />
-
             </Route>
-
         </Routes>
     );
 }

@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
+
 import {
     ArrowRightOutlined,
     CheckCircleOutlined,
@@ -9,6 +15,7 @@ import {
     RocketOutlined,
     TeamOutlined,
 } from "@ant-design/icons";
+
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -36,36 +43,58 @@ export default function ManagerDashboardView() {
         [token]
     );
 
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         setLoading(true);
 
         try {
-            const [usersRes, projectsRes, sprintsRes, tasksRes] =
-                await Promise.all([
-                    axios.get(`${API}/users`, config),
-                    axios.get(`${API}/projects`, config),
-                    axios.get(`${API}/sprints`, config),
-                    axios.get(`${API}/tasks`, config),
-                ]);
+            const [
+                usersResponse,
+                projectsResponse,
+                sprintsResponse,
+                tasksResponse,
+            ] = await Promise.all([
+                axios.get(`${API}/users`, config),
+                axios.get(`${API}/projects`, config),
+                axios.get(`${API}/sprints`, config),
+                axios.get(`${API}/tasks`, config),
+            ]);
 
-            setUsers(Array.isArray(usersRes.data) ? usersRes.data : []);
+            setUsers(
+                Array.isArray(usersResponse.data)
+                    ? usersResponse.data
+                    : []
+            );
+
             setProjects(
-                Array.isArray(projectsRes.data) ? projectsRes.data : []
+                Array.isArray(projectsResponse.data)
+                    ? projectsResponse.data
+                    : []
             );
+
             setSprints(
-                Array.isArray(sprintsRes.data) ? sprintsRes.data : []
+                Array.isArray(sprintsResponse.data)
+                    ? sprintsResponse.data
+                    : []
             );
-            setTasks(Array.isArray(tasksRes.data) ? tasksRes.data : []);
+
+            setTasks(
+                Array.isArray(tasksResponse.data)
+                    ? tasksResponse.data
+                    : []
+            );
         } catch (error) {
-            console.error("Unable to load manager dashboard:", error);
+            console.error(
+                "Unable to load manager dashboard:",
+                error
+            );
         } finally {
             setLoading(false);
         }
-    };
+    }, [config]);
 
     useEffect(() => {
         loadData();
-    }, []);
+    }, [loadData]);
 
     const normalizeStatus = (value) =>
         String(value || "")
@@ -77,6 +106,7 @@ export default function ManagerDashboardView() {
 
     const todoTasks = tasks.filter((task) => {
         const status = normalizeStatus(task.status);
+
         return (
             status === "TODO" ||
             status === "TO_DO" ||
@@ -87,6 +117,7 @@ export default function ManagerDashboardView() {
 
     const progressTasks = tasks.filter((task) => {
         const status = normalizeStatus(task.status);
+
         return (
             status === "IN_PROGRESS" ||
             status === "INPROGRESS" ||
@@ -96,6 +127,7 @@ export default function ManagerDashboardView() {
 
     const reviewTasks = tasks.filter((task) => {
         const status = normalizeStatus(task.status);
+
         return (
             status === "REVIEW" ||
             status === "IN_REVIEW" ||
@@ -105,6 +137,7 @@ export default function ManagerDashboardView() {
 
     const doneTasks = tasks.filter((task) => {
         const status = normalizeStatus(task.status);
+
         return (
             status === "DONE" ||
             status === "COMPLETED" ||
@@ -155,7 +188,9 @@ export default function ManagerDashboardView() {
 
     const sprintProgress =
         sprintTasks.length > 0
-            ? Math.round((sprintCompleted / sprintTasks.length) * 100)
+            ? Math.round(
+                  (sprintCompleted / sprintTasks.length) * 100
+              )
             : 0;
 
     const projectData = projects.map((project) => {
@@ -177,7 +212,9 @@ export default function ManagerDashboardView() {
 
         const progress =
             projectTasks.length > 0
-                ? Math.round((completed / projectTasks.length) * 100)
+                ? Math.round(
+                      (completed / projectTasks.length) * 100
+                  )
                 : 0;
 
         return {
@@ -189,7 +226,11 @@ export default function ManagerDashboardView() {
     });
 
     const attentionProjects = projectData
-        .filter((project) => project.progress < 50 && project.totalTasks > 0)
+        .filter(
+            (project) =>
+                project.progress < 50 &&
+                project.totalTasks > 0
+        )
         .slice(0, 4);
 
     const members = users.filter((user) => {
@@ -201,7 +242,10 @@ export default function ManagerDashboardView() {
     });
 
     const getDueDate = (task) =>
-        task.dueDate || task.deadline || task.endDate || null;
+        task.dueDate ||
+        task.deadline ||
+        task.endDate ||
+        null;
 
     const upcomingTasks = [...tasks]
         .filter((task) => getDueDate(task))
@@ -271,8 +315,8 @@ export default function ManagerDashboardView() {
                     <h1>Keep the work moving.</h1>
 
                     <p>
-                        A focused view of delivery, sprint health and
-                        the work that needs your attention.
+                        A focused view of delivery, sprint health
+                        and the work that needs your attention.
                     </p>
                 </div>
 
@@ -429,10 +473,12 @@ export default function ManagerDashboardView() {
                     {attentionProjects.length === 0 ? (
                         <div className="manager-empty">
                             <CheckCircleOutlined />
+
                             <div>
                                 <strong>
                                     Everything looks healthy
                                 </strong>
+
                                 <p>
                                     No active project is currently
                                     below the attention threshold.
@@ -505,6 +551,7 @@ export default function ManagerDashboardView() {
                         {highPriorityTasks.length === 0 ? (
                             <div className="manager-empty compact">
                                 <CheckCircleOutlined />
+
                                 <span>
                                     No high-priority tasks right now.
                                 </span>
@@ -550,6 +597,7 @@ export default function ManagerDashboardView() {
                         <div className="manager-card-heading">
                             <div>
                                 <span>DELIVERY TEAM</span>
+
                                 <h3>
                                     <TeamOutlined />
                                     {members.length} members
@@ -612,8 +660,8 @@ export default function ManagerDashboardView() {
                             ) : (
                                 upcomingTasks.map((task) => (
                                     <button
-                                        key={task.id}
                                         className="manager-deadline"
+                                        key={task.id}
                                         onClick={() =>
                                             navigate(
                                                 `/task/${task.id}`
@@ -650,6 +698,7 @@ export default function ManagerDashboardView() {
             <section className="manager-action-bar">
                 <div>
                     <span>MANAGER ACTIONS</span>
+
                     <strong>
                         Keep delivery visible and unblock the team.
                     </strong>
