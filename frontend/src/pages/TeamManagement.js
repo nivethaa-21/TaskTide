@@ -9,7 +9,7 @@ import {
     UserOutlined,
     UserSwitchOutlined
 } from "@ant-design/icons";
-import { Button, Input, Modal, Select, Spin, Empty, message } from "antd";
+import { Button, Input, Modal, Spin, Empty, message } from "antd";
 
 import api from "../services/api";
 import "../styles/TeamManagement.css";
