@@ -15,19 +15,16 @@ import { login } from "../store/authSlice";
 import "../styles/Auth.css";
 
 export default function Login() {
-
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const [showPassword, setShowPassword] = useState(false);
     const [rememberMe, setRememberMe] = useState(false);
     const [loading, setLoading] = useState(false);
 
     const handleLogin = async (e) => {
-
         e.preventDefault();
 
         if (!email.trim() || !password.trim()) {
@@ -36,7 +33,6 @@ export default function Login() {
         }
 
         try {
-
             setLoading(true);
 
             const response = await api.post("/auth/login", {
@@ -48,22 +44,15 @@ export default function Login() {
             const user = response.data?.user;
 
             if (!token) {
-                throw new Error(
-                    "Authentication token was not received."
-                );
+                throw new Error("Authentication token was not received.");
             }
 
             localStorage.setItem("token", token);
 
             if (rememberMe) {
-                localStorage.setItem(
-                    "rememberMe",
-                    "true"
-                );
+                localStorage.setItem("rememberMe", "true");
             } else {
-                localStorage.removeItem(
-                    "rememberMe"
-                );
+                localStorage.removeItem("rememberMe");
             }
 
             dispatch(
@@ -81,30 +70,24 @@ export default function Login() {
             );
 
             alert("Login successful!");
-
             navigate("/dashboard");
 
         } catch (error) {
-
             console.error("Login error:", error);
 
             alert(
                 error?.response?.data?.message ||
                 "Invalid Email or Password"
             );
-
         } finally {
-
             setLoading(false);
-
         }
     };
-
 
     return (
         <div className="tasktide-auth-page">
 
-            {/* BACKGROUND IMAGE ONLY */}
+            {/* CLEAN BACKGROUND IMAGE */}
             <div
                 className="tasktide-login-background"
                 style={{
@@ -113,50 +96,47 @@ export default function Login() {
                 }}
             />
 
-
-            {/* =================================================
-                REACT LOGIN CONTAINER
-               ================================================= */}
-
+            {/* OLD-STYLE LOGIN BOX */}
             <div className="tasktide-login-panel">
 
                 <div className="tasktide-login-card">
 
-                    {/* HEADER */}
+                    {/* CARD HEADER */}
 
-                    <div className="tasktide-login-header">
-
-                        <div className="tasktide-login-mini-logo">
+                    <div className="tasktide-card-brand">
+                        <div className="tasktide-card-logo">
                             T
                         </div>
 
                         <div>
+                            <div className="tasktide-card-title">
+                                Task<span>Tide</span>
+                            </div>
 
-                            <h1>
-                                Welcome back
-                            </h1>
-
-                            <p>
-                                Sign in to continue to TaskTide
-                            </p>
-
+                            <div className="tasktide-card-subtitle">
+                                Agile Workflow Orchestrator
+                            </div>
                         </div>
-
                     </div>
 
+                    <h1 className="tasktide-card-heading">
+                        Welcome Back
+                    </h1>
 
-                    {/* FORM */}
+                    <p className="tasktide-card-description">
+                        Sign in to continue to your workspace
+                    </p>
 
-                    <form
-                        className="tasktide-real-login"
-                        onSubmit={handleLogin}
-                    >
+
+                    {/* LOGIN FORM */}
+
+                    <form onSubmit={handleLogin}>
 
                         {/* EMAIL */}
 
                         <div className="tasktide-form-group">
 
-                            <label htmlFor="login-email">
+                            <label>
                                 Username or Email
                             </label>
 
@@ -165,15 +145,12 @@ export default function Login() {
                                 <UserOutlined />
 
                                 <input
-                                    id="login-email"
                                     type="text"
                                     aria-label="Username or Email"
-                                    placeholder="Enter your username or email"
+                                    placeholder="Username or Email"
                                     value={email}
                                     onChange={(e) =>
-                                        setEmail(
-                                            e.target.value
-                                        )
+                                        setEmail(e.target.value)
                                     }
                                     autoComplete="username"
                                 />
@@ -187,7 +164,7 @@ export default function Login() {
 
                         <div className="tasktide-form-group">
 
-                            <label htmlFor="login-password">
+                            <label>
                                 Password
                             </label>
 
@@ -196,19 +173,16 @@ export default function Login() {
                                 <LockOutlined />
 
                                 <input
-                                    id="login-password"
                                     type={
                                         showPassword
                                             ? "text"
                                             : "password"
                                     }
                                     aria-label="Password"
-                                    placeholder="Enter your password"
+                                    placeholder="Password"
                                     value={password}
                                     onChange={(e) =>
-                                        setPassword(
-                                            e.target.value
-                                        )
+                                        setPassword(e.target.value)
                                     }
                                     autoComplete="current-password"
                                 />
@@ -218,8 +192,7 @@ export default function Login() {
                                     className="tasktide-eye"
                                     onClick={() =>
                                         setShowPassword(
-                                            (value) =>
-                                                !value
+                                            (value) => !value
                                         )
                                     }
                                     aria-label={
@@ -262,7 +235,6 @@ export default function Login() {
 
                             </label>
 
-
                             <button
                                 type="button"
                                 onClick={() =>
@@ -277,7 +249,7 @@ export default function Login() {
                         </div>
 
 
-                        {/* LOGIN BUTTON */}
+                        {/* LOGIN */}
 
                         <button
                             type="submit"
