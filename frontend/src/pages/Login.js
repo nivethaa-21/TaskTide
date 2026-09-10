@@ -1,19 +1,13 @@
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
-
 import {
     UserOutlined,
     LockOutlined,
     EyeOutlined,
     EyeInvisibleOutlined,
     ArrowRightOutlined,
-    UserAddOutlined,
-    FolderOutlined,
-    CalendarOutlined,
-    CheckSquareOutlined,
-    BarChartOutlined,
-    TeamOutlined
+    UserAddOutlined
 } from "@ant-design/icons";
 
 import api from "../services/api";
@@ -30,34 +24,28 @@ export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
     const [rememberMe, setRememberMe] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
 
-    const handleLogin = async (event) => {
-        event.preventDefault();
-
-        setError("");
+    const handleLogin = async (e) => {
+        e.preventDefault();
 
         if (!email.trim() || !password.trim()) {
-            setError("Please enter your email and password.");
+            alert("Please enter your email and password.");
             return;
         }
 
-        try {
-            setLoading(true);
+        setLoading(true);
 
+        try {
             const response = await api.post("/auth/login", {
                 email: email.trim(),
                 password
             });
 
-            const token = response.data?.token;
-            const user = response.data?.user;
+            const { token, user } = response.data;
 
-            if (!token) {
-                throw new Error("Authentication token was not received.");
+            if (token) {
+                localStorage.setItem("token", token);
             }
-
-            localStorage.setItem("token", token);
 
             if (rememberMe) {
                 localStorage.setItem("rememberMe", "true");
@@ -72,22 +60,18 @@ export default function Login() {
                         token
                     },
                     "",
-                    {
-                        email,
-                        password
-                    }
+                    {}
                 )
             );
 
             alert("Login successful!");
             navigate("/dashboard");
-        } catch (err) {
-            console.error("Login error:", err);
+        } catch (error) {
+            const message =
+                error?.response?.data?.message ||
+                "Invalid Email or Password";
 
-            setError(
-                err.response?.data?.message ||
-                "Invalid email or password."
-            );
+            alert(message);
         } finally {
             setLoading(false);
         }
@@ -96,410 +80,173 @@ export default function Login() {
     return (
         <div className="tasktide-auth-page">
 
-            {/* ==================================================
-                LEFT CREATIVE WORKFLOW AREA
-            ================================================== */}
+            {/* =====================================================
+                TARGET IMAGE
+                ===================================================== */}
 
-            <section className="tasktide-visual">
-
-                <div className="visual-glow visual-glow-one" />
-                <div className="visual-glow visual-glow-two" />
-
-                {/* BRAND */}
-
-                <div className="visual-brand">
-
-                    <div className="brand-wave">
-                        <span />
-                        <span />
-                        <span />
-                    </div>
-
-                    <div>
-                        <div className="brand-name">
-                            Task<span>Tide</span>
-                        </div>
-
-                        <div className="brand-tagline">
-                            Agile Workflow Orchestrator
-                        </div>
-                    </div>
-
-                </div>
+            <div className="tasktide-login-background" />
 
 
-                {/* HERO MESSAGE */}
+            {/* =====================================================
+                REAL REACT LOGIN AREA
+                Positioned over the login panel in the image
+                ===================================================== */}
 
-                <div className="visual-message">
+            <div className="tasktide-login-overlay">
 
-                    <span className="visual-kicker">
-                        SMARTER WORKFLOW
-                    </span>
+                <form
+                    className="tasktide-real-login"
+                    onSubmit={handleLogin}
+                >
 
-                    <h2>
-                        Your workflow
-                        <br />
-                        deserves a
-                        <br />
-                        <span>better tomorrow.</span>
-                    </h2>
+                    {/* Username / Email */}
 
-                    <div className="visual-line" />
+                    <div className="tasktide-input-wrap tasktide-email-wrap">
 
-                    <p>
-                        Plan with clarity.
-                        <br />
-                        Execute with confidence.
-                    </p>
+                        <UserOutlined className="tasktide-input-icon" />
 
-                </div>
-
-
-                {/* ==================================================
-                    ABSTRACT JOURNEY
-                ================================================== */}
-
-                <div className="journey-scene">
-
-                    <div className="sun" />
-
-                    <div className="mountain mountain-back" />
-                    <div className="mountain mountain-front" />
-
-                    <div className="journey-ring" />
-
-                    <div className="journey-road road-one" />
-                    <div className="journey-road road-two" />
-
-                    <div className="journey-person">
-                        <div className="person-head" />
-                        <div className="person-body" />
-                        <div className="person-leg left" />
-                        <div className="person-leg right" />
-                    </div>
-
-                </div>
-
-
-                {/* ==================================================
-                    FLOATING WORKFLOW CARDS
-                ================================================== */}
-
-                <div className="workflow-card workflow-projects">
-                    <div className="workflow-icon">
-                        <FolderOutlined />
-                    </div>
-
-                    <div>
-                        <strong>Projects</strong>
-                        <span>Plan & Organize</span>
-                    </div>
-
-                    <ArrowRightOutlined className="workflow-arrow" />
-                </div>
-
-
-                <div className="workflow-card workflow-sprints">
-                    <div className="workflow-icon">
-                        <CalendarOutlined />
-                    </div>
-
-                    <div>
-                        <strong>Sprints</strong>
-                        <span>Iterate & Improve</span>
-                    </div>
-
-                    <ArrowRightOutlined className="workflow-arrow" />
-                </div>
-
-
-                <div className="workflow-card workflow-tasks">
-                    <div className="workflow-icon">
-                        <CheckSquareOutlined />
-                    </div>
-
-                    <div>
-                        <strong>Tasks</strong>
-                        <span>Assign & Track</span>
-                    </div>
-
-                    <ArrowRightOutlined className="workflow-arrow" />
-                </div>
-
-
-                <div className="workflow-card workflow-reports">
-                    <div className="workflow-icon">
-                        <BarChartOutlined />
-                    </div>
-
-                    <div>
-                        <strong>Reports</strong>
-                        <span>Gain Insights</span>
-                    </div>
-
-                    <ArrowRightOutlined className="workflow-arrow" />
-                </div>
-
-
-                <div className="workflow-card workflow-teams">
-                    <div className="workflow-icon">
-                        <TeamOutlined />
-                    </div>
-
-                    <div>
-                        <strong>Teams</strong>
-                        <span>Build Together</span>
-                    </div>
-
-                    <ArrowRightOutlined className="workflow-arrow" />
-                </div>
-
-
-                {/* ==================================================
-                    BOTTOM MOTTO
-                ================================================== */}
-
-                <div className="visual-motto">
-                    <span>PLAN</span>
-                    <i />
-                    <span>EXECUTE</span>
-                    <i />
-                    <span>SUCCEED</span>
-                </div>
-
-            </section>
-
-
-            {/* ==================================================
-                RIGHT LOGIN AREA
-            ================================================== */}
-
-            <section className="tasktide-login-area">
-
-                <div className="login-card">
-
-                    {/* LOGIN LOGO */}
-
-                    <div className="login-logo">
-
-                        <div className="login-wave">
-                            <span />
-                            <span />
-                            <span />
-                        </div>
-
-                        <div>
-                            <div className="login-brand-name">
-                                Task<span>Tide</span>
-                            </div>
-
-                            <div className="login-brand-subtitle">
-                                Agile Workflow Orchestrator
-                            </div>
-                        </div>
+                        <input
+                            type="text"
+                            aria-label="Username or Email"
+                            placeholder="Username or Email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            autoComplete="username"
+                        />
 
                     </div>
 
 
-                    {/* HEADING */}
+                    {/* Password */}
 
-                    <div className="login-heading">
+                    <div className="tasktide-input-wrap tasktide-password-wrap">
 
-                        <h1>Welcome Back</h1>
+                        <LockOutlined className="tasktide-input-icon" />
 
-                        <p>
-                            Sign in to your account and continue
-                            <br />
-                            your project journey.
-                        </p>
-
-                    </div>
-
-
-                    {/* FORM */}
-
-                    <form
-                        className="login-form"
-                        onSubmit={handleLogin}
-                    >
-
-                        {/* EMAIL */}
-
-                        <div className="login-input">
-
-                            <UserOutlined />
-
-                            <input
-                                type="email"
-                                value={email}
-                                placeholder="Username or Email"
-                                onChange={(event) => {
-                                    setEmail(event.target.value);
-                                    setError("");
-                                }}
-                                autoComplete="username"
-                            />
-
-                        </div>
-
-
-                        {/* PASSWORD */}
-
-                        <div className="login-input">
-
-                            <LockOutlined />
-
-                            <input
-                                type={
-                                    showPassword
-                                        ? "text"
-                                        : "password"
-                                }
-                                value={password}
-                                placeholder="Password"
-                                onChange={(event) => {
-                                    setPassword(event.target.value);
-                                    setError("");
-                                }}
-                                autoComplete="current-password"
-                            />
-
-                            <button
-                                type="button"
-                                className="password-toggle"
-                                onClick={() =>
-                                    setShowPassword(!showPassword)
-                                }
-                                aria-label={
-                                    showPassword
-                                        ? "Hide password"
-                                        : "Show password"
-                                }
-                            >
-                                {showPassword ? (
-                                    <EyeInvisibleOutlined />
-                                ) : (
-                                    <EyeOutlined />
-                                )}
-                            </button>
-
-                        </div>
-
-
-                        {/* ERROR */}
-
-                        {error && (
-                            <div className="login-error">
-                                {error}
-                            </div>
-                        )}
-
-
-                        {/* OPTIONS */}
-
-                        <div className="login-options">
-
-                            <label className="remember-option">
-
-                                <input
-                                    type="checkbox"
-                                    checked={rememberMe}
-                                    onChange={(event) =>
-                                        setRememberMe(
-                                            event.target.checked
-                                        )
-                                    }
-                                />
-
-                                <span>Remember me</span>
-
-                            </label>
-
-
-                            <button
-                                type="button"
-                                className="forgot-button"
-                                onClick={() =>
-                                    alert(
-                                        "Password recovery will be available soon."
-                                    )
-                                }
-                            >
-                                Forgot password?
-                            </button>
-
-                        </div>
-
-
-                        {/* LOGIN */}
+                        <input
+                            type={showPassword ? "text" : "password"}
+                            aria-label="Password"
+                            placeholder="Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            autoComplete="current-password"
+                        />
 
                         <button
-                            type="submit"
-                            className="login-submit"
-                            disabled={loading}
+                            type="button"
+                            className="tasktide-eye-button"
+                            aria-label={
+                                showPassword
+                                    ? "Hide password"
+                                    : "Show password"
+                            }
+                            onClick={() =>
+                                setShowPassword((previous) => !previous)
+                            }
                         >
-
-                            <span>
-                                {loading
-                                    ? "Signing in..."
-                                    : "Login"}
-                            </span>
-
-                            {!loading && (
-                                <ArrowRightOutlined />
+                            {showPassword ? (
+                                <EyeInvisibleOutlined />
+                            ) : (
+                                <EyeOutlined />
                             )}
-
                         </button>
 
-
-                        {/* DIVIDER */}
-
-                        <div className="login-divider">
-
-                            <span />
-
-                            <em>OR</em>
-
-                            <span />
-
-                        </div>
+                    </div>
 
 
-                        {/* CREATE ACCOUNT */}
+                    {/* Options */}
 
-                        <Link
-                            to="/register"
-                            className="create-account"
+                    <div className="tasktide-login-options">
+
+                        <label className="tasktide-remember">
+
+                            <input
+                                type="checkbox"
+                                checked={rememberMe}
+                                onChange={(e) =>
+                                    setRememberMe(e.target.checked)
+                                }
+                            />
+
+                            <span>Remember me</span>
+
+                        </label>
+
+
+                        <button
+                            type="button"
+                            className="tasktide-forgot"
+                            onClick={() =>
+                                alert(
+                                    "Password reset is not available yet."
+                                )
+                            }
                         >
+                            Forgot password?
+                        </button>
 
-                            <UserAddOutlined />
+                    </div>
 
-                            <span>
-                                Create an account
-                            </span>
 
+                    {/* Login */}
+
+                    <button
+                        type="submit"
+                        className="tasktide-login-button"
+                        disabled={loading}
+                    >
+
+                        <span>
+                            {loading ? "Signing in..." : "Login"}
+                        </span>
+
+                        {!loading && <ArrowRightOutlined />}
+
+                    </button>
+
+
+                    {/* Divider */}
+
+                    <div className="tasktide-divider">
+
+                        <span />
+
+                        <b>OR</b>
+
+                        <span />
+
+                    </div>
+
+
+                    {/* Create account */}
+
+                    <Link
+                        to="/register"
+                        className="tasktide-create-account"
+                    >
+
+                        <UserAddOutlined />
+
+                        <span>Create an account</span>
+
+                    </Link>
+
+
+                    {/* Register */}
+
+                    <p className="tasktide-register-text">
+
+                        Don't have an account?
+
+                        <Link to="/register">
+                            Register
                         </Link>
 
+                    </p>
 
-                        {/* REGISTER */}
+                </form>
 
-                        <div className="register-prompt">
-
-                            <span>
-                                Don't have an account?
-                            </span>
-
-                            <Link to="/register">
-                                Register
-                            </Link>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-            </section>
+            </div>
 
         </div>
     );
