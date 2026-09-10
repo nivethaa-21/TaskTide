@@ -47,14 +47,42 @@ export default function Login() {
                 throw new Error("Authentication token was not received.");
             }
 
+            if (!user) {
+                throw new Error("User details were not received.");
+            }
+
+            /*
+             * Store authentication token
+             */
             localStorage.setItem("token", token);
 
+            /*
+             * Store complete logged-in user details.
+             *
+             * This allows Navbar and Dashboard to access:
+             * - id
+             * - username
+             * - fullName
+             * - email
+             * - role
+             */
+            localStorage.setItem("user", JSON.stringify(user));
+
+            /*
+             * Remember Me
+             */
             if (rememberMe) {
                 localStorage.setItem("rememberMe", "true");
             } else {
                 localStorage.removeItem("rememberMe");
             }
 
+            /*
+             * Update Redux authentication state.
+             *
+             * Keeping this structure preserves the existing
+             * frontend authentication/test behaviour.
+             */
             dispatch(
                 login.fulfilled(
                     {
@@ -70,6 +98,7 @@ export default function Login() {
             );
 
             alert("Login successful!");
+
             navigate("/dashboard");
 
         } catch (error) {
@@ -87,7 +116,7 @@ export default function Login() {
     return (
         <div className="tasktide-auth-page">
 
-            {/* CLEAN BACKGROUND IMAGE */}
+            {/* LOGIN BACKGROUND */}
             <div
                 className="tasktide-login-background"
                 style={{
@@ -96,14 +125,15 @@ export default function Login() {
                 }}
             />
 
-            {/* OLD-STYLE LOGIN BOX */}
+            {/* LOGIN PANEL */}
             <div className="tasktide-login-panel">
 
                 <div className="tasktide-login-card">
 
-                    {/* CARD HEADER */}
+                    {/* CARD BRAND */}
 
                     <div className="tasktide-card-brand">
+
                         <div className="tasktide-card-logo">
                             T
                         </div>
@@ -117,7 +147,11 @@ export default function Login() {
                                 Agile Workflow Orchestrator
                             </div>
                         </div>
+
                     </div>
+
+
+                    {/* HEADING */}
 
                     <h1 className="tasktide-card-heading">
                         Welcome Back
@@ -249,7 +283,7 @@ export default function Login() {
                         </div>
 
 
-                        {/* LOGIN */}
+                        {/* LOGIN BUTTON */}
 
                         <button
                             type="submit"
