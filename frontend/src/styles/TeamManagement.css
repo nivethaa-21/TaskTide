@@ -1,7 +1,10 @@
 .team-page {
-    min-height: 100%;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 42px 40px;
+    box-sizing: border-box;
     color: #35162f;
-    padding-bottom: 30px;
 }
 
 
@@ -14,7 +17,7 @@
     justify-content: space-between;
     align-items: flex-end;
     gap: 30px;
-    padding: 4px 0 26px;
+    padding-bottom: 26px;
     border-bottom: 1px solid #dfccd4;
 }
 
@@ -75,11 +78,6 @@
     background: #fffaf8 !important;
 }
 
-.team-search:hover,
-.team-search:focus {
-    border-color: #a87890 !important;
-}
-
 .team-toolbar .ant-btn {
     height: 39px;
     border-radius: 7px;
@@ -108,13 +106,16 @@
 
 .team-card {
     display: grid;
-    grid-template-columns: 58px minmax(220px, 1fr) auto;
+    grid-template-columns: 55px minmax(0, 1fr) 100px;
     grid-template-rows: auto auto;
     column-gap: 20px;
     align-items: center;
 
-    min-height: 115px;
-    padding: 19px 8px;
+    width: 100%;
+    min-height: 112px;
+    padding: 18px 12px;
+
+    box-sizing: border-box;
 
     background: transparent;
     border: none;
@@ -123,20 +124,16 @@
 
     box-shadow: none;
 
-    transition:
-        background 0.18s ease,
-        padding 0.18s ease;
+    transition: background 0.18s ease;
 }
 
 .team-card:hover {
     background: #fbf2ef;
-    padding-left: 15px;
-    padding-right: 15px;
 }
 
 
 /* =========================
-   TOP NUMBER
+   NUMBER
 ========================= */
 
 .team-card-top {
@@ -147,8 +144,6 @@
     grid-column: 1;
     grid-row: 1 / span 2;
 
-    align-self: center;
-
     color: #b18a9b;
     font-size: 12px;
     font-weight: 800;
@@ -157,7 +152,7 @@
 
 
 /* =========================
-   TEAM IDENTITY
+   TEAM DETAILS
 ========================= */
 
 .team-identity {
@@ -169,12 +164,13 @@
     gap: 15px;
 
     margin: 0;
+    min-width: 0;
 }
 
 .team-icon {
     width: 45px;
     height: 45px;
-    flex-shrink: 0;
+    flex: 0 0 45px;
 
     display: grid;
     place-items: center;
@@ -198,7 +194,7 @@
 .team-identity p {
     margin: 0;
 
-    max-width: 560px;
+    max-width: 620px;
 
     color: #806a75;
     font-size: 12px;
@@ -239,8 +235,6 @@
     color: #806274;
 
     cursor: pointer;
-
-    transition: 0.18s ease;
 }
 
 .team-card-actions button:hover {
@@ -251,30 +245,11 @@
 
 
 /* =========================
-   FOOTER
+   HIDE OLD FOOTER
 ========================= */
 
 .team-card-footer {
-    grid-column: 3;
-    grid-row: 2;
-
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 14px;
-
-    padding: 0;
-    border: none;
-
-    color: #a08792;
-    font-size: 10px;
-}
-
-.team-status {
-    color: #765269;
-    font-size: 8px;
-    font-weight: 900;
-    letter-spacing: 0.14em;
+    display: none;
 }
 
 
@@ -354,30 +329,45 @@
    RESPONSIVE
 ========================= */
 
+@media (max-width: 1100px) {
+
+    .team-page {
+        max-width: 100%;
+        padding-left: 32px;
+        padding-right: 32px;
+    }
+}
+
+
 @media (max-width: 800px) {
 
+    .team-page {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
     .team-card {
-        grid-template-columns: 42px minmax(0, 1fr) auto;
+        grid-template-columns: 42px minmax(0, 1fr) 80px;
         column-gap: 12px;
     }
 
     .team-icon {
         width: 40px;
         height: 40px;
-        font-size: 17px;
+        flex-basis: 40px;
     }
 
     .team-identity {
         gap: 11px;
     }
-
-    .team-card-footer {
-        display: none;
-    }
 }
 
 
 @media (max-width: 600px) {
+
+    .team-page {
+        padding: 20px 18px 30px;
+    }
 
     .team-header {
         align-items: flex-start;
@@ -398,23 +388,24 @@
     }
 
     .team-card {
-        grid-template-columns: 32px 1fr auto;
+        grid-template-columns: 30px minmax(0, 1fr) auto;
         min-height: 95px;
-        padding: 16px 4px;
+        padding: 15px 4px;
     }
 
-    .team-card:hover {
-        padding-left: 8px;
-        padding-right: 8px;
-    }
-
-    .team-number {
-        font-size: 10px;
+    .team-card-actions {
+        opacity: 1;
     }
 
     .team-icon {
-        width: 37px;
-        height: 37px;
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        font-size: 16px;
+    }
+
+    .team-identity {
+        gap: 10px;
     }
 
     .team-identity h2 {
