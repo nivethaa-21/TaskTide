@@ -46,6 +46,26 @@ export default function TeamManagement() {
 
 
     /* =====================================================
+       NORMALIZE ROLE
+       Supports both:
+       ADMIN
+       ROLE_ADMIN
+
+       MANAGER
+       ROLE_MANAGER
+
+       MEMBER
+       ROLE_MEMBER
+       ===================================================== */
+
+    const normalizeRole = (role) => {
+        return String(role || "")
+            .replace("ROLE_", "")
+            .toUpperCase();
+    };
+
+
+    /* =====================================================
        LOAD TEAM MEMBERS
        ===================================================== */
 
@@ -65,7 +85,10 @@ export default function TeamManagement() {
 
         } catch (error) {
 
-            console.error("Team loading error:", error);
+            console.error(
+                "Team loading error:",
+                error
+            );
 
             alert(
                 error?.response?.data?.message ||
@@ -98,13 +121,19 @@ export default function TeamManagement() {
 
             const matchesSearch =
                 !query ||
-                user?.fullName?.toLowerCase().includes(query) ||
-                user?.username?.toLowerCase().includes(query) ||
-                user?.email?.toLowerCase().includes(query);
+                user?.fullName
+                    ?.toLowerCase()
+                    .includes(query) ||
+                user?.username
+                    ?.toLowerCase()
+                    .includes(query) ||
+                user?.email
+                    ?.toLowerCase()
+                    .includes(query);
 
             const matchesRole =
                 roleFilter === "ALL" ||
-                user?.role === roleFilter;
+                normalizeRole(user?.role) === roleFilter;
 
             return matchesSearch && matchesRole;
 
@@ -115,6 +144,16 @@ export default function TeamManagement() {
 
     /* =====================================================
        TEAM STATISTICS
+
+       This is the important corrected section.
+
+       Example:
+
+       ADMIN + MEMBER
+
+       Total   = 2
+       Admins  = 1
+       Members = 1
        ===================================================== */
 
     const teamStats = useMemo(() => {
@@ -122,15 +161,18 @@ export default function TeamManagement() {
         const total = users.length;
 
         const admins = users.filter(
-            (user) => user?.role === "ADMIN"
+            (user) =>
+                normalizeRole(user?.role) === "ADMIN"
         ).length;
 
         const managers = users.filter(
-            (user) => user?.role === "MANAGER"
+            (user) =>
+                normalizeRole(user?.role) === "MANAGER"
         ).length;
 
         const members = users.filter(
-            (user) => user?.role === "MEMBER"
+            (user) =>
+                normalizeRole(user?.role) === "MEMBER"
         ).length;
 
         return {
@@ -144,7 +186,7 @@ export default function TeamManagement() {
 
 
     /* =====================================================
-       MODAL
+       OPEN CREATE MODAL
        ===================================================== */
 
     const openCreateModal = () => {
@@ -159,6 +201,10 @@ export default function TeamManagement() {
     };
 
 
+    /* =====================================================
+       OPEN EDIT MODAL
+       ===================================================== */
+
     const openEditModal = (user) => {
 
         setEditingUser(user);
@@ -168,12 +214,16 @@ export default function TeamManagement() {
             username: user?.username || "",
             email: user?.email || "",
             password: "",
-            role: user?.role || "MEMBER"
+            role: normalizeRole(user?.role) || "MEMBER"
         });
 
         setModalOpen(true);
     };
 
+
+    /* =====================================================
+       CLOSE MODAL
+       ===================================================== */
 
     const closeModal = () => {
 
@@ -183,6 +233,7 @@ export default function TeamManagement() {
 
         setModalOpen(false);
         setEditingUser(null);
+
         setForm({
             ...EMPTY_FORM
         });
@@ -191,7 +242,7 @@ export default function TeamManagement() {
 
 
     /* =====================================================
-       FORM
+       FORM CHANGE
        ===================================================== */
 
     const handleChange = (event) => {
@@ -209,9 +260,14 @@ export default function TeamManagement() {
     };
 
 
+    /* =====================================================
+       CREATE / UPDATE MEMBER
+       ===================================================== */
+
     const handleSubmit = async (event) => {
 
         event.preventDefault();
+
 
         if (
             !form.fullName.trim() ||
@@ -227,7 +283,10 @@ export default function TeamManagement() {
         }
 
 
-        if (!editingUser && !form.password.trim()) {
+        if (
+            !editingUser &&
+            !form.password.trim()
+        ) {
 
             alert("Please enter a password.");
 
@@ -244,7 +303,7 @@ export default function TeamManagement() {
                 fullName: form.fullName.trim(),
                 username: form.username.trim(),
                 email: form.email.trim(),
-                role: form.role
+                role: normalizeRole(form.role)
             };
 
 
@@ -298,7 +357,7 @@ export default function TeamManagement() {
 
 
     /* =====================================================
-       DELETE
+       DELETE MEMBER
        ===================================================== */
 
     const handleDelete = async (user) => {
@@ -330,7 +389,8 @@ export default function TeamManagement() {
             alert(
                 error?.response?.status === 403
                     ? "You do not have permission to remove team members."
-                    : "Unable to remove team member."
+                    : error?.response?.data?.message ||
+                      "Unable to remove team member."
             );
 
         }
@@ -339,7 +399,7 @@ export default function TeamManagement() {
 
 
     /* =====================================================
-       HELPERS
+       INITIALS
        ===================================================== */
 
     const getInitials = (user) => {
@@ -354,6 +414,7 @@ export default function TeamManagement() {
             .split(/\s+/)
             .filter(Boolean);
 
+
         if (parts.length >= 2) {
 
             return (
@@ -363,12 +424,17 @@ export default function TeamManagement() {
 
         }
 
+
         return name
             .slice(0, 2)
             .toUpperCase();
 
     };
 
+
+    /* =====================================================
+       DISPLAY NAME
+       ===================================================== */
 
     const getDisplayName = (user) => {
 
@@ -382,9 +448,17 @@ export default function TeamManagement() {
     };
 
 
+    /* =====================================================
+       ROLE LABEL
+       ===================================================== */
+
     const getRoleLabel = (role) => {
 
-        switch (role) {
+        const normalizedRole =
+            normalizeRole(role);
+
+
+        switch (normalizedRole) {
 
             case "ADMIN":
                 return "Administrator";
@@ -403,15 +477,26 @@ export default function TeamManagement() {
     };
 
 
+    /* =====================================================
+       ROLE CSS CLASS
+       ===================================================== */
+
     const getRoleClass = (role) => {
 
-        switch (role) {
+        const normalizedRole =
+            normalizeRole(role);
+
+
+        switch (normalizedRole) {
 
             case "ADMIN":
                 return "team-role-admin";
 
             case "MANAGER":
                 return "team-role-manager";
+
+            case "MEMBER":
+                return "team-role-member";
 
             default:
                 return "team-role-member";
@@ -428,19 +513,23 @@ export default function TeamManagement() {
     if (loading) {
 
         return (
+
             <div className="team-loading">
 
                 <div className="team-loading-symbol">
                     <TeamOutlined />
                 </div>
 
-                <h2>Gathering your people...</h2>
+                <h2>
+                    Gathering your people...
+                </h2>
 
                 <p>
                     Preparing the workspace roster
                 </p>
 
             </div>
+
         );
 
     }
@@ -456,7 +545,7 @@ export default function TeamManagement() {
 
 
             {/* =================================================
-                INTRO
+               INTRO
                ================================================= */}
 
             <section className="team-intro">
@@ -489,6 +578,7 @@ export default function TeamManagement() {
                         Refresh
                     </button>
 
+
                     <button
                         className="team-primary-button"
                         onClick={openCreateModal}
@@ -503,7 +593,7 @@ export default function TeamManagement() {
 
 
             {/* =================================================
-                TEAM SNAPSHOT
+               TEAM SNAPSHOT
                ================================================= */}
 
             <section className="team-snapshot">
@@ -535,49 +625,65 @@ export default function TeamManagement() {
 
                 <div className="snapshot-breakdown">
 
+
+                    {/* ADMIN */}
+
                     <div className="snapshot-item">
 
                         <span className="snapshot-dot admin-dot" />
 
                         <div>
+
                             <strong>
                                 {teamStats.admins}
                             </strong>
+
                             <span>
                                 Admins
                             </span>
+
                         </div>
 
                     </div>
 
+
+                    {/* MANAGER */}
 
                     <div className="snapshot-item">
 
                         <span className="snapshot-dot manager-dot" />
 
                         <div>
+
                             <strong>
                                 {teamStats.managers}
                             </strong>
+
                             <span>
                                 Managers
                             </span>
+
                         </div>
 
                     </div>
 
+
+                    {/* MEMBER */}
 
                     <div className="snapshot-item">
 
                         <span className="snapshot-dot member-dot" />
 
                         <div>
+
                             <strong>
                                 {teamStats.members}
                             </strong>
+
                             <span>
                                 Members
                             </span>
+
                         </div>
 
                     </div>
@@ -588,7 +694,7 @@ export default function TeamManagement() {
 
 
             {/* =================================================
-                SEARCH / FILTER
+               SEARCH / FILTER
                ================================================= */}
 
             <section className="team-toolbar">
@@ -624,6 +730,7 @@ export default function TeamManagement() {
                         Everyone
                     </button>
 
+
                     <button
                         className={
                             roleFilter === "ADMIN"
@@ -637,6 +744,7 @@ export default function TeamManagement() {
                         Admin
                     </button>
 
+
                     <button
                         className={
                             roleFilter === "MANAGER"
@@ -649,6 +757,7 @@ export default function TeamManagement() {
                     >
                         Managers
                     </button>
+
 
                     <button
                         className={
@@ -669,7 +778,7 @@ export default function TeamManagement() {
 
 
             {/* =================================================
-                PEOPLE LIST
+               PEOPLE SECTION
                ================================================= */}
 
             <section className="people-section">
@@ -688,12 +797,17 @@ export default function TeamManagement() {
 
                     </div>
 
+
                     <span className="people-result-count">
+
                         {filteredUsers.length}
+
                         {" "}
+
                         {filteredUsers.length === 1
                             ? "person"
                             : "people"}
+
                     </span>
 
                 </div>
@@ -728,14 +842,19 @@ export default function TeamManagement() {
                                 key={user.id}
                             >
 
+
+                                {/* AVATAR */}
+
                                 <div
                                     className={`person-avatar ${getRoleClass(
-                                        user.role
+                                        user?.role
                                     )}`}
                                 >
                                     {getInitials(user)}
                                 </div>
 
+
+                                {/* DETAILS */}
 
                                 <div className="person-main">
 
@@ -745,12 +864,15 @@ export default function TeamManagement() {
                                             {getDisplayName(user)}
                                         </h3>
 
+
                                         <span
                                             className={`team-role-badge ${getRoleClass(
-                                                user.role
+                                                user?.role
                                             )}`}
                                         >
-                                            {getRoleLabel(user.role)}
+                                            {getRoleLabel(
+                                                user?.role
+                                            )}
                                         </span>
 
                                     </div>
@@ -759,22 +881,32 @@ export default function TeamManagement() {
                                     <div className="person-meta">
 
                                         <span>
-                                            @{user?.username || "username"}
+                                            @
+                                            {user?.username ||
+                                                "username"}
                                         </span>
+
 
                                         <span className="meta-separator">
                                             •
                                         </span>
 
+
                                         <span>
+
                                             <MailOutlined />
-                                            {user?.email || "No email"}
+
+                                            {user?.email ||
+                                                "No email"}
+
                                         </span>
 
                                     </div>
 
                                 </div>
 
+
+                                {/* ACTIONS */}
 
                                 <div className="person-actions">
 
@@ -787,6 +919,7 @@ export default function TeamManagement() {
                                     >
                                         <EditOutlined />
                                     </button>
+
 
                                     <button
                                         className="person-delete"
@@ -812,7 +945,7 @@ export default function TeamManagement() {
 
 
             {/* =================================================
-                MODAL
+               MODAL
                ================================================= */}
 
             {modalOpen && (
@@ -829,6 +962,9 @@ export default function TeamManagement() {
                         }
                     >
 
+
+                        {/* MODAL HEADER */}
+
                         <div className="team-modal-header">
 
                             <div>
@@ -838,9 +974,11 @@ export default function TeamManagement() {
                                 </span>
 
                                 <h2>
+
                                     {editingUser
                                         ? "Edit member"
                                         : "Add a new member"}
+
                                 </h2>
 
                             </div>
@@ -856,10 +994,15 @@ export default function TeamManagement() {
                         </div>
 
 
+                        {/* FORM */}
+
                         <form
                             onSubmit={handleSubmit}
                             className="team-form"
                         >
+
+
+                            {/* FULL NAME */}
 
                             <label>
 
@@ -875,6 +1018,8 @@ export default function TeamManagement() {
 
                             </label>
 
+
+                            {/* USERNAME + ROLE */}
 
                             <div className="team-form-grid">
 
@@ -902,6 +1047,7 @@ export default function TeamManagement() {
                                         value={form.role}
                                         onChange={handleChange}
                                     >
+
                                         <option value="MEMBER">
                                             Member
                                         </option>
@@ -921,6 +1067,8 @@ export default function TeamManagement() {
                             </div>
 
 
+                            {/* EMAIL */}
+
                             <label>
 
                                 Email Address
@@ -935,6 +1083,8 @@ export default function TeamManagement() {
 
                             </label>
 
+
+                            {/* PASSWORD */}
 
                             <label>
 
@@ -957,6 +1107,8 @@ export default function TeamManagement() {
                             </label>
 
 
+                            {/* ACTIONS */}
+
                             <div className="team-form-actions">
 
                                 <button
@@ -973,11 +1125,13 @@ export default function TeamManagement() {
                                     className="team-modal-save"
                                     disabled={saving}
                                 >
+
                                     {saving
                                         ? "Saving..."
                                         : editingUser
                                             ? "Save Changes"
                                             : "Add Member"}
+
                                 </button>
 
                             </div>
@@ -991,5 +1145,6 @@ export default function TeamManagement() {
             )}
 
         </div>
+
     );
 }
