@@ -47,7 +47,7 @@ export default function Dashboard() {
     }
 
     /* -----------------------------------------
-       LOAD DASHBOARD DATA
+       LOAD DATA
        ----------------------------------------- */
 
     useEffect(() => {
@@ -163,7 +163,7 @@ export default function Dashboard() {
     };
 
     /* -----------------------------------------
-       TASK METRICS
+       TASK DATA
        ----------------------------------------- */
 
     const completedTasks = tasks.filter(isCompleted).length;
@@ -178,22 +178,11 @@ export default function Dashboard() {
             : 0;
 
     /* -----------------------------------------
-       PROJECT TASK RELATIONSHIP
+       PROJECT / TASK RELATIONSHIP
        ----------------------------------------- */
 
     const getProjectTasks = (projectId) => {
         return tasks.filter((task) => {
-            /*
-             * Some task responses may contain:
-             *
-             * task.project.id
-             * task.projectId
-             * task.sprint.project.id
-             * task.sprint.projectId
-             *
-             * We support all of them.
-             */
-
             const directProjectId =
                 task?.project?.id ??
                 task?.projectId;
@@ -208,10 +197,6 @@ export default function Dashboard() {
             );
         });
     };
-
-    /* -----------------------------------------
-       PROJECT PROGRESS
-       ----------------------------------------- */
 
     const getProjectProgress = (project) => {
         const projectTasks = getProjectTasks(project?.id);
@@ -238,7 +223,10 @@ export default function Dashboard() {
 
         return (
             sprints.find((sprint) => {
-                if (!sprint?.startDate || !sprint?.endDate) {
+                if (
+                    !sprint?.startDate ||
+                    !sprint?.endDate
+                ) {
                     return false;
                 }
 
@@ -256,7 +244,7 @@ export default function Dashboard() {
     }, [sprints]);
 
     /* -----------------------------------------
-       ACTIVE SPRINT TASKS
+       ACTIVE SPRINT PROGRESS
        ----------------------------------------- */
 
     const activeSprintTasks = useMemo(() => {
@@ -311,43 +299,8 @@ export default function Dashboard() {
     }).length;
 
     /* -----------------------------------------
-       WORKSPACE PULSE
-       ----------------------------------------- */
-
-    const pulseItems = [
-        {
-            label: "Projects",
-            value: projects.length,
-            description: "workspace"
-        },
-        {
-            label: "Delivered",
-            value: completedTasks,
-            description: "completed"
-        },
-        {
-            label: "In motion",
-            value: activeTasks,
-            description: "active"
-        },
-        {
-            label: "Team",
-            value: users.length,
-            description: "people"
-        }
-    ];
-
-    /* -----------------------------------------
        NAVIGATION
        ----------------------------------------- */
-
-    const openProjects = () => {
-        navigate("/projects");
-    };
-
-    const openAdministration = () => {
-        navigate("/admin");
-    };
 
     const openProject = (id) => {
         if (id) {
@@ -398,17 +351,6 @@ export default function Dashboard() {
                     </p>
                 </div>
 
-                {role === "ADMIN" && (
-                    <button
-                        type="button"
-                        className="overview-admin-link"
-                        onClick={openAdministration}
-                    >
-                        Administration
-                        <span>→</span>
-                    </button>
-                )}
-
             </section>
 
 
@@ -424,72 +366,13 @@ export default function Dashboard() {
 
 
             {/* ---------------------------------
-                WORKSPACE PULSE
-            --------------------------------- */}
-
-            <section className="workspace-pulse">
-
-                <div className="pulse-header">
-                    <div>
-                        <span className="pulse-kicker">
-                            LIVE WORKSPACE PULSE
-                        </span>
-
-                        <h2>
-                            Work is moving through TaskTide
-                        </h2>
-                    </div>
-
-                    <span className="pulse-status">
-                        LIVE
-                    </span>
-                </div>
-
-
-                <div className="pulse-flow">
-
-                    <div className="pulse-line"></div>
-
-                    {pulseItems.map((item, index) => (
-                        <div
-                            className="pulse-node"
-                            key={item.label}
-                        >
-
-                            <div className="pulse-node-top">
-                                <span className="pulse-index">
-                                    0{index + 1}
-                                </span>
-
-                                <span className="pulse-label">
-                                    {item.label}
-                                </span>
-                            </div>
-
-                            <strong className="pulse-value">
-                                {String(item.value).padStart(2, "0")}
-                            </strong>
-
-                            <span className="pulse-description">
-                                {item.description}
-                            </span>
-
-                        </div>
-                    ))}
-
-                </div>
-
-            </section>
-
-
-            {/* ---------------------------------
-                MAIN GRID
+                MAIN
             --------------------------------- */}
 
             <section className="overview-grid">
 
                 {/* ---------------------------------
-                    PROJECTS
+                    PROJECTS IN MOTION
                 --------------------------------- */}
 
                 <div className="overview-projects">
@@ -505,15 +388,6 @@ export default function Dashboard() {
                                 Projects in motion
                             </h2>
                         </div>
-
-                        <button
-                            type="button"
-                            onClick={openProjects}
-                            className="text-action"
-                        >
-                            Explore
-                            <span>→</span>
-                        </button>
 
                     </div>
 
@@ -631,7 +505,7 @@ export default function Dashboard() {
 
 
                 {/* ---------------------------------
-                    RHYTHM
+                    WORKSPACE RHYTHM
                 --------------------------------- */}
 
                 <div className="overview-delivery">
@@ -706,6 +580,7 @@ export default function Dashboard() {
 
                         <div>
                             <span>Completed</span>
+
                             <strong>
                                 {completedTasks}
                             </strong>
@@ -713,6 +588,7 @@ export default function Dashboard() {
 
                         <div>
                             <span>Active</span>
+
                             <strong>
                                 {activeTasks}
                             </strong>
@@ -720,6 +596,7 @@ export default function Dashboard() {
 
                         <div>
                             <span>Waiting</span>
+
                             <strong>
                                 {waitingTasks}
                             </strong>
@@ -738,7 +615,7 @@ export default function Dashboard() {
 
             <section className="overview-lower">
 
-                {/* CURRENT SPRINT */}
+                {/* CURRENT DELIVERY CYCLE */}
 
                 <div className="signal-card">
 
@@ -764,7 +641,7 @@ export default function Dashboard() {
                                       activeSprintTasks.length === 1
                                           ? ""
                                           : "s"
-                                  } in this sprint · ${activeSprintProgress}% delivered.`
+                                  } · ${activeSprintProgress}% delivered.`
                                 : "There is no active sprint at the moment."}
                         </p>
 
@@ -773,7 +650,7 @@ export default function Dashboard() {
                 </div>
 
 
-                {/* TEAM */}
+                {/* PEOPLE */}
 
                 <div className="team-snapshot">
 
@@ -827,52 +704,6 @@ export default function Dashboard() {
                     </div>
 
                 </div>
-
-            </section>
-
-
-            {/* ---------------------------------
-                QUICK NAVIGATION
-            --------------------------------- */}
-
-            <section className="overview-simple">
-
-                <button
-                    type="button"
-                    onClick={openProjects}
-                >
-                    <span>
-                        PROJECTS
-                    </span>
-
-                    <strong>
-                        View workspace
-                    </strong>
-
-                    <b>
-                        →
-                    </b>
-                </button>
-
-
-                {role === "ADMIN" && (
-                    <button
-                        type="button"
-                        onClick={openAdministration}
-                    >
-                        <span>
-                            ADMINISTRATION
-                        </span>
-
-                        <strong>
-                            Manage system
-                        </strong>
-
-                        <b>
-                            →
-                        </b>
-                    </button>
-                )}
 
             </section>
 
