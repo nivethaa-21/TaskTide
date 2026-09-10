@@ -19,8 +19,8 @@ export default function Dashboard() {
 
     const user = useMemo(() => {
         try {
-            const stored = localStorage.getItem("user");
-            return stored ? JSON.parse(stored) : {};
+            const storedUser = localStorage.getItem("user");
+            return storedUser ? JSON.parse(storedUser) : {};
         } catch {
             return {};
         }
@@ -30,7 +30,7 @@ export default function Dashboard() {
         .replace("ROLE_", "")
         .toUpperCase();
 
-    const displayName =
+    const name =
         role === "ADMIN"
             ? "Admin"
             : user?.fullName ||
@@ -38,71 +38,74 @@ export default function Dashboard() {
               "User";
 
     /* =====================================================
-       DATA
+       LOAD WORKSPACE DATA
        ===================================================== */
 
     useEffect(() => {
-        let active = true;
+        let mounted = true;
 
-        const loadData = async () => {
+        const loadDashboard = async () => {
             try {
                 setLoading(true);
                 setError("");
 
                 const [
-                    projectResponse,
-                    taskResponse,
-                    sprintResponse
+                    projectsResponse,
+                    tasksResponse,
+                    sprintsResponse
                 ] = await Promise.all([
                     api.get("/projects"),
                     api.get("/tasks"),
                     api.get("/sprints")
                 ]);
 
-                if (!active) return;
+                if (!mounted) return;
 
                 setProjects(
-                    Array.isArray(projectResponse.data)
-                        ? projectResponse.data
+                    Array.isArray(projectsResponse.data)
+                        ? projectsResponse.data
                         : []
                 );
 
                 setTasks(
-                    Array.isArray(taskResponse.data)
-                        ? taskResponse.data
+                    Array.isArray(tasksResponse.data)
+                        ? tasksResponse.data
                         : []
                 );
 
                 setSprints(
-                    Array.isArray(sprintResponse.data)
-                        ? sprintResponse.data
+                    Array.isArray(sprintsResponse.data)
+                        ? sprintsResponse.data
                         : []
                 );
             } catch (err) {
-                console.error(err);
+                console.error(
+                    "Dashboard loading error:",
+                    err
+                );
 
-                if (active) {
+                if (mounted) {
                     setError(
                         err?.response?.data?.message ||
                         "Unable to load workspace data."
                     );
                 }
             } finally {
-                if (active) {
+                if (mounted) {
                     setLoading(false);
                 }
             }
         };
 
-        loadData();
+        loadDashboard();
 
         return () => {
-            active = false;
+            mounted = false;
         };
     }, []);
 
     /* =====================================================
-       STATUS
+       STATUS HELPERS
        ===================================================== */
 
     const normalizeStatus = (value) =>
@@ -111,7 +114,7 @@ export default function Dashboard() {
             .toUpperCase()
             .replace(/[\s-]+/g, "_");
 
-    const isDone = (task) => {
+    const isCompleted = (task) => {
         const status = normalizeStatus(task?.status);
 
         return (
@@ -121,7 +124,7 @@ export default function Dashboard() {
         );
     };
 
-    const isProgress = (task) => {
+    const isInProgress = (task) => {
         const status = normalizeStatus(task?.status);
 
         return (
@@ -131,7 +134,7 @@ export default function Dashboard() {
         );
     };
 
-    const isTodo = (task) => {
+    const isWaiting = (task) => {
         const status = normalizeStatus(task?.status);
 
         return (
@@ -144,18 +147,16 @@ export default function Dashboard() {
     };
 
     const readableStatus = (task) => {
-        const status = normalizeStatus(task?.status);
-
-        if (isDone(task)) return "Done";
-        if (isProgress(task)) return "In progress";
-        if (isTodo(task)) return "To do";
+        if (isCompleted(task)) return "Completed";
+        if (isInProgress(task)) return "In progress";
+        if (isWaiting(task)) return "Waiting";
 
         return (
             String(task?.status || "Pending")
                 .replaceAll("_", " ")
                 .toLowerCase()
-                .replace(/\b\w/g, (char) =>
-                    char.toUpperCase()
+                .replace(/\b\w/g, (letter) =>
+                    letter.toUpperCase()
                 )
         );
     };
@@ -167,25 +168,34 @@ export default function Dashboard() {
     const activeSprint = useMemo(() => {
         const now = new Date();
 
+        const runningSprint = sprints.find((sprint) => {
+            if (
+                !sprint?.startDate ||
+                !sprint?.endDate
+            ) {
+                return false;
+            }
+
+            const start = new Date(
+                `${sprint.startDate}T00:00:00`
+            );
+
+            const end = new Date(
+                `${sprint.endDate}T23:59:59`
+            );
+
+            return now >= start && now <= end;
+        });
+
         return (
-            sprints.find((sprint) => {
-                if (
-                    !sprint?.startDate ||
-                    !sprint?.endDate
-                ) {
-                    return false;
-                }
-
-                const start = new Date(
-                    `${sprint.startDate}T00:00:00`
-                );
-
-                const end = new Date(
-                    `${sprint.endDate}T23:59:59`
-                );
-
-                return now >= start && now <= end;
-            }) || null
+            runningSprint ||
+            sprints.find(
+                (sprint) =>
+                    String(
+                        sprint?.status || ""
+                    ).toUpperCase() === "ACTIVE"
+            ) ||
+            null
         );
     }, [sprints]);
 
@@ -208,30 +218,30 @@ export default function Dashboard() {
         });
     }, [tasks, activeSprint]);
 
-    const sprintCompleted =
-        sprintTasks.filter(isDone).length;
+    const completedSprintTasks =
+        sprintTasks.filter(isCompleted).length;
 
-    const sprintProgress =
-        sprintTasks.length
+    const activeSprintTasks =
+        sprintTasks.filter(isInProgress).length;
+
+    const waitingSprintTasks =
+        sprintTasks.filter(isWaiting).length;
+
+    const sprintPercentage =
+        sprintTasks.length > 0
             ? Math.round(
-                  (sprintCompleted /
+                  (completedSprintTasks /
                       sprintTasks.length) *
                       100
               )
             : 0;
 
-    const sprintActive =
-        sprintTasks.filter(isProgress).length;
-
-    const sprintWaiting =
-        sprintTasks.filter(isTodo).length;
-
     /* =====================================================
        PROJECT TASKS
        ===================================================== */
 
-    const projectTasks = (projectId) =>
-        tasks.filter((task) => {
+    const getProjectTasks = (projectId) => {
+        return tasks.filter((task) => {
             const taskProjectId =
                 task?.project?.id ??
                 task?.projectId ??
@@ -243,43 +253,52 @@ export default function Dashboard() {
                 String(projectId)
             );
         });
+    };
 
-    const projectProgress = (projectId) => {
-        const items = projectTasks(projectId);
+    const getProjectProgress = (projectId) => {
+        const projectTasks =
+            getProjectTasks(projectId);
 
-        if (!items.length) return 0;
+        if (!projectTasks.length) return 0;
 
         return Math.round(
-            (items.filter(isDone).length /
-                items.length) *
+            (projectTasks.filter(isCompleted)
+                .length /
+                projectTasks.length) *
                 100
         );
     };
 
     /* =====================================================
-       FOCUS TASKS
+       CURRENT WORK
        ===================================================== */
 
-    const focusTasks = useMemo(() => {
-        const unfinished = tasks.filter(
-            (task) => !isDone(task)
-        );
+    const openTasks = useMemo(() => {
+        return tasks
+            .filter((task) => !isCompleted(task))
+            .slice(0, 4);
+    }, [tasks]);
 
-        return unfinished.slice(0, 5);
+    /* =====================================================
+       RECENT COMPLETED WORK
+       ===================================================== */
+
+    const recentCompletedTasks = useMemo(() => {
+        return tasks
+            .filter(isCompleted)
+            .slice(0, 4);
     }, [tasks]);
 
     /* =====================================================
        DATE
        ===================================================== */
 
-    const todayLabel = new Intl.DateTimeFormat(
-        "en-IN",
-        {
+    const formattedDate =
+        new Intl.DateTimeFormat("en-IN", {
             day: "2-digit",
             month: "short",
             year: "numeric"
-        }
-    ).format(new Date());
+        }).format(new Date());
 
     /* =====================================================
        LOADING
@@ -287,9 +306,9 @@ export default function Dashboard() {
 
     if (loading) {
         return (
-            <div className="overview-page">
-                <div className="professional-loading">
-                    <span></span>
+            <div className="dashboard-page">
+                <div className="dashboard-loading">
+                    <span />
                     Loading workspace
                 </div>
             </div>
@@ -297,49 +316,51 @@ export default function Dashboard() {
     }
 
     /* =====================================================
-       PAGE
+       MAIN PAGE
        ===================================================== */
 
     return (
-        <div className="overview-page">
+        <div className="dashboard-page">
 
             {/* =================================================
-               PAGE HEADER
+               HEADER
                ================================================= */}
 
-            <header className="dashboard-header">
+            <header className="workspace-header">
 
                 <div>
-                    <div className="dashboard-breadcrumb">
-                        WORKSPACE / OVERVIEW
+                    <div className="workspace-eyebrow">
+                        WORKSPACE / DASHBOARD
                     </div>
 
                     <h1>
-                        Good morning, {displayName}
+                        Good morning, {name}
                     </h1>
 
                     <p>
-                        Here's the current state of your
-                        workspace.
+                        Your projects and delivery progress,
+                        all in one place.
                     </p>
                 </div>
 
-                <div className="dashboard-header-right">
+                <div className="workspace-header-side">
 
-                    <span className="dashboard-date">
-                        {todayLabel}
+                    <span>
+                        {formattedDate}
                     </span>
 
-                    <button
-                        type="button"
-                        className="new-project-button"
-                        onClick={() =>
-                            navigate("/projects")
-                        }
-                    >
-                        <span>+</span>
-                        New project
-                    </button>
+                    {(role === "ADMIN" ||
+                        role === "MANAGER") && (
+                        <button
+                            type="button"
+                            onClick={() =>
+                                navigate("/projects")
+                            }
+                        >
+                            <b>+</b>
+                            New project
+                        </button>
+                    )}
 
                 </div>
 
@@ -354,16 +375,16 @@ export default function Dashboard() {
 
 
             {/* =================================================
-               DELIVERY
+               CURRENT SPRINT
                ================================================= */}
 
-            <section className="delivery-overview">
+            <section className="current-sprint">
 
-                <div className="delivery-heading">
+                <div className="sprint-top">
 
                     <div>
-                        <span className="section-label">
-                            DELIVERY
+                        <span className="dashboard-label">
+                            CURRENT SPRINT
                         </span>
 
                         <h2>
@@ -373,44 +394,49 @@ export default function Dashboard() {
                         </h2>
                     </div>
 
-                    <strong>
-                        {sprintProgress}%
-                    </strong>
+                    <div className="sprint-percentage">
+                        {sprintPercentage}%
+                    </div>
 
                 </div>
 
 
-                <div className="delivery-bar">
+                <div className="sprint-progress">
                     <span
                         style={{
-                            width: `${sprintProgress}%`
+                            width: `${sprintPercentage}%`
                         }}
                     />
                 </div>
 
 
-                <div className="delivery-meta">
+                <div className="sprint-bottom">
 
-                    <span>
-                        <b>
-                            {sprintCompleted}
-                        </b>
-                        completed
-                    </span>
+                    <div className="sprint-statuses">
 
-                    <span>
-                        <b>
-                            {sprintActive}
-                        </b>
-                        active
-                    </span>
+                        <span>
+                            <strong>
+                                {completedSprintTasks}
+                            </strong>
+                            completed
+                        </span>
 
-                    <span>
-                        <b>
-                            {sprintWaiting}
-                        </b>
-                        waiting
-                    </span>
+                        <span>
+                            <strong>
+                                {activeSprintTasks}
+                            </strong>
+                            active
+                        </span>
+
+                        <span>
+                            <strong>
+                                {waitingSprintTasks}
+                            </strong>
+                            waiting
+                        </span>
+
+                    </div>
+
 
                     <button
                         type="button"
@@ -427,7 +453,8 @@ export default function Dashboard() {
                             }
                         }}
                     >
-                        Open sprint →
+                        Open board
+                        <span>→</span>
                     </button>
 
                 </div>
@@ -436,64 +463,46 @@ export default function Dashboard() {
 
 
             {/* =================================================
-               MAIN CONTENT
+               WORK + PROJECTS
                ================================================= */}
 
-            <section className="dashboard-main">
+            <section className="dashboard-columns">
 
                 {/* =================================================
-                   MY WORK
+                   CURRENT WORK
                    ================================================= */}
 
-                <div className="my-work">
+                <div className="current-work">
 
-                    <div className="content-heading">
+                    <div className="dashboard-section-heading">
 
                         <div>
-                            <span className="section-label">
-                                MY WORK
+                            <span className="dashboard-label">
+                                CURRENT WORK
                             </span>
 
                             <h2>
-                                Focus
+                                {openTasks.length
+                                    ? "Needs attention"
+                                    : "You're all caught up"}
                             </h2>
                         </div>
 
-                        <span className="content-count">
-                            {focusTasks.length} open
+                        <span className="section-small">
+                            {openTasks.length} open
                         </span>
 
                     </div>
 
 
-                    <div className="task-list">
+                    {openTasks.length > 0 ? (
 
-                        {focusTasks.length === 0 ? (
+                        <div className="work-items">
 
-                            <div className="empty-work">
-                                <span>✓</span>
-
-                                <div>
-                                    <strong>
-                                        Everything is clear
-                                    </strong>
-
-                                    <p>
-                                        No unfinished tasks
-                                        right now.
-                                    </p>
-                                </div>
-                            </div>
-
-                        ) : (
-
-                            focusTasks.map(
+                            {openTasks.map(
                                 (task, index) => {
 
-                                    const status =
-                                        readableStatus(task);
-
-                                    const project =
+                                    const projectName =
                                         task?.project?.name ||
                                         task?.project?.projectName ||
                                         task?.projectName ||
@@ -502,7 +511,7 @@ export default function Dashboard() {
                                     return (
                                         <button
                                             type="button"
-                                            className="task-row"
+                                            className="work-item"
                                             key={
                                                 task?.id ??
                                                 index
@@ -518,21 +527,15 @@ export default function Dashboard() {
                                             }}
                                         >
 
-                                            <span
-                                                className={`task-status ${status
-                                                    .toLowerCase()
-                                                    .replace(
-                                                        /\s+/g,
-                                                        "-"
-                                                    )}`}
-                                            >
-                                                {isDone(task)
-                                                    ? "✓"
+                                            <span className="work-marker">
+                                                {isInProgress(
+                                                    task
+                                                )
+                                                    ? "•"
                                                     : ""}
                                             </span>
 
-
-                                            <span className="task-information">
+                                            <span className="work-copy">
 
                                                 <strong>
                                                     {task?.title ||
@@ -541,63 +544,93 @@ export default function Dashboard() {
                                                 </strong>
 
                                                 <small>
-                                                    {project}
+                                                    {projectName}
                                                 </small>
 
                                             </span>
 
-
-                                            <span className="task-state">
-                                                {status}
+                                            <span
+                                                className={`work-status ${
+                                                    isInProgress(
+                                                        task
+                                                    )
+                                                        ? "progress"
+                                                        : "waiting"
+                                                }`}
+                                            >
+                                                {readableStatus(
+                                                    task
+                                                )}
                                             </span>
 
-                                            <span className="task-arrow">
+                                            <span className="work-arrow">
                                                 →
                                             </span>
 
                                         </button>
                                     );
                                 }
-                            )
+                            )}
 
-                        )}
+                        </div>
 
-                    </div>
+                    ) : (
+
+                        <div className="all-clear">
+
+                            <div className="clear-symbol">
+                                ✓
+                            </div>
+
+                            <div>
+                                <strong>
+                                    Everything is clear
+                                </strong>
+
+                                <p>
+                                    There are no unfinished
+                                    tasks requiring attention.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    )}
 
                 </div>
 
 
                 {/* =================================================
-                   WORKSPACE
+                   PROJECTS
                    ================================================= */}
 
-                <aside className="workspace-overview">
+                <div className="dashboard-projects">
 
-                    <div className="content-heading">
+                    <div className="dashboard-section-heading">
 
                         <div>
-                            <span className="section-label">
-                                WORKSPACE
+                            <span className="dashboard-label">
+                                PROJECTS
                             </span>
 
                             <h2>
-                                Projects
+                                Workspace
                             </h2>
                         </div>
 
-                        <span className="content-count">
+                        <span className="section-small">
                             {projects.length}
                         </span>
 
                     </div>
 
 
-                    <div className="workspace-projects">
+                    <div className="project-list">
 
                         {projects.length === 0 ? (
 
-                            <div className="empty-projects">
-                                No projects yet.
+                            <div className="no-projects">
+                                No projects available.
                             </div>
 
                         ) : (
@@ -610,20 +643,20 @@ export default function Dashboard() {
                                         index
                                     ) => {
 
-                                        const progress =
-                                            projectProgress(
+                                        const projectTasks =
+                                            getProjectTasks(
                                                 project?.id
                                             );
 
-                                        const count =
-                                            projectTasks(
+                                        const progress =
+                                            getProjectProgress(
                                                 project?.id
-                                            ).length;
+                                            );
 
                                         return (
                                             <button
                                                 type="button"
-                                                className="workspace-project"
+                                                className="dashboard-project"
                                                 key={
                                                     project?.id ??
                                                     index
@@ -639,7 +672,7 @@ export default function Dashboard() {
                                                 }}
                                             >
 
-                                                <span className="project-number">
+                                                <span className="project-index">
                                                     {String(
                                                         index + 1
                                                     ).padStart(
@@ -648,8 +681,7 @@ export default function Dashboard() {
                                                     )}
                                                 </span>
 
-
-                                                <span className="project-details">
+                                                <span className="project-content">
 
                                                     <strong>
                                                         {project?.name ||
@@ -658,14 +690,16 @@ export default function Dashboard() {
                                                     </strong>
 
                                                     <small>
-                                                        {count}{" "}
-                                                        {count ===
+                                                        {
+                                                            projectTasks.length
+                                                        }{" "}
+                                                        {projectTasks.length ===
                                                         1
                                                             ? "task"
                                                             : "tasks"}
                                                     </small>
 
-                                                    <span className="mini-progress">
+                                                    <span className="project-line">
                                                         <i
                                                             style={{
                                                                 width: `${progress}%`
@@ -675,8 +709,7 @@ export default function Dashboard() {
 
                                                 </span>
 
-
-                                                <span className="project-percent">
+                                                <span className="project-progress">
                                                     {progress}%
                                                 </span>
 
@@ -692,7 +725,7 @@ export default function Dashboard() {
 
                     <button
                         type="button"
-                        className="view-projects"
+                        className="view-all-projects"
                         onClick={() =>
                             navigate("/projects")
                         }
@@ -701,72 +734,88 @@ export default function Dashboard() {
                         <span>→</span>
                     </button>
 
-                </aside>
+                </div>
 
             </section>
 
 
             {/* =================================================
-               WORKSPACE ACTIVITY LINE
+               RECENT COMPLETIONS
                ================================================= */}
 
-            <section className="workspace-summary">
+            {recentCompletedTasks.length > 0 && (
+                <section className="recent-work">
 
-                <div className="summary-heading">
-                    <span className="section-label">
-                        WORKSPACE PULSE
-                    </span>
+                    <div className="recent-heading">
 
-                    <span>
-                        Live from your workspace
-                    </span>
-                </div>
-
-                <div className="summary-values">
-
-                    <div>
-                        <strong>
-                            {projects.length}
-                        </strong>
+                        <span className="dashboard-label">
+                            RECENT WORK
+                        </span>
 
                         <span>
-                            Projects
+                            Latest completed tasks
                         </span>
+
                     </div>
 
-                    <div>
-                        <strong>
-                            {tasks.length}
-                        </strong>
 
-                        <span>
-                            Total tasks
-                        </span>
+                    <div className="recent-list">
+
+                        {recentCompletedTasks.map(
+                            (task, index) => {
+
+                                const projectName =
+                                    task?.project?.name ||
+                                    task?.project?.projectName ||
+                                    task?.projectName ||
+                                    "Workspace";
+
+                                return (
+                                    <button
+                                        type="button"
+                                        className="recent-item"
+                                        key={
+                                            task?.id ??
+                                            index
+                                        }
+                                        onClick={() => {
+                                            if (
+                                                task?.id
+                                            ) {
+                                                navigate(
+                                                    `/task/${task.id}`
+                                                );
+                                            }
+                                        }}
+                                    >
+
+                                        <span className="recent-check">
+                                            ✓
+                                        </span>
+
+                                        <span className="recent-task">
+                                            {task?.title ||
+                                                task?.name ||
+                                                "Completed task"}
+                                        </span>
+
+                                        <span className="recent-project">
+                                            {projectName}
+                                        </span>
+
+                                        <span className="recent-arrow">
+                                            →
+                                        </span>
+
+                                    </button>
+                                );
+                            }
+                        )}
+
                     </div>
 
-                    <div>
-                        <strong>
-                            {tasks.filter(isDone).length}
-                        </strong>
-
-                        <span>
-                            Completed
-                        </span>
-                    </div>
-
-                    <div>
-                        <strong>
-                            {tasks.filter(isProgress).length}
-                        </strong>
-
-                        <span>
-                            In progress
-                        </span>
-                    </div>
-
-                </div>
-
-            </section>
+                </section>
+            )}
 
         </div>
     );
