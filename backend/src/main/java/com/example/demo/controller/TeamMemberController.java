@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
 
+import com.example.demo.dto.TeamMemberResponse;
 import com.example.demo.model.TeamMember;
 import com.example.demo.service.TeamMemberService;
 
@@ -19,7 +20,7 @@ public class TeamMemberController {
     }
 
     @GetMapping("/team/{teamId}")
-    public List<TeamMember> getMembersByTeam(
+    public List<TeamMemberResponse> getMembersByTeam(
             @PathVariable Long teamId) {
 
         return service.getMembersByTeam(teamId);
