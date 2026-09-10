@@ -1,15 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-    UserOutlined,
-    ProjectOutlined,
-    TeamOutlined,
-    CheckSquareOutlined,
-    SafetyOutlined,
     ArrowRightOutlined,
+    CheckCircleOutlined,
+    ClockCircleOutlined,
+    ExclamationCircleOutlined,
+    ProjectOutlined,
     ReloadOutlined,
-    WarningOutlined,
-    DatabaseOutlined,
-    ThunderboltOutlined
+    RocketOutlined,
+    TeamOutlined
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -26,22 +24,24 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const storedUser = useMemo(() => {
+    const currentUser = useMemo(() => {
         try {
-            return JSON.parse(localStorage.getItem("user") || "null");
+            return JSON.parse(
+                localStorage.getItem("user") || "null"
+            );
         } catch {
             return null;
         }
     }, []);
 
-    const role = String(storedUser?.role || "")
+    const role = String(currentUser?.role || "")
         .replace("ROLE_", "")
         .toUpperCase();
 
     const displayName =
-        storedUser?.fullName ||
-        storedUser?.username ||
-        "Administrator";
+        currentUser?.fullName ||
+        currentUser?.username ||
+        "Manager";
 
     const loadDashboard = async () => {
         setLoading(true);
@@ -83,13 +83,15 @@ export default function Dashboard() {
                     ? tasksResponse.data
                     : []
             );
+
         } catch (err) {
-            console.error("Dashboard loading error:", err);
+            console.error(err);
 
             setError(
                 err.response?.data?.message ||
-                "Unable to load workspace information."
+                "Unable to load project command data."
             );
+
         } finally {
             setLoading(false);
         }
@@ -100,34 +102,102 @@ export default function Dashboard() {
     }, []);
 
     /*
-     * ---------------------------------------------------------
-     * REAL SYSTEM METRICS
-     * ---------------------------------------------------------
+     * =========================================================
+     * ROLE NORMALIZER
+     * =========================================================
      */
 
-    const adminCount = users.filter(
-        user =>
-            String(user.role || "")
-                .replace("ROLE_", "")
-                .toUpperCase() === "ADMIN"
-    ).length;
+    const normalizeStatus = (status) =>
+        String(status || "")
+            .trim()
+            .toUpperCase()
+            .replace(/\s+/g, "_");
 
-    const managerCount = users.filter(
-        user =>
-            String(user.role || "")
-                .replace("ROLE_", "")
-                .toUpperCase() === "MANAGER"
-    ).length;
+    /*
+     * =========================================================
+     * MANAGER METRICS
+     * =========================================================
+     */
 
-    const memberCount = users.filter(
-        user =>
-            String(user.role || "")
-                .replace("ROLE_", "")
-                .toUpperCase() === "MEMBER"
-    ).length;
+    const todoTasks = tasks.filter(
+        task => normalizeStatus(task.status) === "TODO"
+    );
 
-    const completedTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
+    const progressTasks = tasks.filter(
+        task =>
+            normalizeStatus(task.status) ===
+            "IN_PROGRESS"
+    );
+
+    const reviewTasks = tasks.filter(
+        task =>
+            normalizeStatus(task.status) === "REVIEW"
+    );
+
+    const doneTasks = tasks.filter(task => {
+        const status = normalizeStatus(task.status);
+
+        return (
+            status === "DONE" ||
+            status === "COMPLETED"
+        );
+    });
+
+    const highPriorityTasks = tasks.filter(task => {
+        const priority = String(
+            task.priority || ""
+        ).toUpperCase();
+
+        return (
+            priority === "HIGH" ||
+            priority === "URGENT"
+        );
+    });
+
+    /*
+     * =========================================================
+     * ACTIVE SPRINT
+     * =========================================================
+     */
+
+    const activeSprint = useMemo(() => {
+        if (!sprints.length) {
+            return null;
+        }
+
+        return (
+            sprints.find(sprint => {
+                const status =
+                    normalizeStatus(sprint.status);
+
+                return (
+                    status === "ACTIVE" ||
+                    status === "IN_PROGRESS" ||
+                    status === "INPROGRESS"
+                );
+            }) || sprints[0]
+        );
+    }, [sprints]);
+
+    const sprintTasks = useMemo(() => {
+        if (!activeSprint) {
+            return [];
+        }
+
+        return tasks.filter(task => {
+            const sprintId =
+                task.sprint?.id ??
+                task.sprintId;
+
+            return (
+                String(sprintId) ===
+                String(activeSprint.id)
+            );
+        });
+    }, [tasks, activeSprint]);
+
+    const sprintCompleted = sprintTasks.filter(task => {
+        const status = normalizeStatus(task.status);
 
         return (
             status === "DONE" ||
@@ -135,60 +205,37 @@ export default function Dashboard() {
         );
     }).length;
 
-    const activeTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
-
-        return (
-            status === "IN_PROGRESS" ||
-            status === "IN PROGRESS" ||
-            status === "REVIEW"
-        );
-    }).length;
-
-    const pendingTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
-
-        return (
-            status === "TODO" ||
-            status === "PENDING" ||
-            status === "OPEN"
-        );
-    }).length;
-
-    const completionRate =
-        tasks.length > 0
-            ? Math.round((completedTasks / tasks.length) * 100)
-            : 0;
-
-    const roleTotal =
-        adminCount +
-        managerCount +
-        memberCount;
-
-    const rolePercentage = (count) =>
-        roleTotal > 0
-            ? Math.round((count / roleTotal) * 100)
+    const sprintProgress =
+        sprintTasks.length > 0
+            ? Math.round(
+                (sprintCompleted /
+                    sprintTasks.length) *
+                100
+            )
             : 0;
 
     /*
-     * ---------------------------------------------------------
-     * PROJECT HEALTH
-     * ---------------------------------------------------------
+     * =========================================================
+     * PROJECT PROGRESS
+     * =========================================================
      */
 
-    const projectHealth = projects.map(project => {
-        const projectId = project.id;
+    const projectData = projects.map(project => {
 
         const projectTasks = tasks.filter(task => {
-            const taskProjectId =
+
+            const projectId =
                 task.project?.id ??
                 task.projectId;
 
-            return String(taskProjectId) === String(projectId);
+            return (
+                String(projectId) ===
+                String(project.id)
+            );
         });
 
-        const done = projectTasks.filter(task => {
-            const status = String(task.status || "").toUpperCase();
+        const completed = projectTasks.filter(task => {
+            const status = normalizeStatus(task.status);
 
             return (
                 status === "DONE" ||
@@ -199,53 +246,77 @@ export default function Dashboard() {
         const progress =
             projectTasks.length > 0
                 ? Math.round(
-                    (done / projectTasks.length) * 100
+                    (completed /
+                        projectTasks.length) *
+                    100
                 )
                 : 0;
 
         return {
             ...project,
             taskCount: projectTasks.length,
+            completed,
             progress
         };
     });
 
-    const healthyProjects = projectHealth.filter(
-        project => project.progress >= 70
-    ).length;
-
-    const attentionProjects = projectHealth.filter(
-        project =>
+    const attentionProjects = projectData
+        .filter(project =>
             project.taskCount > 0 &&
             project.progress < 40
-    ).length;
+        )
+        .slice(0, 4);
 
     /*
-     * ---------------------------------------------------------
-     * RECENT USERS
-     * ---------------------------------------------------------
+     * =========================================================
+     * TEAM
+     * =========================================================
      */
 
-    const recentUsers = [...users]
-        .reverse()
+    const managers = users.filter(user => {
+        return (
+            String(user.role || "")
+                .replace("ROLE_", "")
+                .toUpperCase() === "MEMBER"
+        );
+    });
+
+    /*
+     * =========================================================
+     * DATE HELPERS
+     * =========================================================
+     */
+
+    const getTaskDate = task => {
+        return (
+            task.dueDate ||
+            task.deadline ||
+            task.endDate ||
+            null
+        );
+    };
+
+    const upcomingTasks = tasks
+        .filter(task => getTaskDate(task))
+        .sort(
+            (a, b) =>
+                new Date(getTaskDate(a)) -
+                new Date(getTaskDate(b))
+        )
         .slice(0, 5);
 
     /*
-     * ---------------------------------------------------------
-     * ROLE-BASED REDIRECTION
-     *
-     * For now Admin receives the new Control Center.
-     * Manager and Member will get their own completely
-     * different dashboards in the next steps.
-     * ---------------------------------------------------------
+     * =========================================================
+     * ONLY MANAGER DASHBOARD FOR THIS STEP
+     * =========================================================
      */
 
-    if (role !== "ADMIN") {
+    if (role !== "MANAGER") {
         return (
             <div className="dashboard-page">
                 <div className="dashboard-simple-state">
                     <div className="dashboard-simple-icon">
-                        <SafetyOutlined />
+                        <RocketOutlined />
                     </div>
 
                     <h2>
@@ -253,49 +324,56 @@ export default function Dashboard() {
                     </h2>
 
                     <p>
-                        Your role-specific workspace is being prepared.
+                        Your role-specific workspace is
+                        being prepared.
                     </p>
                 </div>
             </div>
         );
     }
 
+    /*
+     * =========================================================
+     * MANAGER COMMAND DASHBOARD
+     * =========================================================
+     */
+
     return (
-        <div className="dashboard-page admin-control-page">
+        <div className="dashboard-page manager-command-page">
 
             {/* =================================================
-                HEADER
+                TOP BAR
             ================================================= */}
 
-            <section className="admin-control-header">
+            <section className="manager-command-header">
 
                 <div>
-                    <div className="admin-eyebrow">
-                        <span className="admin-eyebrow-dot" />
-                        ADMINISTRATOR ACCESS
+                    <div className="manager-kicker">
+                        <RocketOutlined />
+                        PROJECT COMMAND
                     </div>
 
                     <h1>
-                        Control Center
+                        Good morning, {displayName}.
                     </h1>
 
                     <p>
-                        Welcome back, {displayName}. Here's the
-                        current state of your TaskTide workspace.
+                        Keep delivery moving. Here's what
+                        needs your attention.
                     </p>
                 </div>
 
                 <button
                     type="button"
-                    className="admin-refresh-button"
+                    className="manager-refresh"
                     onClick={loadDashboard}
                     disabled={loading}
                 >
-                    <ReloadOutlined
-                        spin={loading}
-                    />
+                    <ReloadOutlined spin={loading} />
 
-                    {loading ? "Refreshing" : "Refresh"}
+                    {loading
+                        ? "Refreshing"
+                        : "Refresh"}
                 </button>
 
             </section>
@@ -306,8 +384,8 @@ export default function Dashboard() {
             ================================================= */}
 
             {error && (
-                <div className="admin-error-banner">
-                    <WarningOutlined />
+                <div className="manager-error">
+                    <ExclamationCircleOutlined />
 
                     <span>{error}</span>
 
@@ -315,426 +393,255 @@ export default function Dashboard() {
                         type="button"
                         onClick={loadDashboard}
                     >
-                        Try again
+                        Retry
                     </button>
                 </div>
             )}
 
 
             {/* =================================================
-                SYSTEM PULSE
+                SPRINT COMMAND
             ================================================= */}
 
-            <section className="admin-pulse-grid">
+            <section className="manager-sprint-command">
 
-                <div className="admin-pulse-main">
+                <div className="sprint-command-left">
 
-                    <div className="pulse-heading">
-                        <span>
-                            <ThunderboltOutlined />
-                        </span>
-
-                        <div>
-                            <small>
-                                WORKSPACE PULSE
-                            </small>
-
-                            <h2>
-                                System overview
-                            </h2>
-                        </div>
+                    <div className="sprint-label">
+                        CURRENT SPRINT
                     </div>
 
-                    <div className="pulse-metrics">
-
-                        <div className="pulse-metric">
-                            <span className="pulse-icon">
-                                <UserOutlined />
-                            </span>
-
-                            <div>
-                                <strong>
-                                    {loading ? "—" : users.length}
-                                </strong>
-
-                                <small>
-                                    Users
-                                </small>
-                            </div>
-                        </div>
-
-                        <div className="pulse-metric">
-                            <span className="pulse-icon">
-                                <ProjectOutlined />
-                            </span>
-
-                            <div>
-                                <strong>
-                                    {loading ? "—" : projects.length}
-                                </strong>
-
-                                <small>
-                                    Projects
-                                </small>
-                            </div>
-                        </div>
-
-                        <div className="pulse-metric">
-                            <span className="pulse-icon">
-                                <CheckSquareOutlined />
-                            </span>
-
-                            <div>
-                                <strong>
-                                    {loading ? "—" : tasks.length}
-                                </strong>
-
-                                <small>
-                                    Tasks
-                                </small>
-                            </div>
-                        </div>
-
-                        <div className="pulse-metric">
-                            <span className="pulse-icon">
-                                <TeamOutlined />
-                            </span>
-
-                            <div>
-                                <strong>
-                                    {loading ? "—" : sprints.length}
-                                </strong>
-
-                                <small>
-                                    Sprints
-                                </small>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                {/* SYSTEM HEALTH */}
-
-                <div className="admin-health-panel">
-
-                    <div className="health-title">
-                        <DatabaseOutlined />
-
-                        <span>
-                            SYSTEM HEALTH
-                        </span>
-                    </div>
-
-                    <div className="health-status">
-                        <span className="health-indicator" />
-
-                        <strong>
-                            Operational
-                        </strong>
-                    </div>
+                    <h2>
+                        {activeSprint?.name ||
+                            activeSprint?.title ||
+                            "No active sprint"}
+                    </h2>
 
                     <p>
-                        Workspace services are responding
-                        normally.
+                        {activeSprint?.goal ||
+                            activeSprint?.description ||
+                            "Your sprint focus will appear here."}
                     </p>
 
-                    <div className="health-line">
-                        <span />
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            {/* =================================================
-                MAIN GRID
-            ================================================= */}
-
-            <section className="admin-main-grid">
-
-                {/* =================================================
-                    ACCESS MATRIX
-                ================================================= */}
-
-                <div className="admin-panel access-panel">
-
-                    <div className="admin-panel-heading">
-
-                        <div>
-                            <small>
-                                ACCESS STRUCTURE
-                            </small>
-
-                            <h2>
-                                Role distribution
-                            </h2>
-                        </div>
-
-                        <TeamOutlined />
-                    </div>
-
-                    <div className="role-distribution">
-
-                        <div className="role-row">
-
-                            <div className="role-row-label">
-                                <span className="role-marker admin-marker" />
-
-                                <span>
-                                    Administrators
-                                </span>
-
-                                <strong>
-                                    {adminCount}
-                                </strong>
-                            </div>
-
-                            <div className="role-bar">
-                                <span
-                                    style={{
-                                        width: `${rolePercentage(
-                                            adminCount
-                                        )}%`
-                                    }}
-                                />
-                            </div>
-
-                            <small>
-                                {rolePercentage(adminCount)}%
-                            </small>
-
-                        </div>
-
-
-                        <div className="role-row">
-
-                            <div className="role-row-label">
-                                <span className="role-marker manager-marker" />
-
-                                <span>
-                                    Managers
-                                </span>
-
-                                <strong>
-                                    {managerCount}
-                                </strong>
-                            </div>
-
-                            <div className="role-bar">
-                                <span
-                                    style={{
-                                        width: `${rolePercentage(
-                                            managerCount
-                                        )}%`
-                                    }}
-                                />
-                            </div>
-
-                            <small>
-                                {rolePercentage(managerCount)}%
-                            </small>
-
-                        </div>
-
-
-                        <div className="role-row">
-
-                            <div className="role-row-label">
-                                <span className="role-marker member-marker" />
-
-                                <span>
-                                    Members
-                                </span>
-
-                                <strong>
-                                    {memberCount}
-                                </strong>
-                            </div>
-
-                            <div className="role-bar">
-                                <span
-                                    style={{
-                                        width: `${rolePercentage(
-                                            memberCount
-                                        )}%`
-                                    }}
-                                />
-                            </div>
-
-                            <small>
-                                {rolePercentage(memberCount)}%
-                            </small>
-
-                        </div>
-
-                    </div>
-
                     <button
                         type="button"
-                        className="panel-link"
-                        onClick={() => navigate("/teams")}
+                        onClick={() =>
+                            activeSprint?.id &&
+                            navigate(
+                                `/board/${activeSprint.id}`
+                            )
+                        }
+                        disabled={!activeSprint?.id}
                     >
-                        Manage access
-
+                        Open sprint board
                         <ArrowRightOutlined />
                     </button>
 
                 </div>
 
 
-                {/* =================================================
-                    DELIVERY HEALTH
-                ================================================= */}
+                <div className="sprint-command-progress">
 
-                <div className="admin-panel delivery-panel">
+                    <div className="sprint-progress-ring">
 
-                    <div className="admin-panel-heading">
+                        <span>
+                            {loading
+                                ? "—"
+                                : `${sprintProgress}%`}
+                        </span>
 
-                        <div>
-                            <small>
-                                DELIVERY OVERVIEW
-                            </small>
-
-                            <h2>
-                                Workspace health
-                            </h2>
-                        </div>
-
-                        <ProjectOutlined />
-
-                    </div>
-
-
-                    <div className="delivery-score">
-
-                        <div className="score-circle">
-
-                            <span>
-                                {completionRate}%
-                            </span>
-
-                            <small>
-                                completion
-                            </small>
-
-                        </div>
-
-                        <div className="delivery-copy">
-
-                            <strong>
-                                {completedTasks} completed
-                            </strong>
-
-                            <p>
-                                {activeTasks} active tasks and{" "}
-                                {pendingTasks} waiting to begin.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div className="delivery-breakdown">
-
-                        <div>
-                            <span>
-                                Healthy projects
-                            </span>
-
-                            <strong>
-                                {healthyProjects}
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>
-                                Need attention
-                            </span>
-
-                            <strong>
-                                {attentionProjects}
-                            </strong>
-                        </div>
-
-                    </div>
-
-                    <button
-                        type="button"
-                        className="panel-link"
-                        onClick={() => navigate("/projects")}
-                    >
-                        View projects
-
-                        <ArrowRightOutlined />
-                    </button>
-
-                </div>
-
-            </section>
-
-
-            {/* =================================================
-                PROJECT LANDSCAPE
-            ================================================= */}
-
-            <section className="admin-project-section">
-
-                <div className="admin-section-heading">
-
-                    <div>
                         <small>
-                            WORKSPACE LANDSCAPE
+                            delivered
                         </small>
 
-                        <h2>
-                            Project activity
-                        </h2>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => navigate("/projects")}
-                    >
-                        All projects
-                        <ArrowRightOutlined />
-                    </button>
+                    <div className="sprint-progress-details">
+
+                        <div>
+                            <span>
+                                Completed
+                            </span>
+
+                            <strong>
+                                {sprintCompleted}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>
+                                Remaining
+                            </span>
+
+                            <strong>
+                                {Math.max(
+                                    sprintTasks.length -
+                                    sprintCompleted,
+                                    0
+                                )}
+                            </strong>
+                        </div>
+
+                    </div>
 
                 </div>
 
+            </section>
 
-                {projectHealth.length === 0 ? (
 
-                    <div className="admin-empty-state">
-                        <ProjectOutlined />
+            {/* =================================================
+                WORKFLOW STRIP
+            ================================================= */}
 
-                        <strong>
-                            No projects yet
-                        </strong>
+            <section className="manager-workflow">
 
-                        <p>
-                            Create a project to start
-                            monitoring workspace delivery.
-                        </p>
+                <div className="workflow-title">
+                    <small>
+                        WORKFLOW
+                    </small>
+
+                    <span>
+                        {tasks.length} total tasks
+                    </span>
+                </div>
+
+                <div className="workflow-track">
+
+                    <div className="workflow-stage">
+
+                        <span className="workflow-number">
+                            {todoTasks.length}
+                        </span>
+
+                        <div>
+                            <strong>
+                                TODO
+                            </strong>
+
+                            <small>
+                                Waiting
+                            </small>
+                        </div>
 
                     </div>
 
-                ) : (
+                    <div className="workflow-connector" />
 
-                    <div className="project-landscape">
+                    <div className="workflow-stage">
 
-                        {projectHealth
-                            .slice(0, 4)
-                            .map(project => (
+                        <span className="workflow-number">
+                            {progressTasks.length}
+                        </span>
+
+                        <div>
+                            <strong>
+                                IN PROGRESS
+                            </strong>
+
+                            <small>
+                                Active
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div className="workflow-connector" />
+
+                    <div className="workflow-stage">
+
+                        <span className="workflow-number">
+                            {reviewTasks.length}
+                        </span>
+
+                        <div>
+                            <strong>
+                                REVIEW
+                            </strong>
+
+                            <small>
+                                Awaiting review
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div className="workflow-connector" />
+
+                    <div className="workflow-stage completed-stage">
+
+                        <span className="workflow-number">
+                            {doneTasks.length}
+                        </span>
+
+                        <div>
+                            <strong>
+                                DONE
+                            </strong>
+
+                            <small>
+                                Delivered
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            {/* =================================================
+                COMMAND GRID
+            ================================================= */}
+
+            <section className="manager-command-grid">
+
+                {/* ---------------------------------------------
+                    ATTENTION
+                --------------------------------------------- */}
+
+                <div className="manager-card attention-card">
+
+                    <div className="manager-card-header">
+
+                        <div>
+                            <small>
+                                NEEDS ATTENTION
+                            </small>
+
+                            <h2>
+                                Projects at risk
+                            </h2>
+                        </div>
+
+                        <ExclamationCircleOutlined />
+
+                    </div>
+
+
+                    {attentionProjects.length === 0 ? (
+
+                        <div className="manager-empty">
+                            <CheckCircleOutlined />
+
+                            <strong>
+                                No projects at risk
+                            </strong>
+
+                            <span>
+                                Delivery is looking healthy.
+                            </span>
+                        </div>
+
+                    ) : (
+
+                        <div className="attention-list">
+
+                            {attentionProjects.map(project => (
 
                                 <button
                                     type="button"
                                     key={project.id}
-                                    className="project-landscape-item"
                                     onClick={() =>
                                         navigate(
                                             `/board/${project.id}`
@@ -742,148 +649,361 @@ export default function Dashboard() {
                                     }
                                 >
 
-                                    <div className="project-item-top">
-
-                                        <div className="project-item-symbol">
-                                            <ProjectOutlined />
-                                        </div>
-
-                                        <ArrowRightOutlined />
-
+                                    <div className="attention-icon">
+                                        <ProjectOutlined />
                                     </div>
 
-                                    <h3>
-                                        {project.name ||
-                                            project.title ||
-                                            `Project ${project.id}`}
-                                    </h3>
-
-                                    <p>
-                                        {project.taskCount} task
-                                        {project.taskCount === 1
-                                            ? ""
-                                            : "s"}
-                                    </p>
-
-                                    <div className="project-progress">
-
-                                        <span>
-                                            <i
-                                                style={{
-                                                    width: `${project.progress}%`
-                                                }}
-                                            />
-                                        </span>
+                                    <div className="attention-copy">
 
                                         <strong>
-                                            {project.progress}%
+                                            {project.name ||
+                                                project.title ||
+                                                `Project ${project.id}`}
                                         </strong>
 
+                                        <span>
+                                            {project.taskCount} tasks
+                                            {" · "}
+                                            {project.progress}% complete
+                                        </span>
+
                                     </div>
+
+                                    <ArrowRightOutlined />
 
                                 </button>
 
                             ))}
 
-                    </div>
+                        </div>
 
-                )}
-
-            </section>
-
-
-            {/* =================================================
-                RECENT ACCESS
-            ================================================= */}
-
-            <section className="admin-access-section">
-
-                <div className="admin-section-heading">
-
-                    <div>
-                        <small>
-                            PEOPLE
-                        </small>
-
-                        <h2>
-                            Workspace access
-                        </h2>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => navigate("/teams")}
-                    >
-                        Manage users
-                        <ArrowRightOutlined />
-                    </button>
+                    )}
 
                 </div>
 
 
-                <div className="access-list">
+                {/* ---------------------------------------------
+                    TEAM
+                --------------------------------------------- */}
 
-                    {recentUsers.length === 0 ? (
+                <div className="manager-card team-card">
 
-                        <div className="admin-empty-state compact">
-                            <UserOutlined />
+                    <div className="manager-card-header">
 
-                            <span>
-                                No users found.
-                            </span>
+                        <div>
+                            <small>
+                                TEAM CAPACITY
+                            </small>
+
+                            <h2>
+                                Delivery team
+                            </h2>
                         </div>
 
-                    ) : (
+                        <TeamOutlined />
 
-                        recentUsers.map(user => {
+                    </div>
 
-                            const userRole =
-                                String(user.role || "")
-                                    .replace("ROLE_", "")
-                                    .toUpperCase();
+                    <div className="team-summary">
 
-                            return (
+                        <strong>
+                            {managers.length}
+                        </strong>
+
+                        <span>
+                            active members
+                        </span>
+
+                    </div>
+
+                    <div className="team-people">
+
+                        {managers
+                            .slice(0, 5)
+                            .map(user => (
+
                                 <div
-                                    className="access-user"
+                                    className="team-person"
                                     key={user.id}
                                 >
 
-                                    <div className="access-avatar">
+                                    <div className="team-avatar">
                                         {(
                                             user.fullName ||
                                             user.username ||
-                                            "U"
+                                            "M"
                                         )
                                             .charAt(0)
                                             .toUpperCase()}
                                     </div>
 
-                                    <div className="access-user-info">
-
+                                    <div>
                                         <strong>
                                             {user.fullName ||
-                                                user.username ||
-                                                "Unnamed user"}
+                                                user.username}
                                         </strong>
 
                                         <span>
-                                            {user.email ||
-                                                "No email available"}
+                                            Member
                                         </span>
-
                                     </div>
 
-                                    <span
-                                        className={`access-role role-${userRole.toLowerCase()}`}
-                                    >
-                                        {userRole || "MEMBER"}
-                                    </span>
-
                                 </div>
-                            );
-                        })
+
+                            ))}
+
+                        {managers.length === 0 && (
+                            <div className="manager-empty small">
+                                No members available.
+                            </div>
+                        )}
+
+                    </div>
+
+                    <button
+                        type="button"
+                        className="manager-card-link"
+                        onClick={() => navigate("/projects")}
+                    >
+                        View workspace
+                        <ArrowRightOutlined />
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            {/* =================================================
+                LOWER COMMAND AREA
+            ================================================= */}
+
+            <section className="manager-lower-grid">
+
+                {/* PRIORITY QUEUE */}
+
+                <div className="manager-card priority-card">
+
+                    <div className="manager-card-header">
+
+                        <div>
+                            <small>
+                                PRIORITY QUEUE
+                            </small>
+
+                            <h2>
+                                High-impact work
+                            </h2>
+                        </div>
+
+                        <ExclamationCircleOutlined />
+
+                    </div>
+
+                    {highPriorityTasks.length === 0 ? (
+
+                        <div className="manager-empty">
+                            <CheckCircleOutlined />
+
+                            <strong>
+                                No high-priority tasks
+                            </strong>
+
+                            <span>
+                                Nothing urgent right now.
+                            </span>
+                        </div>
+
+                    ) : (
+
+                        <div className="priority-list">
+
+                            {highPriorityTasks
+                                .slice(0, 5)
+                                .map(task => (
+
+                                    <button
+                                        type="button"
+                                        key={task.id}
+                                        onClick={() =>
+                                            navigate(
+                                                `/task/${task.id}`
+                                            )
+                                        }
+                                    >
+
+                                        <span className="priority-mark" />
+
+                                        <div>
+                                            <strong>
+                                                {task.title ||
+                                                    task.name ||
+                                                    `Task ${task.id}`}
+                                            </strong>
+
+                                            <small>
+                                                {normalizeStatus(
+                                                    task.status
+                                                )
+                                                    .replace(
+                                                        "_",
+                                                        " "
+                                                    )}
+                                            </small>
+                                        </div>
+
+                                        <ArrowRightOutlined />
+
+                                    </button>
+
+                                ))}
+
+                        </div>
 
                     )}
+
+                </div>
+
+
+                {/* UPCOMING */}
+
+                <div className="manager-card upcoming-card">
+
+                    <div className="manager-card-header">
+
+                        <div>
+                            <small>
+                                UPCOMING
+                            </small>
+
+                            <h2>
+                                Next deadlines
+                            </h2>
+                        </div>
+
+                        <ClockCircleOutlined />
+
+                    </div>
+
+                    {upcomingTasks.length === 0 ? (
+
+                        <div className="manager-empty">
+                            <ClockCircleOutlined />
+
+                            <strong>
+                                No deadlines available
+                            </strong>
+
+                            <span>
+                                Upcoming task dates will appear here.
+                            </span>
+                        </div>
+
+                    ) : (
+
+                        <div className="upcoming-list">
+
+                            {upcomingTasks.map(task => {
+
+                                const date =
+                                    getTaskDate(task);
+
+                                return (
+                                    <button
+                                        type="button"
+                                        key={task.id}
+                                        onClick={() =>
+                                            navigate(
+                                                `/task/${task.id}`
+                                            )
+                                        }
+                                    >
+
+                                        <div className="date-box">
+
+                                            <strong>
+                                                {new Date(
+                                                    date
+                                                ).getDate()}
+                                            </strong>
+
+                                            <small>
+                                                {new Date(
+                                                    date
+                                                )
+                                                    .toLocaleString(
+                                                        "en-US",
+                                                        {
+                                                            month: "short"
+                                                        }
+                                                    )
+                                                    .toUpperCase()}
+                                            </small>
+
+                                        </div>
+
+                                        <div>
+                                            <strong>
+                                                {task.title ||
+                                                    task.name ||
+                                                    `Task ${task.id}`}
+                                            </strong>
+
+                                            <span>
+                                                Due date
+                                            </span>
+                                        </div>
+
+                                    </button>
+                                );
+                            })}
+
+                        </div>
+
+                    )}
+
+                </div>
+
+            </section>
+
+
+            {/* =================================================
+                MANAGER ACTION BAR
+            ================================================= */}
+
+            <section className="manager-action-bar">
+
+                <div>
+                    <small>
+                        PROJECT OPERATIONS
+                    </small>
+
+                    <strong>
+                        Ready to move the next item?
+                    </strong>
+                </div>
+
+                <div className="manager-actions">
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            navigate("/projects")
+                        }
+                    >
+                        <ProjectOutlined />
+                        Projects
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            navigate("/reports")
+                        }
+                    >
+                        <CheckCircleOutlined />
+                        Reports
+                    </button>
 
                 </div>
 
