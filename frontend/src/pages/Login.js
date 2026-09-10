@@ -24,8 +24,8 @@ export default function Login() {
     const [rememberMe, setRememberMe] = useState(false);
     const [loading, setLoading] = useState(false);
 
-    const handleLogin = async (event) => {
-        event.preventDefault();
+    const handleLogin = async (e) => {
+        e.preventDefault();
 
         if (!email.trim() || !password.trim()) {
             alert("Please enter your email and password.");
@@ -37,7 +37,7 @@ export default function Login() {
 
             const response = await api.post("/auth/login", {
                 email: email.trim(),
-                password
+                password: password
             });
 
             const token = response.data?.token;
@@ -73,7 +73,7 @@ export default function Login() {
             navigate("/dashboard");
 
         } catch (error) {
-            console.error("Login error:", error);
+            console.error(error);
 
             alert(
                 error?.response?.data?.message ||
@@ -88,7 +88,7 @@ export default function Login() {
     return (
         <div className="tasktide-auth-page">
 
-            {/* BACKGROUND IMAGE */}
+            {/* BACKGROUND DESIGN */}
             <div
                 className="tasktide-login-background"
                 style={{
@@ -97,11 +97,11 @@ export default function Login() {
                 }}
             />
 
-            {/* LOGIN PANEL */}
+            {/* REAL LOGIN PANEL */}
             <div className="tasktide-login-panel">
 
-                {/* COVER THE CREATE ACCOUNT ARTWORK */}
-                <div className="tasktide-create-cover" />
+                {/* Hide Create Account artwork from PNG */}
+                <div className="tasktide-create-cover"></div>
 
                 <form
                     className="tasktide-real-login"
@@ -109,7 +109,7 @@ export default function Login() {
                 >
 
                     {/* EMAIL */}
-                    <div className="tasktide-field email-field">
+                    <div className="tasktide-field tasktide-email">
 
                         <UserOutlined />
 
@@ -118,8 +118,8 @@ export default function Login() {
                             aria-label="Username or Email"
                             placeholder="Username or Email"
                             value={email}
-                            onChange={(event) =>
-                                setEmail(event.target.value)
+                            onChange={(e) =>
+                                setEmail(e.target.value)
                             }
                             autoComplete="username"
                         />
@@ -128,33 +128,37 @@ export default function Login() {
 
 
                     {/* PASSWORD */}
-                    <div className="tasktide-field password-field">
+                    <div className="tasktide-field tasktide-password">
 
                         <LockOutlined />
 
                         <input
-                            type={showPassword ? "text" : "password"}
+                            type={
+                                showPassword
+                                    ? "text"
+                                    : "password"
+                            }
                             aria-label="Password"
                             placeholder="Password"
                             value={password}
-                            onChange={(event) =>
-                                setPassword(event.target.value)
+                            onChange={(e) =>
+                                setPassword(e.target.value)
                             }
                             autoComplete="current-password"
                         />
 
                         <button
                             type="button"
-                            className="tasktide-password-toggle"
+                            className="tasktide-eye"
+                            onClick={() =>
+                                setShowPassword(
+                                    !showPassword
+                                )
+                            }
                             aria-label={
                                 showPassword
                                     ? "Hide password"
                                     : "Show password"
-                            }
-                            onClick={() =>
-                                setShowPassword(
-                                    (previous) => !previous
-                                )
                             }
                         >
                             {showPassword ? (
@@ -167,17 +171,17 @@ export default function Login() {
                     </div>
 
 
-                    {/* OPTIONS */}
+                    {/* REMEMBER + FORGOT */}
                     <div className="tasktide-options">
 
-                        <label className="tasktide-remember">
+                        <label>
 
                             <input
                                 type="checkbox"
                                 checked={rememberMe}
-                                onChange={(event) =>
+                                onChange={(e) =>
                                     setRememberMe(
-                                        event.target.checked
+                                        e.target.checked
                                     )
                                 }
                             />
@@ -189,7 +193,6 @@ export default function Login() {
 
                         <button
                             type="button"
-                            className="tasktide-forgot"
                             onClick={() =>
                                 alert(
                                     "Password reset is not available yet."
@@ -202,18 +205,16 @@ export default function Login() {
                     </div>
 
 
-                    {/* REAL LOGIN BUTTON */}
+                    {/* LOGIN */}
                     <button
                         type="submit"
                         className="tasktide-login-button"
                         disabled={loading}
                     >
 
-                        <span>
-                            {loading
-                                ? "Signing in..."
-                                : "Login"}
-                        </span>
+                        {loading
+                            ? "Signing in..."
+                            : "Login"}
 
                         {!loading && (
                             <ArrowRightOutlined />
@@ -222,8 +223,8 @@ export default function Login() {
                     </button>
 
 
-                    {/* REGISTER */}
-                    <div className="tasktide-register-line">
+                    {/* REGISTER ONLY */}
+                    <div className="tasktide-register">
 
                         <span>
                             Don't have an account?
