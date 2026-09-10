@@ -1,53 +1,70 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
     UserOutlined,
-    ProjectOutlined,
     TeamOutlined,
+    ProjectOutlined,
     CheckSquareOutlined,
-    SafetyOutlined,
-    ArrowRightOutlined,
+    PlusOutlined,
+    EditOutlined,
+    DeleteOutlined,
+    SearchOutlined,
     ReloadOutlined,
-    WarningOutlined,
-    DatabaseOutlined,
-    ThunderboltOutlined
+    SafetyOutlined
 } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
-import api from "../services/api";
-import "../styles/Dashboard.css";
+import {
+    Button,
+    Input,
+    Modal,
+    Select,
+    Form,
+    message,
+    Popconfirm,
+    Tag,
+    Empty
+} from "antd";
 
-export default function Dashboard() {
-    const navigate = useNavigate();
+import api from "../services/api";
+import "../styles/AdminDashboard.css";
+
+const normalizeRole = (role) =>
+    String(role || "")
+        .replace("ROLE_", "")
+        .toUpperCase();
+
+const getUserName = (user) =>
+    user?.fullName ||
+    user?.username ||
+    "Unnamed user";
+
+export default function AdminDashboardView() {
 
     const [users, setUsers] = useState([]);
     const [projects, setProjects] = useState([]);
     const [sprints, setSprints] = useState([]);
     const [tasks, setTasks] = useState([]);
 
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const storedUser = useMemo(() => {
-        try {
-            return JSON.parse(localStorage.getItem("user") || "null");
-        } catch {
-            return null;
-        }
-    }, []);
+    const [searchText, setSearchText] = useState("");
+    const [roleFilter, setRoleFilter] = useState("ALL");
 
-    const role = String(storedUser?.role || "")
-        .replace("ROLE_", "")
-        .toUpperCase();
+    const [modalOpen, setModalOpen] = useState(false);
+    const [editingUser, setEditingUser] = useState(null);
 
-    const displayName =
-        storedUser?.fullName ||
-        storedUser?.username ||
-        "Administrator";
+    const [form] = Form.useForm();
 
-    const loadDashboard = async () => {
+    /*
+     * ---------------------------------------------------------
+     * LOAD ADMINISTRATION DATA
+     * ---------------------------------------------------------
+     */
+
+    const loadAdministration = async () => {
+
         setLoading(true);
-        setError("");
 
         try {
+
             const [
                 usersResponse,
                 projectsResponse,
@@ -83,595 +100,431 @@ export default function Dashboard() {
                     ? tasksResponse.data
                     : []
             );
-        } catch (err) {
-            console.error("Dashboard loading error:", err);
 
-            setError(
-                err.response?.data?.message ||
-                "Unable to load workspace information."
+        } catch (error) {
+
+            console.error(
+                "Administration loading error:",
+                error
             );
+
+            message.error(
+                error.response?.data?.message ||
+                "Unable to load administration data."
+            );
+
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        loadDashboard();
+        loadAdministration();
     }, []);
 
-    /*
-     * ---------------------------------------------------------
-     * REAL SYSTEM METRICS
-     * ---------------------------------------------------------
-     */
-
-    const adminCount = users.filter(
-        user =>
-            String(user.role || "")
-                .replace("ROLE_", "")
-                .toUpperCase() === "ADMIN"
-    ).length;
-
-    const managerCount = users.filter(
-        user =>
-            String(user.role || "")
-                .replace("ROLE_", "")
-                .toUpperCase() === "MANAGER"
-    ).length;
-
-    const memberCount = users.filter(
-        user =>
-            String(user.role || "")
-                .replace("ROLE_", "")
-                .toUpperCase() === "MEMBER"
-    ).length;
-
-    const completedTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
-
-        return (
-            status === "DONE" ||
-            status === "COMPLETED"
-        );
-    }).length;
-
-    const activeTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
-
-        return (
-            status === "IN_PROGRESS" ||
-            status === "IN PROGRESS" ||
-            status === "REVIEW"
-        );
-    }).length;
-
-    const pendingTasks = tasks.filter(task => {
-        const status = String(task.status || "").toUpperCase();
-
-        return (
-            status === "TODO" ||
-            status === "PENDING" ||
-            status === "OPEN"
-        );
-    }).length;
-
-    const completionRate =
-        tasks.length > 0
-            ? Math.round((completedTasks / tasks.length) * 100)
-            : 0;
-
-    const roleTotal =
-        adminCount +
-        managerCount +
-        memberCount;
-
-    const rolePercentage = (count) =>
-        roleTotal > 0
-            ? Math.round((count / roleTotal) * 100)
-            : 0;
 
     /*
      * ---------------------------------------------------------
-     * PROJECT HEALTH
+     * USER COUNTS
      * ---------------------------------------------------------
      */
 
-    const projectHealth = projects.map(project => {
-        const projectId = project.id;
+    const adminCount = useMemo(
+        () =>
+            users.filter(
+                user =>
+                    normalizeRole(user.role) === "ADMIN"
+            ).length,
+        [users]
+    );
 
-        const projectTasks = tasks.filter(task => {
-            const taskProjectId =
-                task.project?.id ??
-                task.projectId;
+    const managerCount = useMemo(
+        () =>
+            users.filter(
+                user =>
+                    normalizeRole(user.role) === "MANAGER"
+            ).length,
+        [users]
+    );
 
-            return String(taskProjectId) === String(projectId);
+    const memberCount = useMemo(
+        () =>
+            users.filter(
+                user =>
+                    normalizeRole(user.role) === "MEMBER"
+            ).length,
+        [users]
+    );
+
+
+    /*
+     * ---------------------------------------------------------
+     * FILTER USERS
+     * ---------------------------------------------------------
+     */
+
+    const filteredUsers = useMemo(() => {
+
+        const search = searchText
+            .trim()
+            .toLowerCase();
+
+        return users.filter(user => {
+
+            const role = normalizeRole(user.role);
+
+            const name = String(
+                user.fullName || ""
+            ).toLowerCase();
+
+            const username = String(
+                user.username || ""
+            ).toLowerCase();
+
+            const email = String(
+                user.email || ""
+            ).toLowerCase();
+
+            const matchesSearch =
+                !search ||
+                name.includes(search) ||
+                username.includes(search) ||
+                email.includes(search);
+
+            const matchesRole =
+                roleFilter === "ALL" ||
+                role === roleFilter;
+
+            return matchesSearch && matchesRole;
         });
 
-        const done = projectTasks.filter(task => {
-            const status = String(task.status || "").toUpperCase();
+    }, [users, searchText, roleFilter]);
 
-            return (
-                status === "DONE" ||
-                status === "COMPLETED"
+
+    /*
+     * ---------------------------------------------------------
+     * OPEN CREATE MODAL
+     * ---------------------------------------------------------
+     */
+
+    const openCreateModal = () => {
+
+        setEditingUser(null);
+
+        form.resetFields();
+
+        form.setFieldsValue({
+            role: "MEMBER"
+        });
+
+        setModalOpen(true);
+    };
+
+
+    /*
+     * ---------------------------------------------------------
+     * OPEN EDIT MODAL
+     * ---------------------------------------------------------
+     */
+
+    const openEditModal = (user) => {
+
+        setEditingUser(user);
+
+        form.setFieldsValue({
+            fullName: user.fullName || "",
+            username: user.username || "",
+            email: user.email || "",
+            password: "",
+            role: normalizeRole(user.role) || "MEMBER"
+        });
+
+        setModalOpen(true);
+    };
+
+
+    /*
+     * ---------------------------------------------------------
+     * SAVE USER
+     * ---------------------------------------------------------
+     */
+
+    const handleSaveUser = async () => {
+
+        try {
+
+            const values = await form.validateFields();
+
+            if (editingUser) {
+
+                /*
+                 * Backend expects a complete User object
+                 * during update.
+                 *
+                 * If password is left empty, retain the
+                 * existing password.
+                 */
+
+                const payload = {
+                    username:
+                        values.username.trim(),
+
+                    password:
+                        values.password?.trim() ||
+                        editingUser.password,
+
+                    fullName:
+                        values.fullName.trim(),
+
+                    email:
+                        values.email.trim(),
+
+                    role:
+                        `ROLE_${values.role}`
+                };
+
+                await api.put(
+                    `/users/${editingUser.id}`,
+                    payload
+                );
+
+                message.success(
+                    "User updated successfully."
+                );
+
+            } else {
+
+                const payload = {
+                    username:
+                        values.username.trim(),
+
+                    password:
+                        values.password.trim(),
+
+                    fullName:
+                        values.fullName.trim(),
+
+                    email:
+                        values.email.trim(),
+
+                    role:
+                        `ROLE_${values.role}`
+                };
+
+                await api.post(
+                    "/users",
+                    payload
+                );
+
+                message.success(
+                    "User created successfully."
+                );
+            }
+
+            setModalOpen(false);
+            setEditingUser(null);
+            form.resetFields();
+
+            await loadAdministration();
+
+        } catch (error) {
+
+            if (error?.errorFields) {
+                return;
+            }
+
+            console.error(
+                "User save error:",
+                error
             );
-        }).length;
 
-        const progress =
-            projectTasks.length > 0
-                ? Math.round(
-                    (done / projectTasks.length) * 100
-                )
-                : 0;
+            message.error(
+                error.response?.data?.message ||
+                "Unable to save user."
+            );
+        }
+    };
 
-        return {
-            ...project,
-            taskCount: projectTasks.length,
-            progress
-        };
-    });
-
-    const healthyProjects = projectHealth.filter(
-        project => project.progress >= 70
-    ).length;
-
-    const attentionProjects = projectHealth.filter(
-        project =>
-            project.taskCount > 0 &&
-            project.progress < 40
-    ).length;
 
     /*
      * ---------------------------------------------------------
-     * RECENT USERS
+     * DELETE USER
      * ---------------------------------------------------------
      */
 
-    const recentUsers = [...users]
-        .reverse()
-        .slice(0, 5);
+    const handleDeleteUser = async (user) => {
+
+        try {
+
+            await api.delete(
+                `/users/${user.id}`
+            );
+
+            message.success(
+                `${getUserName(user)} deleted successfully.`
+            );
+
+            await loadAdministration();
+
+        } catch (error) {
+
+            console.error(
+                "User deletion error:",
+                error
+            );
+
+            message.error(
+                error.response?.data?.message ||
+                "Unable to delete user."
+            );
+        }
+    };
+
 
     /*
      * ---------------------------------------------------------
-     * ROLE-BASED REDIRECTION
-     *
-     * For now Admin receives the new Control Center.
-     * Manager and Member will get their own completely
-     * different dashboards in the next steps.
+     * ROLE TAG
      * ---------------------------------------------------------
      */
 
-    if (role !== "ADMIN") {
+    const renderRole = (role) => {
+
+        const normalized = normalizeRole(role);
+
         return (
-            <div className="dashboard-page">
-                <div className="dashboard-simple-state">
-                    <div className="dashboard-simple-icon">
-                        <SafetyOutlined />
-                    </div>
-
-                    <h2>
-                        Workspace loading
-                    </h2>
-
-                    <p>
-                        Your role-specific workspace is being prepared.
-                    </p>
-                </div>
-            </div>
+            <span
+                className={`admin-role-tag role-${normalized.toLowerCase()}`}
+            >
+                {normalized || "MEMBER"}
+            </span>
         );
-    }
+    };
+
+
+    /*
+     * ---------------------------------------------------------
+     * PAGE
+     * ---------------------------------------------------------
+     */
 
     return (
-        <div className="dashboard-page admin-control-page">
+        <div className="admin-page">
 
             {/* =================================================
                 HEADER
             ================================================= */}
 
-            <section className="admin-control-header">
+            <section className="admin-page-header">
 
                 <div>
-                    <div className="admin-eyebrow">
-                        <span className="admin-eyebrow-dot" />
-                        ADMINISTRATOR ACCESS
+
+                    <div className="admin-page-eyebrow">
+                        <SafetyOutlined />
+                        ADMINISTRATION
                     </div>
 
                     <h1>
-                        Control Center
+                        Workspace Control
                     </h1>
 
                     <p>
-                        Welcome back, {displayName}. Here's the
-                        current state of your TaskTide workspace.
+                        Manage users, roles and workspace access
+                        from one place.
                     </p>
+
                 </div>
 
-                <button
-                    type="button"
-                    className="admin-refresh-button"
-                    onClick={loadDashboard}
-                    disabled={loading}
-                >
-                    <ReloadOutlined
-                        spin={loading}
-                    />
+                <div className="admin-header-actions">
 
-                    {loading ? "Refreshing" : "Refresh"}
-                </button>
+                    <Button
+                        className="admin-refresh"
+                        icon={<ReloadOutlined spin={loading} />}
+                        onClick={loadAdministration}
+                        disabled={loading}
+                    >
+                        Refresh
+                    </Button>
+
+                    <Button
+                        type="primary"
+                        className="admin-add-user"
+                        icon={<PlusOutlined />}
+                        onClick={openCreateModal}
+                    >
+                        Add User
+                    </Button>
+
+                </div>
 
             </section>
 
 
             {/* =================================================
-                ERROR
+                WORKSPACE COUNTS
             ================================================= */}
 
-            {error && (
-                <div className="admin-error-banner">
-                    <WarningOutlined />
+            <section className="admin-summary">
 
-                    <span>{error}</span>
+                <div className="admin-summary-card">
 
-                    <button
-                        type="button"
-                        onClick={loadDashboard}
-                    >
-                        Try again
-                    </button>
-                </div>
-            )}
-
-
-            {/* =================================================
-                SYSTEM PULSE
-            ================================================= */}
-
-            <section className="admin-pulse-grid">
-
-                <div className="admin-pulse-main">
-
-                    <div className="pulse-heading">
-                        <span>
-                            <ThunderboltOutlined />
-                        </span>
-
-                        <div>
-                            <small>
-                                WORKSPACE PULSE
-                            </small>
-
-                            <h2>
-                                System overview
-                            </h2>
-                        </div>
+                    <div className="summary-icon">
+                        <UserOutlined />
                     </div>
 
-                    <div className="pulse-metrics">
-
-                        <div className="pulse-metric">
-                            <span className="pulse-icon">
-                                <UserOutlined />
-                            </span>
-
-                            <div>
-                                <strong>
-                                    {loading ? "—" : users.length}
-                                </strong>
-
-                                <small>
-                                    Users
-                                </small>
-                            </div>
-                        </div>
-
-                        <div className="pulse-metric">
-                            <span className="pulse-icon">
-                                <ProjectOutlined />
-                            </span>
-
-                            <div>
-                                <strong>
-                                    {loading ? "—" : projects.length}
-                                </strong>
-
-                                <small>
-                                    Projects
-                                </small>
-                            </div>
-                        </div>
-
-                        <div className="pulse-metric">
-                            <span className="pulse-icon">
-                                <CheckSquareOutlined />
-                            </span>
-
-                            <div>
-                                <strong>
-                                    {loading ? "—" : tasks.length}
-                                </strong>
-
-                                <small>
-                                    Tasks
-                                </small>
-                            </div>
-                        </div>
-
-                        <div className="pulse-metric">
-                            <span className="pulse-icon">
-                                <TeamOutlined />
-                            </span>
-
-                            <div>
-                                <strong>
-                                    {loading ? "—" : sprints.length}
-                                </strong>
-
-                                <small>
-                                    Sprints
-                                </small>
-                            </div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                {/* SYSTEM HEALTH */}
-
-                <div className="admin-health-panel">
-
-                    <div className="health-title">
-                        <DatabaseOutlined />
-
-                        <span>
-                            SYSTEM HEALTH
-                        </span>
-                    </div>
-
-                    <div className="health-status">
-                        <span className="health-indicator" />
-
+                    <div>
+                        <span>TOTAL USERS</span>
                         <strong>
-                            Operational
+                            {users.length}
                         </strong>
                     </div>
 
-                    <p>
-                        Workspace services are responding
-                        normally.
-                    </p>
+                </div>
 
-                    <div className="health-line">
-                        <span />
+
+                <div className="admin-summary-card">
+
+                    <div className="summary-icon">
+                        <SafetyOutlined />
+                    </div>
+
+                    <div>
+                        <span>ADMINISTRATORS</span>
+                        <strong>
+                            {adminCount}
+                        </strong>
                     </div>
 
                 </div>
 
-            </section>
 
+                <div className="admin-summary-card">
 
-            {/* =================================================
-                MAIN GRID
-            ================================================= */}
-
-            <section className="admin-main-grid">
-
-                {/* =================================================
-                    ACCESS MATRIX
-                ================================================= */}
-
-                <div className="admin-panel access-panel">
-
-                    <div className="admin-panel-heading">
-
-                        <div>
-                            <small>
-                                ACCESS STRUCTURE
-                            </small>
-
-                            <h2>
-                                Role distribution
-                            </h2>
-                        </div>
-
+                    <div className="summary-icon">
                         <TeamOutlined />
                     </div>
 
-                    <div className="role-distribution">
-
-                        <div className="role-row">
-
-                            <div className="role-row-label">
-                                <span className="role-marker admin-marker" />
-
-                                <span>
-                                    Administrators
-                                </span>
-
-                                <strong>
-                                    {adminCount}
-                                </strong>
-                            </div>
-
-                            <div className="role-bar">
-                                <span
-                                    style={{
-                                        width: `${rolePercentage(
-                                            adminCount
-                                        )}%`
-                                    }}
-                                />
-                            </div>
-
-                            <small>
-                                {rolePercentage(adminCount)}%
-                            </small>
-
-                        </div>
-
-
-                        <div className="role-row">
-
-                            <div className="role-row-label">
-                                <span className="role-marker manager-marker" />
-
-                                <span>
-                                    Managers
-                                </span>
-
-                                <strong>
-                                    {managerCount}
-                                </strong>
-                            </div>
-
-                            <div className="role-bar">
-                                <span
-                                    style={{
-                                        width: `${rolePercentage(
-                                            managerCount
-                                        )}%`
-                                    }}
-                                />
-                            </div>
-
-                            <small>
-                                {rolePercentage(managerCount)}%
-                            </small>
-
-                        </div>
-
-
-                        <div className="role-row">
-
-                            <div className="role-row-label">
-                                <span className="role-marker member-marker" />
-
-                                <span>
-                                    Members
-                                </span>
-
-                                <strong>
-                                    {memberCount}
-                                </strong>
-                            </div>
-
-                            <div className="role-bar">
-                                <span
-                                    style={{
-                                        width: `${rolePercentage(
-                                            memberCount
-                                        )}%`
-                                    }}
-                                />
-                            </div>
-
-                            <small>
-                                {rolePercentage(memberCount)}%
-                            </small>
-
-                        </div>
-
+                    <div>
+                        <span>MANAGERS</span>
+                        <strong>
+                            {managerCount}
+                        </strong>
                     </div>
-
-                    <button
-                        type="button"
-                        className="panel-link"
-                        onClick={() => navigate("/teams")}
-                    >
-                        Manage access
-
-                        <ArrowRightOutlined />
-                    </button>
 
                 </div>
 
 
-                {/* =================================================
-                    DELIVERY HEALTH
-                ================================================= */}
+                <div className="admin-summary-card">
 
-                <div className="admin-panel delivery-panel">
-
-                    <div className="admin-panel-heading">
-
-                        <div>
-                            <small>
-                                DELIVERY OVERVIEW
-                            </small>
-
-                            <h2>
-                                Workspace health
-                            </h2>
-                        </div>
-
-                        <ProjectOutlined />
-
+                    <div className="summary-icon">
+                        <UserOutlined />
                     </div>
 
-
-                    <div className="delivery-score">
-
-                        <div className="score-circle">
-
-                            <span>
-                                {completionRate}%
-                            </span>
-
-                            <small>
-                                completion
-                            </small>
-
-                        </div>
-
-                        <div className="delivery-copy">
-
-                            <strong>
-                                {completedTasks} completed
-                            </strong>
-
-                            <p>
-                                {activeTasks} active tasks and{" "}
-                                {pendingTasks} waiting to begin.
-                            </p>
-
-                        </div>
-
+                    <div>
+                        <span>MEMBERS</span>
+                        <strong>
+                            {memberCount}
+                        </strong>
                     </div>
-
-
-                    <div className="delivery-breakdown">
-
-                        <div>
-                            <span>
-                                Healthy projects
-                            </span>
-
-                            <strong>
-                                {healthyProjects}
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>
-                                Need attention
-                            </span>
-
-                            <strong>
-                                {attentionProjects}
-                            </strong>
-                        </div>
-
-                    </div>
-
-                    <button
-                        type="button"
-                        className="panel-link"
-                        onClick={() => navigate("/projects")}
-                    >
-                        View projects
-
-                        <ArrowRightOutlined />
-                    </button>
 
                 </div>
 
@@ -679,111 +532,203 @@ export default function Dashboard() {
 
 
             {/* =================================================
-                PROJECT LANDSCAPE
+                WORKSPACE RESOURCES
             ================================================= */}
 
-            <section className="admin-project-section">
+            <section className="admin-resource-strip">
 
-                <div className="admin-section-heading">
+                <div>
+                    <ProjectOutlined />
+                    <span>Projects</span>
+                    <strong>{projects.length}</strong>
+                </div>
+
+                <div>
+                    <CheckSquareOutlined />
+                    <span>Tasks</span>
+                    <strong>{tasks.length}</strong>
+                </div>
+
+                <div>
+                    <TeamOutlined />
+                    <span>Sprints</span>
+                    <strong>{sprints.length}</strong>
+                </div>
+
+            </section>
+
+
+            {/* =================================================
+                USER MANAGEMENT
+            ================================================= */}
+
+            <section className="admin-users-panel">
+
+                <div className="admin-users-heading">
 
                     <div>
-                        <small>
-                            WORKSPACE LANDSCAPE
-                        </small>
+                        <span>
+                            ACCESS MANAGEMENT
+                        </span>
 
                         <h2>
-                            Project activity
+                            Users
                         </h2>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={() => navigate("/projects")}
-                    >
-                        All projects
-                        <ArrowRightOutlined />
-                    </button>
+                    <div className="admin-user-count">
+                        {filteredUsers.length} shown
+                    </div>
 
                 </div>
 
 
-                {projectHealth.length === 0 ? (
+                {/* FILTERS */}
 
-                    <div className="admin-empty-state">
-                        <ProjectOutlined />
+                <div className="admin-user-filters">
 
-                        <strong>
-                            No projects yet
-                        </strong>
+                    <Input
+                        className="admin-search"
+                        prefix={<SearchOutlined />}
+                        placeholder="Search name, username or email"
+                        value={searchText}
+                        onChange={event =>
+                            setSearchText(
+                                event.target.value
+                            )
+                        }
+                        allowClear
+                    />
 
-                        <p>
-                            Create a project to start
-                            monitoring workspace delivery.
-                        </p>
+                    <Select
+                        className="admin-role-filter"
+                        value={roleFilter}
+                        onChange={setRoleFilter}
+                        options={[
+                            {
+                                value: "ALL",
+                                label: "All roles"
+                            },
+                            {
+                                value: "ADMIN",
+                                label: "Administrators"
+                            },
+                            {
+                                value: "MANAGER",
+                                label: "Managers"
+                            },
+                            {
+                                value: "MEMBER",
+                                label: "Members"
+                            }
+                        ]}
+                    />
+
+                </div>
+
+
+                {/* USER LIST */}
+
+                {filteredUsers.length === 0 ? (
+
+                    <div className="admin-empty">
+
+                        <Empty
+                            image={Empty.PRESENTED_IMAGE_SIMPLE}
+                            description={
+                                searchText ||
+                                roleFilter !== "ALL"
+                                    ? "No users match the current filters."
+                                    : "No users found."
+                            }
+                        />
 
                     </div>
 
                 ) : (
 
-                    <div className="project-landscape">
+                    <div className="admin-user-list">
 
-                        {projectHealth
-                            .slice(0, 4)
-                            .map(project => (
+                        {filteredUsers.map(user => (
 
-                                <button
-                                    type="button"
-                                    key={project.id}
-                                    className="project-landscape-item"
-                                    onClick={() =>
-                                        navigate(
-                                            `/board/${project.id}`
-                                        )
-                                    }
-                                >
+                            <div
+                                className="admin-user-row"
+                                key={user.id}
+                            >
 
-                                    <div className="project-item-top">
+                                <div className="admin-user-identity">
 
-                                        <div className="project-item-symbol">
-                                            <ProjectOutlined />
-                                        </div>
-
-                                        <ArrowRightOutlined />
-
+                                    <div className="admin-user-avatar">
+                                        {getUserName(user)
+                                            .charAt(0)
+                                            .toUpperCase()}
                                     </div>
 
-                                    <h3>
-                                        {project.name ||
-                                            project.title ||
-                                            `Project ${project.id}`}
-                                    </h3>
-
-                                    <p>
-                                        {project.taskCount} task
-                                        {project.taskCount === 1
-                                            ? ""
-                                            : "s"}
-                                    </p>
-
-                                    <div className="project-progress">
-
-                                        <span>
-                                            <i
-                                                style={{
-                                                    width: `${project.progress}%`
-                                                }}
-                                            />
-                                        </span>
+                                    <div>
 
                                         <strong>
-                                            {project.progress}%
+                                            {getUserName(user)}
                                         </strong>
+
+                                        <span>
+                                            @{user.username}
+                                        </span>
 
                                     </div>
 
-                                </button>
+                                </div>
 
-                            ))}
+
+                                <div className="admin-user-email">
+                                    {user.email || "No email"}
+                                </div>
+
+
+                                <div className="admin-user-role">
+                                    {renderRole(user.role)}
+                                </div>
+
+
+                                <div className="admin-user-actions">
+
+                                    <Button
+                                        className="admin-edit-button"
+                                        icon={<EditOutlined />}
+                                        onClick={() =>
+                                            openEditModal(user)
+                                        }
+                                    >
+                                        Edit
+                                    </Button>
+
+                                    <Popconfirm
+                                        title="Delete this user?"
+                                        description="This action cannot be undone."
+                                        okText="Delete"
+                                        cancelText="Cancel"
+                                        okButtonProps={{
+                                            danger: true
+                                        }}
+                                        onConfirm={() =>
+                                            handleDeleteUser(user)
+                                        }
+                                    >
+
+                                        <Button
+                                            danger
+                                            className="admin-delete-button"
+                                            icon={<DeleteOutlined />}
+                                        >
+                                            Delete
+                                        </Button>
+
+                                    </Popconfirm>
+
+                                </div>
+
+                            </div>
+
+                        ))}
 
                     </div>
 
@@ -793,101 +738,157 @@ export default function Dashboard() {
 
 
             {/* =================================================
-                RECENT ACCESS
+                USER MODAL
             ================================================= */}
 
-            <section className="admin-access-section">
+            <Modal
+                open={modalOpen}
+                title={
+                    editingUser
+                        ? "Edit User"
+                        : "Create User"
+                }
+                onCancel={() => {
+                    setModalOpen(false);
+                    setEditingUser(null);
+                    form.resetFields();
+                }}
+                onOk={handleSaveUser}
+                okText={
+                    editingUser
+                        ? "Save Changes"
+                        : "Create User"
+                }
+                centered
+                destroyOnHidden
+                className="admin-user-modal"
+            >
 
-                <div className="admin-section-heading">
+                <Form
+                    form={form}
+                    layout="vertical"
+                    requiredMark={false}
+                >
 
-                    <div>
-                        <small>
-                            PEOPLE
-                        </small>
-
-                        <h2>
-                            Workspace access
-                        </h2>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => navigate("/teams")}
+                    <Form.Item
+                        label="Full name"
+                        name="fullName"
+                        rules={[
+                            {
+                                required: true,
+                                message:
+                                    "Enter the user's full name."
+                            }
+                        ]}
                     >
-                        Manage users
-                        <ArrowRightOutlined />
-                    </button>
+                        <Input
+                            placeholder="Enter full name"
+                        />
+                    </Form.Item>
 
-                </div>
+
+                    <Form.Item
+                        label="Username"
+                        name="username"
+                        rules={[
+                            {
+                                required: true,
+                                message:
+                                    "Enter a username."
+                            }
+                        ]}
+                    >
+                        <Input
+                            placeholder="Enter username"
+                        />
+                    </Form.Item>
 
 
-                <div className="access-list">
+                    <Form.Item
+                        label="Email"
+                        name="email"
+                        rules={[
+                            {
+                                required: true,
+                                message:
+                                    "Enter an email address."
+                            },
+                            {
+                                type: "email",
+                                message:
+                                    "Enter a valid email address."
+                            }
+                        ]}
+                    >
+                        <Input
+                            placeholder="Enter email"
+                        />
+                    </Form.Item>
 
-                    {recentUsers.length === 0 ? (
 
-                        <div className="admin-empty-state compact">
-                            <UserOutlined />
+                    <Form.Item
+                        label={
+                            editingUser
+                                ? "Password"
+                                : "Password"
+                        }
+                        name="password"
+                        rules={
+                            editingUser
+                                ? []
+                                : [
+                                    {
+                                        required: true,
+                                        message:
+                                            "Enter a password."
+                                    }
+                                ]
+                        }
+                    >
+                        <Input.Password
+                            placeholder={
+                                editingUser
+                                    ? "Leave empty to keep current password"
+                                    : "Enter password"
+                            }
+                        />
+                    </Form.Item>
 
-                            <span>
-                                No users found.
-                            </span>
-                        </div>
 
-                    ) : (
+                    <Form.Item
+                        label="Role"
+                        name="role"
+                        rules={[
+                            {
+                                required: true,
+                                message:
+                                    "Select a role."
+                            }
+                        ]}
+                    >
 
-                        recentUsers.map(user => {
+                        <Select
+                            options={[
+                                {
+                                    value: "ADMIN",
+                                    label: "Administrator"
+                                },
+                                {
+                                    value: "MANAGER",
+                                    label: "Manager"
+                                },
+                                {
+                                    value: "MEMBER",
+                                    label: "Member"
+                                }
+                            ]}
+                        />
 
-                            const userRole =
-                                String(user.role || "")
-                                    .replace("ROLE_", "")
-                                    .toUpperCase();
+                    </Form.Item>
 
-                            return (
-                                <div
-                                    className="access-user"
-                                    key={user.id}
-                                >
+                </Form>
 
-                                    <div className="access-avatar">
-                                        {(
-                                            user.fullName ||
-                                            user.username ||
-                                            "U"
-                                        )
-                                            .charAt(0)
-                                            .toUpperCase()}
-                                    </div>
-
-                                    <div className="access-user-info">
-
-                                        <strong>
-                                            {user.fullName ||
-                                                user.username ||
-                                                "Unnamed user"}
-                                        </strong>
-
-                                        <span>
-                                            {user.email ||
-                                                "No email available"}
-                                        </span>
-
-                                    </div>
-
-                                    <span
-                                        className={`access-role role-${userRole.toLowerCase()}`}
-                                    >
-                                        {userRole || "MEMBER"}
-                                    </span>
-
-                                </div>
-                            );
-                        })
-
-                    )}
-
-                </div>
-
-            </section>
+            </Modal>
 
         </div>
     );
