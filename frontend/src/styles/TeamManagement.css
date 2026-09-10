@@ -3,8 +3,6 @@
     color: #35162f;
 }
 
-/* HEADER */
-
 .team-header {
     display: flex;
     align-items: flex-end;
@@ -26,9 +24,9 @@
 
 .team-header h1 {
     margin: 10px 0 7px;
-    font-size: clamp(28px, 3vw, 42px);
+    font-size: 38px;
     line-height: 1;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.04em;
     color: #35162f;
 }
 
@@ -49,59 +47,6 @@
 }
 
 
-/* SUMMARY */
-
-.team-summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 22px 0;
-    padding: 20px 24px;
-    background: #f8eee9;
-    border-left: 4px solid #8d536f;
-    border-top: 1px solid #e2ccd4;
-    border-bottom: 1px solid #e2ccd4;
-}
-
-.team-summary-main {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    flex-wrap: wrap;
-}
-
-.summary-label {
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 0.15em;
-    color: #96657b;
-}
-
-.team-summary-main strong {
-    font-size: 23px;
-    color: #35162f;
-}
-
-.team-summary-main span:last-child {
-    color: #806a75;
-    font-size: 13px;
-}
-
-.team-summary-side {
-    display: flex;
-    gap: 25px;
-}
-
-.team-summary-side div {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #633653;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-
 /* TOOLBAR */
 
 .team-toolbar {
@@ -109,7 +54,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 15px;
-    margin-bottom: 20px;
+    margin: 24px 0;
 }
 
 .team-search {
@@ -128,7 +73,7 @@
 }
 
 
-/* TEAM GRID */
+/* TEAM CARDS */
 
 .team-grid {
     display: grid;
@@ -137,17 +82,12 @@
 }
 
 .team-card {
-    position: relative;
-    min-width: 0;
     padding: 22px;
     background: #fffaf8;
     border: 1px solid #dfccd4;
     border-radius: 14px;
     box-shadow: 0 7px 20px rgba(53, 22, 47, 0.045);
-    transition:
-        transform 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: 0.2s ease;
 }
 
 .team-card:hover {
@@ -156,18 +96,15 @@
     box-shadow: 0 12px 28px rgba(53, 22, 47, 0.08);
 }
 
-
-/* CARD TOP */
-
 .team-card-top {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
 }
 
 .team-number {
-    font-size: 11px;
     color: #a77b8f;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.12em;
 }
@@ -180,7 +117,7 @@
 .team-card-actions button {
     width: 31px;
     height: 31px;
-    border: 1px solid transparent;
+    border: 0;
     border-radius: 7px;
     background: transparent;
     color: #8b6576;
@@ -193,130 +130,39 @@
 }
 
 
-/* IDENTITY */
+/* TEAM IDENTITY */
 
 .team-identity {
     display: flex;
-    gap: 15px;
     align-items: center;
-    margin: 20px 0 22px;
+    gap: 15px;
+    margin: 35px 0;
 }
 
 .team-icon {
-    width: 49px;
-    height: 49px;
-    flex: 0 0 49px;
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
     display: grid;
     place-items: center;
-    border-radius: 12px;
+    border-radius: 13px;
     background: #633653;
     color: #f9e9df;
-    font-size: 21px;
+    font-size: 22px;
 }
 
 .team-identity h2 {
-    margin: 0 0 5px;
+    margin: 0 0 7px;
+    font-size: 23px;
     color: #35162f;
-    font-size: 21px;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
 }
 
 .team-identity p {
     margin: 0;
-    color: #856e79;
+    color: #806a75;
     font-size: 13px;
-    line-height: 1.45;
-}
-
-
-/* STRUCTURE */
-
-.team-structure {
-    border-top: 1px solid #ead9df;
-    border-bottom: 1px solid #ead9df;
-}
-
-.structure-block {
-    padding: 16px 0;
-}
-
-.structure-label {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 11px;
-    color: #96657b;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-}
-
-.person-placeholder {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-}
-
-.person-avatar {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: #ead3dc;
-    color: #633653;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.person-placeholder strong {
-    display: block;
-    font-size: 13px;
-    color: #4a2940;
-}
-
-.person-placeholder small {
-    display: block;
-    margin-top: 3px;
-    color: #98838d;
-    font-size: 11px;
-}
-
-.structure-divider {
-    height: 1px;
-    background: #f0e3e7;
-}
-
-.member-preview {
-    display: flex;
-    align-items: center;
-    min-height: 30px;
-}
-
-.member-avatar {
-    width: 31px;
-    height: 31px;
-    display: grid;
-    place-items: center;
-    margin-right: -5px;
-    border: 2px solid #fffaf8;
-    border-radius: 50%;
-    background: #b8879b;
-    color: #fff;
-    font-size: 9px;
-    font-weight: 800;
-}
-
-.structure-block > small {
-    display: block;
-    margin-top: 9px;
-    color: #96818b;
-    font-size: 11px;
-}
-
-.no-members {
-    color: #9a858f;
-    font-size: 12px;
+    line-height: 1.5;
 }
 
 
@@ -326,7 +172,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: 16px;
+    padding-top: 17px;
+    border-top: 1px solid #ead9df;
     color: #927b86;
     font-size: 11px;
 }
@@ -339,7 +186,7 @@
 }
 
 
-/* LOADING / EMPTY */
+/* LOADING */
 
 .team-loading {
     min-height: 260px;
@@ -350,6 +197,9 @@
     gap: 14px;
     color: #806a75;
 }
+
+
+/* EMPTY */
 
 .team-empty {
     min-height: 280px;
@@ -363,12 +213,6 @@
     border-radius: 14px;
 }
 
-.team-empty .ant-btn {
-    background: #633653;
-    border-color: #633653;
-    border-radius: 8px;
-}
-
 
 /* FORM */
 
@@ -379,7 +223,7 @@
 }
 
 .team-form label {
-    margin-top: 7px;
+    margin-top: 8px;
     color: #5b3b4e;
     font-size: 12px;
     font-weight: 700;
@@ -391,33 +235,6 @@
     border-radius: 8px !important;
 }
 
-.future-assignment-note {
-    display: flex;
-    gap: 11px;
-    margin-top: 16px;
-    padding: 13px;
-    border: 1px solid #e2ccd4;
-    background: #f8eee9;
-    border-radius: 9px;
-    color: #633653;
-}
-
-.future-assignment-note > span {
-    margin-top: 2px;
-}
-
-.future-assignment-note strong {
-    display: block;
-    font-size: 12px;
-}
-
-.future-assignment-note p {
-    margin: 4px 0 0;
-    color: #806a75;
-    font-size: 11px;
-    line-height: 1.45;
-}
-
 
 /* RESPONSIVE */
 
@@ -426,13 +243,6 @@
     .team-grid {
         grid-template-columns: 1fr;
     }
-
-    .team-summary {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 16px;
-    }
-
 }
 
 @media (max-width: 650px) {
@@ -455,14 +265,4 @@
         max-width: none;
         width: 100%;
     }
-
-    .team-summary-main {
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .team-summary-side {
-        gap: 15px;
-    }
-
 }
