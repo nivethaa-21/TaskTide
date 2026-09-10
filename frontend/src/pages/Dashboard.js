@@ -15,7 +15,7 @@ export default function Dashboard() {
     const [error, setError] = useState("");
 
     /* -----------------------------------------
-       Logged-in user
+       USER
        ----------------------------------------- */
 
     let storedUser = null;
@@ -36,13 +36,22 @@ export default function Dashboard() {
         .replace("ROLE_", "")
         .toUpperCase();
 
-    const displayName =
-        user?.fullName?.trim() ||
-        (role === "ADMIN" ? "Admin" : user?.username?.trim()) ||
-        "User";
+    /*
+     * ADMIN is always displayed as Admin.
+     * This prevents admin_role from appearing.
+     */
+    let displayName = "User";
+
+    if (role === "ADMIN") {
+        displayName = "Admin";
+    } else if (user?.fullName?.trim()) {
+        displayName = user.fullName.trim();
+    } else if (user?.username?.trim()) {
+        displayName = user.username.trim();
+    }
 
     /* -----------------------------------------
-       Load dashboard data
+       LOAD DATA
        ----------------------------------------- */
 
     useEffect(() => {
@@ -86,6 +95,7 @@ export default function Dashboard() {
                         ? usersResponse.data
                         : []
                 );
+
             } catch (err) {
                 console.error("Dashboard loading error:", err);
 
@@ -102,7 +112,7 @@ export default function Dashboard() {
     }, []);
 
     /* -----------------------------------------
-       Task calculations
+       STATUS HELPERS
        ----------------------------------------- */
 
     const normalizeStatus = (value) =>
@@ -110,6 +120,10 @@ export default function Dashboard() {
             .trim()
             .toUpperCase()
             .replace(/[\s-]+/g, "_");
+
+    /* -----------------------------------------
+       TASK COUNTS
+       ----------------------------------------- */
 
     const completedTasks = tasks.filter((task) => {
         const status = normalizeStatus(task.status);
@@ -127,7 +141,6 @@ export default function Dashboard() {
         return (
             status === "IN_PROGRESS" ||
             status === "INPROGRESS" ||
-            status === "IN PROGRESS" ||
             status === "PROGRESS"
         );
     }).length;
@@ -148,11 +161,13 @@ export default function Dashboard() {
 
     const completionRate =
         totalTasks > 0
-            ? Math.round((completedTasks / totalTasks) * 100)
+            ? Math.round(
+                  (completedTasks / totalTasks) * 100
+              )
             : 0;
 
     /* -----------------------------------------
-       Project progress
+       PROJECT DATA
        ----------------------------------------- */
 
     const getProjectTasks = (projectId) => {
@@ -166,34 +181,41 @@ export default function Dashboard() {
     };
 
     const getProjectProgress = (project) => {
-        const projectTasks = getProjectTasks(project?.id);
+        const projectTasks =
+            getProjectTasks(project?.id);
 
         if (projectTasks.length === 0) {
             return 0;
         }
 
-        const completed = projectTasks.filter((task) => {
-            const status = normalizeStatus(task.status);
+        const completed = projectTasks.filter(
+            (task) => {
+                const status =
+                    normalizeStatus(task.status);
 
-            return (
-                status === "DONE" ||
-                status === "COMPLETED" ||
-                status === "COMPLETE"
-            );
-        }).length;
+                return (
+                    status === "DONE" ||
+                    status === "COMPLETED" ||
+                    status === "COMPLETE"
+                );
+            }
+        ).length;
 
         return Math.round(
             (completed / projectTasks.length) * 100
         );
     };
 
+    const visibleProjects = projects.slice(0, 5);
+
     /* -----------------------------------------
-       Current / active sprint
+       ACTIVE SPRINT
        ----------------------------------------- */
 
     const activeSprint =
         sprints.find((sprint) => {
-            const status = normalizeStatus(sprint.status);
+            const status =
+                normalizeStatus(sprint.status);
 
             return (
                 status === "ACTIVE" ||
@@ -203,33 +225,29 @@ export default function Dashboard() {
         }) || null;
 
     /* -----------------------------------------
-       Team calculations
+       TEAM
        ----------------------------------------- */
 
     const managers = users.filter((member) => {
-        const memberRole = String(member?.role || "")
-            .replace("ROLE_", "")
-            .toUpperCase();
+        const memberRole =
+            String(member?.role || "")
+                .replace("ROLE_", "")
+                .toUpperCase();
 
         return memberRole === "MANAGER";
     }).length;
 
     const members = users.filter((member) => {
-        const memberRole = String(member?.role || "")
-            .replace("ROLE_", "")
-            .toUpperCase();
+        const memberRole =
+            String(member?.role || "")
+                .replace("ROLE_", "")
+                .toUpperCase();
 
         return memberRole === "MEMBER";
     }).length;
 
     /* -----------------------------------------
-       Display projects
-       ----------------------------------------- */
-
-    const visibleProjects = projects.slice(0, 5);
-
-    /* -----------------------------------------
-       Navigation
+       NAVIGATION
        ----------------------------------------- */
 
     const openProjects = () => {
@@ -240,14 +258,14 @@ export default function Dashboard() {
         navigate("/admin");
     };
 
-    const openProject = (projectId) => {
-        if (projectId) {
-            navigate(`/board/${projectId}`);
+    const openProject = (id) => {
+        if (id) {
+            navigate(`/board/${id}`);
         }
     };
 
     /* -----------------------------------------
-       Loading state
+       LOADING
        ----------------------------------------- */
 
     if (loading) {
@@ -264,13 +282,12 @@ export default function Dashboard() {
     return (
         <div className="overview-page">
 
-            {/* =====================================
-                INTRO
-               ===================================== */}
+            {/* INTRO */}
 
             <section className="overview-intro">
 
                 <div>
+
                     <div className="overview-kicker">
                         TASKTIDE / WORKSPACE
                     </div>
@@ -280,9 +297,12 @@ export default function Dashboard() {
                     </h1>
 
                     <p>
-                        Here's what is happening across your workspace right now.
+                        Here's what is happening across
+                        your workspace right now.
                     </p>
+
                 </div>
+
 
                 {role === "ADMIN" && (
                     <button
@@ -298,9 +318,7 @@ export default function Dashboard() {
             </section>
 
 
-            {/* =====================================
-                ERROR
-               ===================================== */}
+            {/* ERROR */}
 
             {error && (
                 <div className="overview-error">
@@ -309,28 +327,19 @@ export default function Dashboard() {
             )}
 
 
-            {/* =====================================
-                WORKSPACE SIGNAL
-               ===================================== */}
+            {/* WORKSPACE SIGNAL */}
 
             <section className="workspace-signal">
 
                 <div className="signal-heading">
-
-                    <span>
-                        WORKSPACE SIGNAL
-                    </span>
-
-                    <small>
-                        LIVE OVERVIEW
-                    </small>
-
+                    <span>WORKSPACE SIGNAL</span>
+                    <small>LIVE OVERVIEW</small>
                 </div>
+
 
                 <div className="signal-data">
 
                     <div className="signal-item">
-
                         <span className="signal-label">
                             PROJECTS
                         </span>
@@ -342,12 +351,10 @@ export default function Dashboard() {
                         <small>
                             active workspace
                         </small>
-
                     </div>
 
 
                     <div className="signal-item">
-
                         <span className="signal-label">
                             DELIVERED
                         </span>
@@ -359,12 +366,10 @@ export default function Dashboard() {
                         <small>
                             completed tasks
                         </small>
-
                     </div>
 
 
                     <div className="signal-item">
-
                         <span className="signal-label">
                             IN MOTION
                         </span>
@@ -376,12 +381,10 @@ export default function Dashboard() {
                         <small>
                             active tasks
                         </small>
-
                     </div>
 
 
                     <div className="signal-item">
-
                         <span className="signal-label">
                             TEAM
                         </span>
@@ -393,7 +396,6 @@ export default function Dashboard() {
                         <small>
                             workspace members
                         </small>
-
                     </div>
 
                 </div>
@@ -401,15 +403,11 @@ export default function Dashboard() {
             </section>
 
 
-            {/* =====================================
-                MAIN WORKSPACE
-               ===================================== */}
+            {/* MAIN */}
 
             <section className="overview-grid">
 
-                {/* ---------------------------------
-                    PROJECTS
-                   --------------------------------- */}
+                {/* PROJECTS */}
 
                 <div className="overview-projects">
 
@@ -447,80 +445,100 @@ export default function Dashboard() {
                                 </strong>
 
                                 <span>
-                                    Create a project to start your workspace flow.
+                                    Create a project to start
+                                    your workspace flow.
                                 </span>
                             </div>
 
                         ) : (
 
-                            visibleProjects.map((project, index) => {
+                            visibleProjects.map(
+                                (project, index) => {
 
-                                const projectTasks =
-                                    getProjectTasks(project?.id);
+                                    const projectTasks =
+                                        getProjectTasks(
+                                            project?.id
+                                        );
 
-                                const progress =
-                                    getProjectProgress(project);
+                                    const progress =
+                                        getProjectProgress(
+                                            project
+                                        );
 
-                                return (
-                                    <button
-                                        type="button"
-                                        className="overview-project"
-                                        key={project?.id ?? index}
-                                        onClick={() =>
-                                            openProject(project?.id)
-                                        }
-                                    >
+                                    return (
+                                        <button
+                                            type="button"
+                                            className="overview-project"
+                                            key={
+                                                project?.id ??
+                                                index
+                                            }
+                                            onClick={() =>
+                                                openProject(
+                                                    project?.id
+                                                )
+                                            }
+                                        >
 
-                                        <div className="project-number">
-                                            {String(index + 1).padStart(2, "0")}
-                                        </div>
-
-
-                                        <div className="project-info">
-
-                                            <strong>
-                                                {project?.name ||
-                                                    project?.projectName ||
-                                                    "Untitled Project"}
-                                            </strong>
-
-                                            <span>
-                                                {projectTasks.length}{" "}
-                                                {projectTasks.length === 1
-                                                    ? "task"
-                                                    : "tasks"}
-                                            </span>
-
-                                        </div>
+                                            <div className="project-number">
+                                                {String(
+                                                    index + 1
+                                                ).padStart(
+                                                    2,
+                                                    "0"
+                                                )}
+                                            </div>
 
 
-                                        <div className="project-progress-wrap">
+                                            <div className="project-info">
 
-                                            <div className="project-progress-track">
+                                                <strong>
+                                                    {project?.name ||
+                                                        project?.projectName ||
+                                                        "Untitled Project"}
+                                                </strong>
 
-                                                <div
-                                                    className="project-progress-bar"
-                                                    style={{
-                                                        width: `${progress}%`
-                                                    }}
-                                                />
+                                                <span>
+                                                    {
+                                                        projectTasks.length
+                                                    }{" "}
+                                                    {projectTasks.length ===
+                                                    1
+                                                        ? "task"
+                                                        : "tasks"}
+                                                </span>
 
                                             </div>
 
-                                            <span>
-                                                {progress}%
+
+                                            <div className="project-progress-wrap">
+
+                                                <div className="project-progress-track">
+
+                                                    <div
+                                                        className="project-progress-bar"
+                                                        style={{
+                                                            width: `${progress}%`
+                                                        }}
+                                                    />
+
+                                                </div>
+
+                                                <span>
+                                                    {progress}%
+                                                </span>
+
+                                            </div>
+
+
+                                            <span className="project-arrow">
+                                                →
                                             </span>
 
-                                        </div>
-
-
-                                        <span className="project-arrow">
-                                            →
-                                        </span>
-
-                                    </button>
-                                );
-                            })
+                                        </button>
+                                    );
+                                }
+                            )
 
                         )}
 
@@ -529,9 +547,7 @@ export default function Dashboard() {
                 </div>
 
 
-                {/* ---------------------------------
-                    WORKSPACE RHYTHM
-                   --------------------------------- */}
+                {/* RHYTHM */}
 
                 <div className="overview-delivery">
 
@@ -577,7 +593,8 @@ export default function Dashboard() {
                                     strokeDasharray: "314",
                                     strokeDashoffset:
                                         314 -
-                                        (314 * completionRate) /
+                                        (314 *
+                                            completionRate) /
                                             100
                                 }}
                             />
@@ -603,35 +620,18 @@ export default function Dashboard() {
                     <div className="rhythm-summary">
 
                         <div>
-                            <span>
-                                Completed
-                            </span>
-
-                            <strong>
-                                {completedTasks}
-                            </strong>
+                            <span>Completed</span>
+                            <strong>{completedTasks}</strong>
                         </div>
 
-
                         <div>
-                            <span>
-                                Active
-                            </span>
-
-                            <strong>
-                                {activeTasks}
-                            </strong>
+                            <span>Active</span>
+                            <strong>{activeTasks}</strong>
                         </div>
 
-
                         <div>
-                            <span>
-                                Waiting
-                            </span>
-
-                            <strong>
-                                {waitingTasks}
-                            </strong>
+                            <span>Waiting</span>
+                            <strong>{waitingTasks}</strong>
                         </div>
 
                     </div>
@@ -641,15 +641,9 @@ export default function Dashboard() {
             </section>
 
 
-            {/* =====================================
-                LOWER SECTION
-               ===================================== */}
+            {/* LOWER */}
 
             <section className="overview-lower">
-
-                {/* ---------------------------------
-                    CURRENT DELIVERY CYCLE
-                   --------------------------------- */}
 
                 <div className="signal-card">
 
@@ -680,10 +674,6 @@ export default function Dashboard() {
                 </div>
 
 
-                {/* ---------------------------------
-                    TEAM SNAPSHOT
-                   --------------------------------- */}
-
                 <div className="team-snapshot">
 
                     <div className="overview-section-head">
@@ -704,35 +694,18 @@ export default function Dashboard() {
                     <div className="team-counts">
 
                         <div>
-                            <strong>
-                                {managers}
-                            </strong>
-
-                            <span>
-                                Managers
-                            </span>
+                            <strong>{managers}</strong>
+                            <span>Managers</span>
                         </div>
 
-
                         <div>
-                            <strong>
-                                {members}
-                            </strong>
-
-                            <span>
-                                Members
-                            </span>
+                            <strong>{members}</strong>
+                            <span>Members</span>
                         </div>
 
-
                         <div>
-                            <strong>
-                                {users.length}
-                            </strong>
-
-                            <span>
-                                Total
-                            </span>
+                            <strong>{users.length}</strong>
+                            <span>Total</span>
                         </div>
 
                     </div>
@@ -742,9 +715,7 @@ export default function Dashboard() {
             </section>
 
 
-            {/* =====================================
-                QUICK NAVIGATION
-               ===================================== */}
+            {/* QUICK NAVIGATION */}
 
             <section className="overview-simple">
 
@@ -753,10 +724,8 @@ export default function Dashboard() {
                     onClick={openProjects}
                 >
                     <span>PROJECTS</span>
-                    <strong>
-                        View workspace
-                    </strong>
-                    <span>→</span>
+                    <strong>View workspace</strong>
+                    <b>→</b>
                 </button>
 
 
@@ -766,10 +735,8 @@ export default function Dashboard() {
                         onClick={openAdministration}
                     >
                         <span>ADMINISTRATION</span>
-                        <strong>
-                            Manage system
-                        </strong>
-                        <span>→</span>
+                        <strong>Manage system</strong>
+                        <b>→</b>
                     </button>
                 )}
 

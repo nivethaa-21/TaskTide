@@ -12,9 +12,10 @@ export default function Navbar() {
     let storedUser = null;
 
     try {
-        const data = localStorage.getItem("user");
-        if (data) {
-            storedUser = JSON.parse(data);
+        const savedUser = localStorage.getItem("user");
+
+        if (savedUser) {
+            storedUser = JSON.parse(savedUser);
         }
     } catch (error) {
         console.error("Unable to read user:", error);
@@ -27,29 +28,25 @@ export default function Navbar() {
         .toUpperCase();
 
     /*
-     * Display name priority:
-     * 1. fullName from database
-     * 2. Admin for administrator
-     * 3. username
-     * 4. User
+     * Administrator must always appear as "Admin".
+     * We intentionally do NOT display admin_role.
      */
-    const getDisplayName = () => {
-        if (user?.fullName?.trim()) {
-            return user.fullName.trim();
-        }
+    let displayName = "User";
 
-        if (role === "ADMIN") {
-            return "Admin";
-        }
+    if (role === "ADMIN") {
+        displayName = "Admin";
+    } else if (user?.fullName?.trim()) {
+        displayName = user.fullName.trim();
+    } else if (user?.username?.trim()) {
+        displayName = user.username.trim();
+    }
 
-        if (user?.username?.trim()) {
-            return user.username.trim();
-        }
-
-        return "User";
-    };
-
-    const displayName = getDisplayName();
+    const roleLabel =
+        role === "ADMIN"
+            ? "Administrator"
+            : role === "MANAGER"
+            ? "Manager"
+            : "Member";
 
     const handleLogout = () => {
         dispatch(logout());
@@ -76,32 +73,29 @@ export default function Navbar() {
 
             </div>
 
+
             <div className="tasktide-location">
                 <span>Workspace</span>
                 <span>/</span>
                 <strong>Dashboard</strong>
             </div>
 
+
             <div className="tasktide-navbar-right">
 
                 <div className="tasktide-user">
 
                     <div className="tasktide-user-avatar">
-                        {displayName.charAt(0).toUpperCase()}
+                        A
                     </div>
 
                     <div className="tasktide-user-copy">
                         <strong>{displayName}</strong>
-                        <span>
-                            {role === "ADMIN"
-                                ? "Administrator"
-                                : role === "MANAGER"
-                                ? "Manager"
-                                : "Member"}
-                        </span>
+                        <span>{roleLabel}</span>
                     </div>
 
                 </div>
+
 
                 <button
                     type="button"
