@@ -14,33 +14,21 @@ import MainLayout from "./layout/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function AppRoutes() {
-
     return (
-
         <Routes>
 
-            {/* ================= PUBLIC ROUTES ================= */}
+            {/* =========================
+                PUBLIC ROUTES
+            ========================== */}
 
-            {/* Default page */}
-            <Route
-                path="/"
-                element={<Login />}
-            />
-
-            {/* Login page */}
-            <Route
-                path="/login"
-                element={<Login />}
-            />
-
-            {/* Registration page */}
-            <Route
-                path="/register"
-                element={<Register />}
-            />
+            <Route path="/" element={<Login />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
 
-            {/* ================= PROTECTED ROUTES ================= */}
+            {/* =========================
+                PROTECTED APPLICATION
+            ========================== */}
 
             <Route
                 element={
@@ -50,46 +38,142 @@ export default function AppRoutes() {
                 }
             >
 
-                {/* Dashboard */}
+                {/* =========================
+                    DASHBOARD
+                    All roles
+                ========================== */}
+
                 <Route
                     path="/dashboard"
-                    element={<Dashboard />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "ADMIN",
+                                "MANAGER",
+                                "MEMBER"
+                            ]}
+                        >
+                            <Dashboard />
+                        </ProtectedRoute>
+                    }
                 />
 
-                {/* Projects */}
+
+                {/* =========================
+                    PROJECTS
+                    All roles
+                ========================== */}
+
                 <Route
                     path="/projects"
-                    element={<ProjectList />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "ADMIN",
+                                "MANAGER",
+                                "MEMBER"
+                            ]}
+                        >
+                            <ProjectList />
+                        </ProtectedRoute>
+                    }
                 />
 
-                {/* Sprint Board */}
+
+                {/* =========================
+                    SPRINT BOARD
+                    Manager + Member
+                    Admin can also access
+                ========================== */}
+
                 <Route
                     path="/board/:id"
-                    element={<SprintBoard />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "ADMIN",
+                                "MANAGER",
+                                "MEMBER"
+                            ]}
+                        >
+                            <SprintBoard />
+                        </ProtectedRoute>
+                    }
                 />
 
-                {/* Task Details */}
+
+                {/* =========================
+                    TASK DETAILS
+                    All roles
+                ========================== */}
+
                 <Route
                     path="/task/:id"
-                    element={<TaskDetails />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "ADMIN",
+                                "MANAGER",
+                                "MEMBER"
+                            ]}
+                        >
+                            <TaskDetails />
+                        </ProtectedRoute>
+                    }
                 />
 
-                {/* Reports */}
+
+                {/* =========================
+                    REPORTS
+                    Admin + Manager
+                ========================== */}
+
                 <Route
                     path="/reports"
-                    element={<Reports />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "ADMIN",
+                                "MANAGER"
+                            ]}
+                        >
+                            <Reports />
+                        </ProtectedRoute>
+                    }
                 />
 
-                {/* Team Management */}
+
+                {/* =========================
+                    TEAM MANAGEMENT
+                    Admin only
+                ========================== */}
+
                 <Route
                     path="/teams"
-                    element={<TeamManagement />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={["ADMIN"]}
+                        >
+                            <TeamManagement />
+                        </ProtectedRoute>
+                    }
                 />
 
-                {/* Admin Dashboard */}
+
+                {/* =========================
+                    ADMINISTRATION
+                    Admin only
+                ========================== */}
+
                 <Route
                     path="/admin"
-                    element={<AdminDashboard />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={["ADMIN"]}
+                        >
+                            <AdminDashboard />
+                        </ProtectedRoute>
+                    }
                 />
 
             </Route>
