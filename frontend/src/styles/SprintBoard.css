@@ -1,801 +1,686 @@
-/* =========================================================
-   TASKTIDE - SPRINT BOARD
-   Elegant Aubergine / Dusty Rose / Champagne Theme
-   ========================================================= */
-
-.sprint-board-page {
-    min-height: 100%;
-    padding: 4px 2px 24px;
-    color: #3d2635;
-    background: #f4eee8;
-    font-family: "Inter", "Segoe UI", Arial, sans-serif;
+.tasktide-board-page {
+    min-height: calc(100vh - 72px);
+    padding: 28px 30px 34px;
+    background:
+        radial-gradient(
+            circle at 90% 0%,
+            rgba(177, 125, 141, 0.10),
+            transparent 27%
+        ),
+        #f8f3ef;
+    color: #382630;
 }
 
-/* =========================================================
-   HEADER
-   ========================================================= */
+/* HEADER */
 
-.sprint-board-header {
+.board-header {
     display: flex;
+    align-items: flex-end;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 24px;
-    margin-bottom: 18px;
+    gap: 20px;
+    margin-bottom: 23px;
 }
 
-.sprint-header-left {
+.board-heading {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    min-width: 0;
+    gap: 15px;
 }
 
-.back-button {
+.board-back-button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dfd0ce;
+    border-radius: 11px;
+    background: #fffaf7;
+    color: #634052;
+    cursor: pointer;
     margin-top: 4px;
-    color: #806d75 !important;
-    font-weight: 500;
-    padding-left: 0 !important;
 }
 
-.back-button:hover {
-    color: #3d2635 !important;
-    background: transparent !important;
+.board-back-button:hover {
+    background: #eadbd9;
 }
 
-.project-heading {
-    min-width: 0;
-}
-
-.heading-eyebrow {
-    display: block;
-    margin-bottom: 4px;
-    color: #a17d88;
+.board-eyebrow {
+    color: #a06c7c;
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
 }
 
-.project-heading h1 {
+.board-heading h1 {
     margin: 0;
-    color: #3d2635;
-    font-size: 26px;
-    line-height: 1.2;
-    font-weight: 700;
+    font-family: Georgia, serif;
+    font-size: 31px;
+    font-weight: 600;
+    color: #412535;
 }
 
-.project-heading p {
-    max-width: 620px;
+.board-heading p {
     margin: 6px 0 0;
-    color: #81737a;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.sprint-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-}
-
-.sprint-header-actions .ant-btn {
-    height: 36px;
-    border-radius: 7px;
-    font-size: 12px;
-    box-shadow: none;
-}
-
-/* =========================================================
-   PRIMARY BUTTON
-   ========================================================= */
-
-.primary-rose-button {
-    background: #9b6576 !important;
-    border-color: #9b6576 !important;
-    color: #fffdf9 !important;
-    box-shadow: none !important;
-}
-
-.primary-rose-button:hover,
-.primary-rose-button:focus {
-    background: #855465 !important;
-    border-color: #855465 !important;
-    color: #fffdf9 !important;
-}
-
-/* =========================================================
-   SPRINT CONTROL
-   ========================================================= */
-
-.sprint-control-panel {
-    min-height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 12px 16px;
-    margin-bottom: 14px;
-    background: #fffdf9;
-    border: 1px solid #e8dcde;
-    border-radius: 10px;
-}
-
-.sprint-selector-area {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.control-label {
-    color: #9a858c;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-}
-
-.sprint-select {
-    min-width: 180px;
-}
-
-.sprint-select .ant-select-selector {
-    height: 36px !important;
-    display: flex !important;
-    align-items: center !important;
-    border-color: #ddd0d3 !important;
-    border-radius: 7px !important;
-    background: #fffdf9 !important;
-}
-
-.sprint-select:hover .ant-select-selector {
-    border-color: #b88794 !important;
-}
-
-.new-sprint-button {
-    height: 36px;
-    border-radius: 7px;
-    color: #7d5262 !important;
-    border-color: #d5b9c0 !important;
-    background: #fffdf9 !important;
-}
-
-.new-sprint-button:hover {
-    color: #6d4656 !important;
-    border-color: #a87988 !important;
-}
-
-.no-sprint-label {
-    color: #9a858c;
+    max-width: 600px;
+    color: #88767d;
     font-size: 13px;
 }
 
-.sprint-dates {
+.board-header-actions {
     display: flex;
-    align-items: center;
     gap: 9px;
-    color: #806f77;
-    font-size: 12px;
-    white-space: nowrap;
 }
 
-.date-separator {
-    color: #c39ba5;
-}
-
-/* =========================================================
-   SUMMARY
-   ========================================================= */
-
-.sprint-summary {
-    display: grid;
-    grid-template-columns: 1.2fr 0.7fr 0.7fr 1.6fr;
-    gap: 10px;
-    margin-bottom: 16px;
-}
-
-.summary-card {
-    min-height: 76px;
-    padding: 14px 16px;
-    background: #fffdf9;
-    border: 1px solid #e8dcde;
-    border-radius: 10px;
-}
-
-.summary-card > span {
-    display: block;
-    margin-bottom: 7px;
-    color: #9a858c;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-}
-
-.summary-card > strong {
-    color: #3d2635;
-    font-size: 20px;
+.board-refresh,
+.board-new-sprint {
+    height: 41px;
+    border-radius: 11px;
+    cursor: pointer;
     font-weight: 700;
 }
 
-.progress-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+.board-refresh {
+    width: 41px;
+    border: 1px solid #ddcecc;
+    background: #fffaf7;
+    color: #694153;
 }
 
-.progress-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-}
-
-.progress-heading span {
-    color: #9a858c;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-}
-
-.progress-heading strong {
-    color: #805466;
-    font-size: 16px;
-}
-
-.progress-track {
-    width: 100%;
-    height: 7px;
-    overflow: hidden;
-    border-radius: 20px;
-    background: #eadfe0;
-}
-
-.progress-fill {
-    height: 100%;
-    border-radius: 20px;
-    background: #b77989;
-    transition: width 0.3s ease;
-}
-
-/* =========================================================
-   TOOLBAR
-   ========================================================= */
-
-.board-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 12px;
-}
-
-.board-toolbar h2 {
-    margin: 0;
-    color: #3d2635;
-    font-size: 17px;
-    font-weight: 700;
-}
-
-.board-toolbar > div:first-child span {
-    display: block;
-    margin-top: 3px;
-    color: #96868d;
-    font-size: 11px;
-}
-
-.task-search {
-    width: 230px;
-    height: 35px;
-    border-radius: 7px !important;
-    border-color: #ddd0d3 !important;
-    background: #fffdf9 !important;
-}
-
-.task-search:hover,
-.task-search:focus,
-.task-search.ant-input-affix-wrapper-focused {
-    border-color: #b88794 !important;
-    box-shadow: 0 0 0 2px rgba(155, 101, 118, 0.08) !important;
-}
-
-.task-search .ant-input-prefix {
-    color: #b08b95;
-}
-
-/* =========================================================
-   KANBAN BOARD
-   ========================================================= */
-
-.kanban-board {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    align-items: start;
-}
-
-.kanban-column {
-    min-width: 0;
-    min-height: 390px;
-    padding: 10px;
-    background: #eee6e2;
-    border: 1px solid #e4d9d7;
-    border-radius: 10px;
-}
-
-.column-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 32px;
-    padding: 2px 3px 10px;
-}
-
-.column-header > div {
+.board-new-sprint {
+    padding: 0 16px;
+    border: none;
+    background: #593347;
+    color: #fff8f4;
     display: flex;
     align-items: center;
     gap: 7px;
 }
 
-.column-header h3 {
-    margin: 0;
-    color: #4b3741;
-    font-size: 12px;
-    font-weight: 700;
+.board-new-sprint:hover {
+    background: #432638;
 }
 
-.column-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #a87988;
-}
+/* SPRINT CONTROL */
 
-.column-count {
-    min-width: 22px;
-    height: 21px;
-    display: inline-flex;
+.board-control {
+    min-height: 64px;
+    background: #fffaf7;
+    border: 1px solid #e6d9d5;
+    border-radius: 16px;
+    padding: 10px 13px;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 0 6px;
-    border-radius: 12px;
-    color: #80616c;
-    background: #e4d3d5;
-    font-size: 10px;
-    font-weight: 700;
+    gap: 18px;
+    box-shadow: 0 6px 20px rgba(61, 35, 48, 0.045);
+    margin-bottom: 20px;
 }
 
-.column-content {
+.sprint-selector {
     display: flex;
     flex-direction: column;
+    min-width: 190px;
+}
+
+.sprint-selector span {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #a06d7d;
+    margin-bottom: 4px;
+}
+
+.sprint-selector select {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #472b39;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.sprint-dates {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #817078;
+    font-size: 11px;
+    padding-left: 15px;
+    border-left: 1px solid #e7dcd8;
+}
+
+.sprint-dates svg {
+    color: #a16d7e;
+}
+
+.sprint-progress-mini {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.sprint-progress-mini > div:first-child {
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+}
+
+.sprint-progress-mini span {
+    color: #4a2c3b;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.sprint-progress-mini small {
+    color: #96868b;
+    font-size: 8px;
+}
+
+.mini-progress {
+    width: 100px;
+    height: 6px;
+    background: #eadedb;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.mini-progress span {
+    display: block;
+    height: 100%;
+    background: #a86f81;
+    border-radius: inherit;
+}
+
+.sprint-progress-mini strong {
+    color: #6c4052;
+    font-size: 11px;
+}
+
+.sprint-edit,
+.sprint-delete {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+.sprint-edit {
+    background: #eee3df;
+    color: #694153;
+}
+
+.sprint-delete {
+    background: #f1e1e1;
+    color: #825264;
+}
+
+/* KANBAN */
+
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+    align-items: start;
+}
+
+.kanban-column {
+    min-width: 0;
+    background: #f0e8e4;
+    border: 1px solid #e3d7d3;
+    border-radius: 16px;
+    padding: 13px;
+}
+
+.kanban-column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 3px 12px;
+}
+
+.kanban-column-header > div {
+    display: flex;
+    align-items: baseline;
     gap: 8px;
 }
 
-/* =========================================================
-   TASK CARD
-   ========================================================= */
-
-.sprint-task-card {
-    padding: 12px;
-    background: #fffdf9;
-    border: 1px solid #e8dcde;
-    border-radius: 8px;
-    cursor: pointer;
-    transition:
-        transform 0.15s ease,
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+.column-code {
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+    color: #a16d7d;
 }
 
-.sprint-task-card:hover {
-    transform: translateY(-1px);
-    border-color: #cfabb4;
-    box-shadow: 0 4px 12px rgba(61, 38, 53, 0.07);
+.kanban-column h3 {
+    margin: 0;
+    color: #4b2e3c;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.column-count {
+    min-width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: #fffaf7;
+    display: grid;
+    place-items: center;
+    color: #674051;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.kanban-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.task-card {
+    background: #fffaf7;
+    border: 1px solid #e8dcd8;
+    border-radius: 13px;
+    padding: 13px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(66, 39, 52, 0.045);
+    transition: 0.2s ease;
+}
+
+.task-card:hover {
+    transform: translateY(-2px);
+    border-color: #cfb1ba;
+    box-shadow: 0 9px 22px rgba(66, 39, 52, 0.09);
 }
 
 .task-card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 23px;
-    margin-bottom: 7px;
+    min-height: 22px;
 }
 
 .task-priority {
-    margin: 0 !important;
-    padding: 1px 7px !important;
-    border-radius: 10px !important;
-    font-size: 9px !important;
-    font-weight: 700 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
 }
 
-/* Priority colors stay within the selected palette */
-
-.priority-high {
-    color: #784b5a !important;
-    background: #ead2d7 !important;
-    border-color: #dfbdc5 !important;
+.task-priority.low {
+    color: #79606a;
 }
 
-.priority-medium {
-    color: #84646c !important;
-    background: #eee1dc !important;
-    border-color: #dfcfca !important;
+.task-priority.medium {
+    color: #865b6b;
 }
 
-.priority-low {
-    color: #75656a !important;
-    background: #e8e2dd !important;
-    border-color: #d8d0ca !important;
+.task-priority.high {
+    color: #87485c;
 }
 
 .task-actions {
     display: flex;
-    align-items: center;
-    gap: 1px;
+    gap: 2px;
+    opacity: 0;
+    transition: 0.15s ease;
 }
 
-.task-actions .ant-btn {
+.task-card:hover .task-actions {
+    opacity: 1;
+}
+
+.task-actions button {
     width: 25px;
     height: 25px;
-    padding: 0;
-    color: #9a858c;
+    border: none;
+    background: transparent;
+    color: #80626e;
+    cursor: pointer;
+    border-radius: 6px;
 }
 
-.task-actions .ant-btn:hover {
-    color: #6e4a59;
-    background: #f3e7e8;
+.task-actions button:hover {
+    background: #eee1df;
 }
 
-.sprint-task-card h3 {
-    margin: 0;
-    color: #43323b;
+.task-card h4 {
+    margin: 9px 0 5px;
+    color: #432738;
     font-size: 13px;
-    line-height: 1.4;
-    font-weight: 650;
+    line-height: 1.35;
 }
 
-.task-description {
+.task-card p {
+    margin: 0;
+    color: #8a797f;
+    font-size: 10px;
+    line-height: 1.5;
+
     display: -webkit-box;
-    overflow: hidden;
-    margin: 6px 0 10px;
-    color: #8b7d83;
-    font-size: 11px;
-    line-height: 1.45;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
-.task-card-bottom {
+.task-card-footer {
+    margin-top: 12px;
+    padding-top: 9px;
+    border-top: 1px solid #eee4e0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding-top: 9px;
-    border-top: 1px solid #f0e7e7;
+    gap: 6px;
+    color: #89777e;
+    font-size: 9px;
+}
+
+.task-card-footer span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.task-card-footer svg {
+    color: #a06b7c;
 }
 
 .task-assignee {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #75666d;
-    font-size: 10px;
-}
-
-.assignee-avatar {
-    width: 23px;
-    height: 23px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border-radius: 50%;
-    color: #fffdf9;
-    background: #967080;
-    font-size: 9px;
-    font-weight: 700;
-}
-
-.task-assignee span:last-child {
-    max-width: 100px;
+    max-width: 105px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.task-due-date {
-    color: #9b858c;
+.add-task-inline {
+    width: 100%;
+    height: 35px;
+    border: 1px dashed #ccb8b8;
+    border-radius: 9px;
+    background: transparent;
+    color: #80616e;
+    cursor: pointer;
     font-size: 10px;
-    white-space: nowrap;
+    font-weight: 700;
 }
 
-/* =========================================================
-   EMPTY COLUMN
-   ========================================================= */
-
-.column-empty {
-    min-height: 100px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px dashed #d7c9c9;
-    border-radius: 7px;
-    color: #a49399;
-    background: rgba(255, 253, 249, 0.35);
-    font-size: 11px;
+.add-task-inline:hover {
+    background: #e9dcd9;
+    border-style: solid;
 }
 
-/* =========================================================
-   NO SPRINT
-   ========================================================= */
+/* EMPTY */
 
-.no-sprint-state {
-    min-height: 360px;
+.board-empty {
+    min-height: 370px;
+    background: #fffaf7;
+    border: 1px dashed #d7c4c3;
+    border-radius: 18px;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
-    padding: 30px;
+    align-items: center;
     text-align: center;
-    background: #fffdf9;
-    border: 1px solid #e8dcde;
-    border-radius: 12px;
 }
 
-.no-sprint-icon {
-    width: 46px;
-    height: 46px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 14px;
+.board-empty-mark {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
-    color: #815466;
-    background: #f0dfe2;
+    background: #eadbdc;
+    color: #704154;
+    font-size: 27px;
+    margin-bottom: 14px;
+}
+
+.board-empty h2 {
+    margin: 0;
+    font-family: Georgia, serif;
+    color: #482a39;
+}
+
+.board-empty p {
+    color: #8a797e;
+    font-size: 12px;
+    margin: 7px 0 18px;
+}
+
+/* LOADING */
+
+.tasktide-board-loading {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    background: #f8f3ef;
+    color: #806d76;
+}
+
+.board-loader {
+    width: 31px;
+    height: 31px;
+    border: 3px solid #e5d5d3;
+    border-top-color: #6d4053;
+    border-radius: 50%;
+    animation: boardSpin 0.8s linear infinite;
+}
+
+@keyframes boardSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* MODAL */
+
+.board-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    background: rgba(45, 27, 36, 0.54);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.board-modal {
+    width: min(470px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fffaf7;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 25px 70px rgba(40, 21, 31, 0.30);
+}
+
+.task-modal {
+    width: min(540px, 100%);
+}
+
+.board-modal-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.board-modal-heading span {
+    color: #a06b7c;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.board-modal-heading h2 {
+    margin: 5px 0 0;
+    color: #432637;
+    font-family: Georgia, serif;
     font-size: 24px;
-    font-weight: 300;
+    font-weight: 600;
 }
 
-.no-sprint-state h2 {
-    margin: 0 0 7px;
-    color: #3d2635;
-    font-size: 20px;
+.modal-close {
+    width: 33px;
+    height: 33px;
+    border: none;
+    border-radius: 9px;
+    background: #eee1df;
+    color: #654052;
+    font-size: 21px;
+    cursor: pointer;
 }
 
-.no-sprint-state p {
-    max-width: 450px;
-    margin: 0 0 18px;
-    color: #8a7b82;
+.board-modal form > label,
+.modal-form-row label {
+    display: block;
+    color: #5b434e;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.board-modal form > input,
+.board-modal form > textarea,
+.modal-form-row input,
+.modal-form-row select {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #ddceca;
+    border-radius: 10px;
+    background: #fdf7f3;
+    color: #432738;
+    outline: none;
+    padding: 10px 11px;
+    font-family: inherit;
     font-size: 12px;
-    line-height: 1.6;
+    margin-bottom: 15px;
 }
 
-.no-sprint-state strong {
-    color: #6f4b59;
+.board-modal form > textarea {
+    resize: vertical;
 }
 
-/* =========================================================
-   LOADING / NOT FOUND
-   ========================================================= */
-
-.sprint-loading {
-    min-height: 60vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #8d7c83;
+.board-modal input:focus,
+.board-modal textarea:focus,
+.board-modal select:focus {
+    border-color: #a87887;
+    box-shadow: 0 0 0 3px rgba(168, 120, 135, 0.10);
 }
 
-.sprint-loading .ant-spin-dot-item {
-    background: #9b6576;
-}
-
-.sprint-loading p {
-    margin-top: 12px;
-    font-size: 12px;
-}
-
-.sprint-not-found {
-    min-height: 60vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    padding: 30px;
-}
-
-.sprint-not-found .ant-alert {
-    max-width: 500px;
-    border-radius: 8px;
-}
-
-/* =========================================================
-   MODALS
-   ========================================================= */
-
-.ant-modal-content {
-    border-radius: 12px !important;
-    background: #fffdf9 !important;
-}
-
-.ant-modal-header {
-    background: #fffdf9 !important;
-    border-bottom: 1px solid #eee3e3 !important;
-}
-
-.ant-modal-title {
-    color: #3d2635 !important;
-    font-size: 17px !important;
-}
-
-.ant-modal-body {
-    padding-top: 20px !important;
-}
-
-.ant-form-item-label > label {
-    color: #5c4851 !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-}
-
-.ant-input,
-.ant-input-affix-wrapper,
-.ant-select-selector,
-.ant-picker {
-    border-color: #ddd0d3 !important;
-    border-radius: 7px !important;
-    background: #fffdf9 !important;
-}
-
-.ant-input:hover,
-.ant-input:focus,
-.ant-input-affix-wrapper:hover,
-.ant-input-affix-wrapper-focused,
-.ant-picker:hover,
-.ant-picker-focused,
-.ant-select:hover .ant-select-selector,
-.ant-select-focused .ant-select-selector {
-    border-color: #b88794 !important;
-    box-shadow: 0 0 0 2px rgba(155, 101, 118, 0.07) !important;
-}
-
-.date-form-row,
-.task-form-grid {
+.modal-form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
 
-.modal-actions {
+.modal-form-row > div {
+    min-width: 0;
+}
+
+.modal-buttons {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    padding-top: 10px;
+    gap: 9px;
+    margin-top: 5px;
 }
 
-/* =========================================================
-   ANT DESIGN OVERRIDES
-   ========================================================= */
-
-.ant-btn {
-    font-weight: 500;
+.modal-cancel,
+.modal-save {
+    height: 39px;
+    padding: 0 17px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 800;
 }
 
-.ant-btn-default:hover {
-    color: #765160 !important;
-    border-color: #b88794 !important;
+.modal-cancel {
+    border: 1px solid #dccbc8;
+    background: #f3e9e5;
+    color: #604653;
 }
 
-.ant-tag {
-    line-height: 18px;
+.modal-save {
+    border: none;
+    background: #593347;
+    color: #fff8f3;
 }
 
-.ant-modal-confirm-btns .ant-btn-primary {
-    background: #9b6576;
-    border-color: #9b6576;
+.modal-save:hover {
+    background: #432637;
 }
 
-/* =========================================================
-   RESPONSIVE
-   ========================================================= */
+.modal-save:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
 
-@media (max-width: 1200px) {
-    .sprint-board-header {
-        flex-direction: column;
-    }
+/* RESPONSIVE */
 
-    .sprint-header-actions {
-        width: 100%;
-    }
-
-    .sprint-summary {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
+@media (max-width: 1050px) {
     .kanban-board {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
 @media (max-width: 760px) {
-    .sprint-board-page {
-        padding: 0 0 20px;
+
+    .tasktide-board-page {
+        padding: 21px 16px 30px;
     }
 
-    .sprint-board-header {
-        gap: 14px;
-    }
-
-    .project-heading h1 {
-        font-size: 22px;
-    }
-
-    .sprint-header-actions {
-        flex-wrap: wrap;
-    }
-
-    .sprint-control-panel {
+    .board-header {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .sprint-selector-area {
+    .board-header-actions {
         width: 100%;
+    }
+
+    .board-new-sprint {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .board-control {
+        align-items: flex-start;
         flex-wrap: wrap;
+    }
+
+    .sprint-progress-mini {
+        margin-left: 0;
     }
 
     .sprint-dates {
-        padding-left: 2px;
-    }
-
-    .sprint-summary {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .board-toolbar {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .task-search {
-        width: 100%;
+        border-left: none;
+        padding-left: 0;
     }
 
     .kanban-board {
         grid-template-columns: 1fr;
     }
-
-    .kanban-column {
-        min-height: auto;
-    }
 }
 
 @media (max-width: 500px) {
-    .sprint-summary {
-        grid-template-columns: 1fr;
-    }
 
-    .sprint-selector-area {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .sprint-select {
-        width: 100%;
-    }
-
-    .new-sprint-button {
-        width: 100%;
-    }
-
-    .sprint-header-actions .ant-btn {
-        flex: 1;
-    }
-
-    .date-form-row,
-    .task-form-grid {
+    .modal-form-row {
         grid-template-columns: 1fr;
         gap: 0;
+    }
+
+    .board-heading h1 {
+        font-size: 25px;
+    }
+
+    .task-card {
+        padding: 12px;
     }
 }
