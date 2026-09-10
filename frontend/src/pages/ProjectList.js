@@ -1,979 +1,631 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-    Button,
-    DatePicker,
-    Form,
-    Input,
-    Modal,
-    Popconfirm,
-    Select,
-    Spin,
-    message
-} from "antd";
-
+import React, { useCallback, useEffect, useState } from "react";
 import {
     PlusOutlined,
     SearchOutlined,
     EditOutlined,
     DeleteOutlined,
-    ArrowRightOutlined,
-    FolderOpenOutlined
+    EyeOutlined,
+    ReloadOutlined,
+    CalendarOutlined,
+    TeamOutlined,
+    ArrowRightOutlined
 } from "@ant-design/icons";
-
 import { useNavigate } from "react-router-dom";
-import dayjs from "dayjs";
 
 import api from "../services/api";
 import "../styles/ProjectList.css";
 
-const { TextArea } = Input;
-
 export default function ProjectList() {
-
     const navigate = useNavigate();
-    const [form] = Form.useForm();
 
     const [projects, setProjects] = useState([]);
     const [teams, setTeams] = useState([]);
 
-    const [loading, setLoading] = useState(true);
-    const [teamLoading, setTeamLoading] = useState(true);
-
     const [search, setSearch] = useState("");
-    const [filter, setFilter] = useState("ALL");
+    const [loading, setLoading] = useState(true);
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editingProject, setEditingProject] = useState(null);
-    const [saving, setSaving] = useState(false);
 
-    // -----------------------------------------
-    // LOAD PROJECTS
-    // -----------------------------------------
+    const [form, setForm] = useState({
+        name: "",
+        description: "",
+        startDate: "",
+        endDate: "",
+        teamId: ""
+    });
 
-    const loadProjects = async () => {
+    const loadProjects = useCallback(async () => {
         try {
             setLoading(true);
 
-            const response = await api.get("/projects");
+            const [projectResponse, teamResponse] =
+                await Promise.all([
+                    api.get("/projects"),
+                    api.get("/teams")
+                ]);
 
             setProjects(
-                Array.isArray(response.data)
-                    ? response.data
+                Array.isArray(projectResponse.data)
+                    ? projectResponse.data
                     : []
             );
 
+            setTeams(
+                Array.isArray(teamResponse.data)
+                    ? teamResponse.data
+                    : []
+            );
         } catch (error) {
             console.error("Project loading error:", error);
 
-            message.error("Unable to load projects");
+            // If team endpoint is unavailable, still load projects.
+            try {
+                const response = await api.get("/projects");
+
+                setProjects(
+                    Array.isArray(response.data)
+                        ? response.data
+                        : []
+                );
+            } catch (projectError) {
+                console.error(projectError);
+                alert("Unable to load projects.");
+            }
         } finally {
             setLoading(false);
         }
-    };
-
-    // -----------------------------------------
-    // LOAD TEAMS
-    // -----------------------------------------
-
-    const loadTeams = async () => {
-        try {
-            setTeamLoading(true);
-
-            const response = await api.get("/teams");
-
-            setTeams(
-                Array.isArray(response.data)
-                    ? response.data
-                    : []
-            );
-
-        } catch (error) {
-            console.error("Team loading error:", error);
-
-            message.error("Unable to load teams");
-        } finally {
-            setTeamLoading(false);
-        }
-    };
-
-    // -----------------------------------------
-    // INITIAL LOAD
-    // -----------------------------------------
+    }, []);
 
     useEffect(() => {
         loadProjects();
-        loadTeams();
-    }, []);
+    }, [loadProjects]);
 
-    // -----------------------------------------
-    // PROJECT STATUS
-    // -----------------------------------------
+    const filteredProjects = projects.filter((project) => {
+        const text = `
+            ${project.name || ""}
+            ${project.description || ""}
+            ${project.team?.name || ""}
+        `.toLowerCase();
 
-    const getStatus = (project) => {
+        return text.includes(search.toLowerCase());
+    });
 
-        if (!project.startDate || !project.endDate) {
-            return "UNKNOWN";
+    const openCreateModal = () => {
+        setEditingProject(null);
+
+        setForm({
+            name: "",
+            description: "",
+            startDate: "",
+            endDate: "",
+            teamId: teams[0]?.id || ""
+        });
+
+        setModalOpen(true);
+    };
+
+    const openEditModal = (project) => {
+        setEditingProject(project);
+
+        setForm({
+            name: project.name || "",
+            description: project.description || "",
+            startDate: project.startDate || "",
+            endDate: project.endDate || "",
+            teamId: project.team?.id || ""
+        });
+
+        setModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setModalOpen(false);
+        setEditingProject(null);
+    };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        setForm((previous) => ({
+            ...previous,
+            [name]: value
+        }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (
+            !form.name.trim() ||
+            !form.startDate ||
+            !form.endDate ||
+            !form.teamId
+        ) {
+            alert("Please fill all required fields.");
+            return;
         }
 
-        const today = dayjs();
-        const start = dayjs(project.startDate);
-        const end = dayjs(project.endDate);
-
-        if (today.isBefore(start, "day")) {
-            return "PLANNED";
+        if (form.endDate < form.startDate) {
+            alert("End date cannot be before start date.");
+            return;
         }
 
-        if (today.isAfter(end, "day")) {
+        const payload = {
+            name: form.name.trim(),
+            description: form.description.trim(),
+            startDate: form.startDate,
+            endDate: form.endDate,
+            team: {
+                id: Number(form.teamId)
+            }
+        };
+
+        try {
+            if (editingProject) {
+                await api.put(
+                    `/projects/${editingProject.id}`,
+                    payload
+                );
+
+                alert("Project updated successfully.");
+            } else {
+                await api.post("/projects", payload);
+
+                alert("Project created successfully.");
+            }
+
+            closeModal();
+            loadProjects();
+        } catch (error) {
+            console.error("Project save error:", error);
+
+            if (error.response?.status === 403) {
+                alert(
+                    "You do not have permission to modify projects."
+                );
+            } else {
+                alert(
+                    error.response?.data?.message ||
+                    "Unable to save project."
+                );
+            }
+        }
+    };
+
+    const deleteProject = async (project) => {
+        const confirmed = window.confirm(
+            `Delete "${project.name}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await api.delete(`/projects/${project.id}`);
+
+            alert("Project deleted successfully.");
+
+            loadProjects();
+        } catch (error) {
+            console.error("Delete project error:", error);
+
+            if (error.response?.status === 403) {
+                alert(
+                    "You do not have permission to delete projects."
+                );
+            } else {
+                alert("Unable to delete project.");
+            }
+        }
+    };
+
+    const formatDate = (date) => {
+        if (!date) return "—";
+
+        return new Date(date).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    };
+
+    const getProjectStatus = (project) => {
+        const today = new Date();
+        const start = project.startDate
+            ? new Date(project.startDate)
+            : null;
+        const end = project.endDate
+            ? new Date(project.endDate)
+            : null;
+
+        if (start && today < start) {
+            return "UPCOMING";
+        }
+
+        if (end && today > end) {
             return "COMPLETED";
         }
 
         return "ACTIVE";
     };
 
-    // -----------------------------------------
-    // FILTER PROJECTS
-    // -----------------------------------------
-
-    const filteredProjects = useMemo(() => {
-
-        const query = search.trim().toLowerCase();
-
-        return projects.filter((project) => {
-
-            const projectName =
-                project.name?.toLowerCase() || "";
-
-            const description =
-                project.description?.toLowerCase() || "";
-
-            const teamName =
-                project.team?.name?.toLowerCase() || "";
-
-            const matchesSearch =
-                !query ||
-                projectName.includes(query) ||
-                description.includes(query) ||
-                teamName.includes(query);
-
-            const status = getStatus(project);
-
-            const matchesFilter =
-                filter === "ALL" ||
-                status === filter;
-
-            return matchesSearch && matchesFilter;
-        });
-
-    }, [projects, search, filter]);
-
-    // -----------------------------------------
-    // CREATE PROJECT
-    // -----------------------------------------
-
-    const openCreate = () => {
-
-        setEditingProject(null);
-
-        form.resetFields();
-
-        setModalOpen(true);
-    };
-
-    // -----------------------------------------
-    // EDIT PROJECT
-    // -----------------------------------------
-
-    const openEdit = (project) => {
-
-        setEditingProject(project);
-
-        form.setFieldsValue({
-
-            name: project.name,
-
-            description: project.description,
-
-            teamId: project.team?.id,
-
-            startDate: project.startDate
-                ? dayjs(project.startDate)
-                : null,
-
-            endDate: project.endDate
-                ? dayjs(project.endDate)
-                : null
-        });
-
-        setModalOpen(true);
-    };
-
-    // -----------------------------------------
-    // CLOSE MODAL
-    // -----------------------------------------
-
-    const closeModal = () => {
-
-        if (saving) {
-            return;
-        }
-
-        setModalOpen(false);
-
-        setEditingProject(null);
-
-        form.resetFields();
-    };
-
-    // -----------------------------------------
-    // CREATE / UPDATE PROJECT
-    // -----------------------------------------
-
-    const handleSubmit = async (values) => {
-
-        try {
-
-            setSaving(true);
-
-            const payload = {
-
-                name: values.name.trim(),
-
-                description:
-                    values.description?.trim() || "",
-
-                startDate:
-                    values.startDate.format("YYYY-MM-DD"),
-
-                endDate:
-                    values.endDate.format("YYYY-MM-DD"),
-
-                team: {
-                    id: values.teamId
-                }
-            };
-
-            if (editingProject) {
-
-                await api.put(
-                    `/projects/${editingProject.id}`,
-                    payload
-                );
-
-                message.success(
-                    "Project updated successfully"
-                );
-
-            } else {
-
-                await api.post(
-                    "/projects",
-                    payload
-                );
-
-                message.success(
-                    "Project created successfully"
-                );
-            }
-
-            setModalOpen(false);
-
-            setEditingProject(null);
-
-            form.resetFields();
-
-            await loadProjects();
-
-        } catch (error) {
-
-            console.error(
-                "Project save error:",
-                error
-            );
-
-            message.error(
-                error?.response?.data?.message ||
-                "Unable to save project"
-            );
-
-        } finally {
-
-            setSaving(false);
-        }
-    };
-
-    // -----------------------------------------
-    // DELETE PROJECT
-    // -----------------------------------------
-
-    const deleteProject = async (id) => {
-
-        try {
-
-            await api.delete(`/projects/${id}`);
-
-            message.success(
-                "Project deleted successfully"
-            );
-
-            await loadProjects();
-
-        } catch (error) {
-
-            console.error(
-                "Project delete error:",
-                error
-            );
-
-            message.error(
-                "Unable to delete project"
-            );
-        }
-    };
-
-    // -----------------------------------------
-    // COUNTS
-    // -----------------------------------------
-
-    const activeCount =
-        projects.filter(
-            project =>
-                getStatus(project) === "ACTIVE"
-        ).length;
-
-    const plannedCount =
-        projects.filter(
-            project =>
-                getStatus(project) === "PLANNED"
-        ).length;
-
-    const completedCount =
-        projects.filter(
-            project =>
-                getStatus(project) === "COMPLETED"
-        ).length;
-
-    // -----------------------------------------
-    // RENDER
-    // -----------------------------------------
-
     return (
+        <div className="tasktide-projects-page">
 
-        <div className="projects-page">
-
-            {/* =================================
-                PAGE HEADER
-            ================================= */}
-
-            <section className="projects-intro">
+            {/* Header */}
+            <section className="projects-header">
 
                 <div>
-
-                    <div className="projects-kicker">
-                        YOUR WORKSPACE
+                    <div className="projects-eyebrow">
+                        WORKSPACE / PROJECTS
                     </div>
 
-                    <h1>
-                        Projects<span>.</span>
-                    </h1>
+                    <h1>Projects</h1>
 
                     <p>
-                        Everything your team is building,
-                        in one focused space.
+                        Organise initiatives, teams and delivery
+                        timelines from one workspace.
                     </p>
-
                 </div>
 
-                <Button
-                    className="create-project-btn"
-                    icon={<PlusOutlined />}
-                    onClick={openCreate}
-                >
-                    New project
-                </Button>
+                <div className="projects-header-actions">
 
-            </section>
+                    <button
+                        className="projects-refresh-button"
+                        onClick={loadProjects}
+                        title="Refresh projects"
+                    >
+                        <ReloadOutlined />
+                    </button>
 
-
-            {/* =================================
-                PROJECT STATISTICS
-            ================================= */}
-
-            <section className="project-stats">
-
-                <div className="stat-box total">
-
-                    <span>
-                        Total projects
-                    </span>
-
-                    <strong>
-                        {projects.length}
-                    </strong>
-
-                </div>
-
-
-                <div className="stat-box active">
-
-                    <span>
-                        Active
-                    </span>
-
-                    <strong>
-                        {activeCount}
-                    </strong>
-
-                </div>
-
-
-                <div className="stat-box planned">
-
-                    <span>
-                        Planned
-                    </span>
-
-                    <strong>
-                        {plannedCount}
-                    </strong>
-
-                </div>
-
-
-                <div className="stat-box completed">
-
-                    <span>
-                        Completed
-                    </span>
-
-                    <strong>
-                        {completedCount}
-                    </strong>
+                    <button
+                        className="projects-create-button"
+                        onClick={openCreateModal}
+                    >
+                        <PlusOutlined />
+                        New Project
+                    </button>
 
                 </div>
 
             </section>
 
+            {/* Search */}
+            <section className="projects-toolbar">
 
-            {/* =================================
-                SEARCH / FILTER
-            ================================= */}
-
-            <section className="project-tools">
-
-                <div className="project-search-wrap">
+                <div className="projects-search">
 
                     <SearchOutlined />
 
                     <input
                         type="text"
+                        placeholder="Search projects, descriptions or teams..."
                         value={search}
-                        onChange={(event) =>
-                            setSearch(event.target.value)
+                        onChange={(e) =>
+                            setSearch(e.target.value)
                         }
-                        placeholder="Search projects..."
                     />
 
                 </div>
 
-
-                <Select
-                    value={filter}
-                    onChange={setFilter}
-                    className="project-filter"
-                    options={[
-                        {
-                            value: "ALL",
-                            label: "All projects"
-                        },
-                        {
-                            value: "ACTIVE",
-                            label: "Active"
-                        },
-                        {
-                            value: "PLANNED",
-                            label: "Planned"
-                        },
-                        {
-                            value: "COMPLETED",
-                            label: "Completed"
-                        }
-                    ]}
-                />
+                <div className="projects-count">
+                    {filteredProjects.length}{" "}
+                    {filteredProjects.length === 1
+                        ? "project"
+                        : "projects"}
+                </div>
 
             </section>
 
+            {/* Project list */}
+            {loading ? (
+                <div className="projects-loading">
+                    <div className="projects-loader" />
+                    <span>Loading workspace...</span>
+                </div>
+            ) : filteredProjects.length === 0 ? (
 
-            {/* =================================
-                PROJECT CONTENT
-            ================================= */}
+                <div className="projects-empty">
 
-            <section className="project-area">
-
-                {loading ? (
-
-                    <div className="project-loading">
-
-                        <Spin />
-
-                        <span>
-                            Loading projects...
-                        </span>
-
+                    <div className="projects-empty-icon">
+                        <ArrowRightOutlined />
                     </div>
 
-                ) : filteredProjects.length === 0 ? (
+                    <h2>
+                        {search
+                            ? "No projects found"
+                            : "Your workspace is empty"}
+                    </h2>
 
-                    <div className="empty-projects">
+                    <p>
+                        {search
+                            ? "Try a different search term."
+                            : "Create your first project to start organising your work."}
+                    </p>
 
-                        <div className="empty-icon">
-                            <FolderOpenOutlined />
-                        </div>
+                    {!search && (
+                        <button
+                            onClick={openCreateModal}
+                            className="projects-create-button"
+                        >
+                            <PlusOutlined />
+                            Create Project
+                        </button>
+                    )}
 
-                        <h3>
-                            {search
-                                ? "No projects found"
-                                : "No projects yet"}
-                        </h3>
+                </div>
 
-                        <p>
-                            {search
-                                ? "Try a different search."
-                                : "Create your first project to get started."}
-                        </p>
+            ) : (
 
-                        {!search && (
+                <section className="projects-grid">
 
-                            <Button
-                                className="create-project-btn"
-                                icon={<PlusOutlined />}
-                                onClick={openCreate}
+                    {filteredProjects.map((project) => {
+
+                        const status =
+                            getProjectStatus(project);
+
+                        return (
+                            <article
+                                className="project-card"
+                                key={project.id}
                             >
-                                Create project
-                            </Button>
 
-                        )}
+                                <div className="project-card-top">
 
-                    </div>
+                                    <div className="project-symbol">
+                                        {project.name
+                                            ?.charAt(0)
+                                            ?.toUpperCase() || "P"}
+                                    </div>
 
-                ) : (
-
-                    <div className="project-grid">
-
-                        {filteredProjects.map(
-                            (project) => {
-
-                                const status =
-                                    getStatus(project);
-
-                                return (
-
-                                    <article
-                                        className={
-                                            `project-card ${status.toLowerCase()}`
-                                        }
-                                        key={project.id}
+                                    <span
+                                        className={`project-status ${status.toLowerCase()}`}
                                     >
-
-                                        {/* CARD TOP */}
-
-                                        <div className="project-card-top">
-
-                                            <div className="project-folder">
-                                                <FolderOpenOutlined />
-                                            </div>
-
-                                            <div className="project-status">
-
-                                                <i />
-
-                                                {status}
-
-                                            </div>
-
-                                        </div>
-
-
-                                        {/* PROJECT INFORMATION */}
-
-                                        <div className="project-card-content">
-
-                                            <h2>
-                                                {project.name}
-                                            </h2>
-
-                                            <p>
-                                                {project.description ||
-                                                    "No project description available."}
-                                            </p>
-
-                                        </div>
-
-
-                                        {/* TEAM */}
-
-                                        <div className="project-team">
-
-                                            <div className="team-avatar">
-
-                                                {(
-                                                    project.team?.name ||
-                                                    "T"
-                                                )
-                                                    .charAt(0)
-                                                    .toUpperCase()}
-
-                                            </div>
-
-                                            <div>
-
-                                                <span>
-                                                    TEAM
-                                                </span>
-
-                                                <strong>
-                                                    {project.team?.name ||
-                                                        "Unassigned"}
-                                                </strong>
-
-                                            </div>
-
-                                        </div>
-
-
-                                        {/* TIMELINE */}
-
-                                        <div className="project-timeline">
-
-                                            <div>
-
-                                                <span>
-                                                    START
-                                                </span>
-
-                                                <strong>
-                                                    {project.startDate
-                                                        ? dayjs(
-                                                            project.startDate
-                                                        ).format(
-                                                            "DD MMM YYYY"
-                                                        )
-                                                        : "-"}
-                                                </strong>
-
-                                            </div>
-
-
-                                            <div className="timeline-line">
-                                                <span />
-                                            </div>
-
-
-                                            <div className="timeline-end">
-
-                                                <span>
-                                                    END
-                                                </span>
-
-                                                <strong>
-                                                    {project.endDate
-                                                        ? dayjs(
-                                                            project.endDate
-                                                        ).format(
-                                                            "DD MMM YYYY"
-                                                        )
-                                                        : "-"}
-                                                </strong>
-
-                                            </div>
-
-                                        </div>
-
-
-                                        {/* CARD FOOTER */}
-
-                                        <div className="project-card-footer">
-
-                                            <div className="project-actions">
-
-                                                <Button
-                                                    className="icon-action"
-                                                    icon={
-                                                        <EditOutlined />
-                                                    }
-                                                    onClick={() =>
-                                                        openEdit(project)
-                                                    }
-                                                />
-
-
-                                                <Popconfirm
-                                                    title="Delete project?"
-                                                    description="This action cannot be undone."
-                                                    okText="Delete"
-                                                    cancelText="Cancel"
-                                                    onConfirm={() =>
-                                                        deleteProject(
-                                                            project.id
-                                                        )
-                                                    }
-                                                >
-
-                                                    <Button
-                                                        className="icon-action"
-                                                        icon={
-                                                            <DeleteOutlined />
-                                                        }
-                                                    />
-
-                                                </Popconfirm>
-
-                                            </div>
-
-
-                                            <Button
-                                                className="open-board"
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/board/${project.id}`
-                                                    )
-                                                }
-                                            >
-
-                                                Open board
-
-                                                <ArrowRightOutlined />
-
-                                            </Button>
-
-                                        </div>
-
-                                    </article>
-                                );
-                            }
-                        )}
-
-                    </div>
-
-                )}
-
-            </section>
-
-
-            {/* =================================
-                CREATE / EDIT MODAL
-            ================================= */}
-
-            <Modal
-                open={modalOpen}
-                onCancel={closeModal}
-                footer={null}
-                centered
-                destroyOnClose
-                className="project-form-modal"
-                title={
-
-                    <div>
-
-                        <strong>
-                            {editingProject
-                                ? "Edit project"
-                                : "Create project"}
-                        </strong>
-
-                        <span>
-                            {editingProject
-                                ? "Update your project details"
-                                : "Add a new project to your workspace"}
-                        </span>
-
-                    </div>
-                }
-            >
-
-                <Form
-                    form={form}
-                    layout="vertical"
-                    onFinish={handleSubmit}
+                                        {status}
+                                    </span>
+
+                                </div>
+
+                                <h2>
+                                    {project.name}
+                                </h2>
+
+                                <p className="project-description">
+                                    {project.description ||
+                                        "No project description added yet."}
+                                </p>
+
+                                <div className="project-meta">
+
+                                    <div>
+                                        <CalendarOutlined />
+
+                                        <span>
+                                            {formatDate(
+                                                project.startDate
+                                            )}
+                                            {" → "}
+                                            {formatDate(
+                                                project.endDate
+                                            )}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <TeamOutlined />
+
+                                        <span>
+                                            {project.team?.name ||
+                                                "Unassigned team"}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                <div className="project-card-actions">
+
+                                    <button
+                                        className="project-open"
+                                        onClick={() =>
+                                            navigate(
+                                                `/board/${project.id}`
+                                            )
+                                        }
+                                    >
+                                        <EyeOutlined />
+                                        Open Board
+                                    </button>
+
+                                    <button
+                                        className="project-icon-button"
+                                        onClick={() =>
+                                            openEditModal(project)
+                                        }
+                                        title="Edit project"
+                                    >
+                                        <EditOutlined />
+                                    </button>
+
+                                    <button
+                                        className="project-icon-button danger"
+                                        onClick={() =>
+                                            deleteProject(project)
+                                        }
+                                        title="Delete project"
+                                    >
+                                        <DeleteOutlined />
+                                    </button>
+
+                                </div>
+
+                            </article>
+                        );
+                    })}
+
+                </section>
+            )}
+
+            {/* Modal */}
+            {modalOpen && (
+                <div
+                    className="project-modal-overlay"
+                    onMouseDown={(e) => {
+                        if (
+                            e.target.className ===
+                            "project-modal-overlay"
+                        ) {
+                            closeModal();
+                        }
+                    }}
                 >
 
-                    {/* PROJECT NAME */}
+                    <div className="project-modal">
 
-                    <Form.Item
-                        name="name"
-                        label="Project name"
-                        rules={[
-                            {
-                                required: true,
-                                message:
-                                    "Please enter a project name"
-                            }
-                        ]}
-                    >
+                        <div className="project-modal-header">
 
-                        <Input
-                            placeholder="Enter project name"
-                            maxLength={100}
-                        />
+                            <div>
+                                <span>
+                                    PROJECT SETUP
+                                </span>
 
-                    </Form.Item>
+                                <h2>
+                                    {editingProject
+                                        ? "Edit Project"
+                                        : "Create Project"}
+                                </h2>
+                            </div>
 
+                            <button
+                                onClick={closeModal}
+                                className="project-modal-close"
+                            >
+                                ×
+                            </button>
 
-                    {/* DESCRIPTION */}
+                        </div>
 
-                    <Form.Item
-                        name="description"
-                        label="Description"
-                    >
+                        <form onSubmit={handleSubmit}>
 
-                        <TextArea
-                            rows={3}
-                            maxLength={1000}
-                            showCount
-                            placeholder="Briefly describe this project..."
-                        />
+                            <div className="project-form-group">
 
-                    </Form.Item>
+                                <label>
+                                    Project Name *
+                                </label>
 
+                                <input
+                                    name="name"
+                                    value={form.name}
+                                    onChange={handleChange}
+                                    placeholder="e.g. TaskTide Mobile App"
+                                />
 
-                    {/* TEAM */}
+                            </div>
 
-                    <Form.Item
-                        name="teamId"
-                        label="Team"
-                        rules={[
-                            {
-                                required: true,
-                                message:
-                                    "Please select a team"
-                            }
-                        ]}
-                    >
+                            <div className="project-form-group">
 
-                        <Select
-                            loading={teamLoading}
-                            placeholder="Choose a team"
-                            showSearch
-                            optionFilterProp="label"
-                            options={
-                                teams.map(
-                                    (team) => ({
-                                        value: team.id,
-                                        label:
-                                            team.name ||
-                                            team.teamName ||
-                                            `Team ${team.id}`
-                                    })
-                                )
-                            }
-                        />
+                                <label>
+                                    Description
+                                </label>
 
-                    </Form.Item>
+                                <textarea
+                                    name="description"
+                                    value={form.description}
+                                    onChange={handleChange}
+                                    placeholder="Describe what this project is about..."
+                                    rows="3"
+                                />
 
+                            </div>
 
-                    {/* DATES */}
+                            <div className="project-form-row">
 
-                    <div className="form-date-row">
+                                <div className="project-form-group">
 
-                        <Form.Item
-                            name="startDate"
-                            label="Start date"
-                            rules={[
-                                {
-                                    required: true,
-                                    message:
-                                        "Please select a start date"
-                                }
-                            ]}
-                        >
+                                    <label>
+                                        Start Date *
+                                    </label>
 
-                            <DatePicker
-                                format="DD MMM YYYY"
-                                className="full-date-picker"
-                            />
+                                    <input
+                                        type="date"
+                                        name="startDate"
+                                        value={form.startDate}
+                                        onChange={handleChange}
+                                    />
 
-                        </Form.Item>
+                                </div>
 
+                                <div className="project-form-group">
 
-                        <Form.Item
-                            name="endDate"
-                            label="End date"
-                            dependencies={[
-                                "startDate"
-                            ]}
-                            rules={[
-                                {
-                                    required: true,
-                                    message:
-                                        "Please select an end date"
-                                },
+                                    <label>
+                                        End Date *
+                                    </label>
 
-                                ({ getFieldValue }) => ({
-                                    validator(_, value) {
+                                    <input
+                                        type="date"
+                                        name="endDate"
+                                        value={form.endDate}
+                                        onChange={handleChange}
+                                    />
 
-                                        const startDate =
-                                            getFieldValue(
-                                                "startDate"
-                                            );
+                                </div>
 
-                                        if (
-                                            !startDate ||
-                                            !value ||
-                                            !value.isBefore(
-                                                startDate,
-                                                "day"
-                                            )
-                                        ) {
-                                            return Promise.resolve();
-                                        }
+                            </div>
 
-                                        return Promise.reject(
-                                            new Error(
-                                                "End date must be after start date"
-                                            )
-                                        );
-                                    }
-                                })
-                            ]}
-                        >
+                            <div className="project-form-group">
 
-                            <DatePicker
-                                format="DD MMM YYYY"
-                                className="full-date-picker"
-                            />
+                                <label>
+                                    Team *
+                                </label>
 
-                        </Form.Item>
+                                <select
+                                    name="teamId"
+                                    value={form.teamId}
+                                    onChange={handleChange}
+                                >
+                                    <option value="">
+                                        Select a team
+                                    </option>
+
+                                    {teams.map((team) => (
+                                        <option
+                                            key={team.id}
+                                            value={team.id}
+                                        >
+                                            {team.name ||
+                                                `Team ${team.id}`}
+                                        </option>
+                                    ))}
+                                </select>
+
+                            </div>
+
+                            <div className="project-modal-actions">
+
+                                <button
+                                    type="button"
+                                    onClick={closeModal}
+                                    className="project-cancel-button"
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="project-save-button"
+                                >
+                                    {editingProject
+                                        ? "Save Changes"
+                                        : "Create Project"}
+                                </button>
+
+                            </div>
+
+                        </form>
 
                     </div>
 
-
-                    {/* FORM BUTTONS */}
-
-                    <div className="form-footer">
-
-                        <Button
-                            onClick={closeModal}
-                            disabled={saving}
-                        >
-                            Cancel
-                        </Button>
-
-
-                        <Button
-                            type="primary"
-                            htmlType="submit"
-                            loading={saving}
-                            className="save-project"
-                        >
-                            {editingProject
-                                ? "Save changes"
-                                : "Create project"}
-                        </Button>
-
-                    </div>
-
-                </Form>
-
-            </Modal>
+                </div>
+            )}
 
         </div>
     );
