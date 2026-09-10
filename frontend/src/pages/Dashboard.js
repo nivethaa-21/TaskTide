@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import "../styles/AdminOverview.css";
@@ -18,28 +18,24 @@ export default function Dashboard() {
        USER
        ----------------------------------------- */
 
-    let storedUser = null;
+    const user = useMemo(() => {
+        try {
+            const savedUser = localStorage.getItem("user");
 
-    try {
-        const savedUser = localStorage.getItem("user");
-
-        if (savedUser) {
-            storedUser = JSON.parse(savedUser);
+            if (savedUser) {
+                return JSON.parse(savedUser);
+            }
+        } catch (err) {
+            console.error("Unable to read logged-in user:", err);
         }
-    } catch (err) {
-        console.error("Unable to read logged-in user:", err);
-    }
 
-    const user = storedUser || {};
+        return {};
+    }, []);
 
     const role = String(user?.role || "")
         .replace("ROLE_", "")
         .toUpperCase();
 
-    /*
-     * ADMIN is always displayed as Admin.
-     * This prevents admin_role from appearing.
-     */
     let displayName = "User";
 
     if (role === "ADMIN") {
@@ -51,10 +47,12 @@ export default function Dashboard() {
     }
 
     /* -----------------------------------------
-       LOAD DATA
+       LOAD DASHBOARD DATA
        ----------------------------------------- */
 
     useEffect(() => {
+        let mounted = true;
+
         const loadDashboardData = async () => {
             setLoading(true);
             setError("");
@@ -71,6 +69,10 @@ export default function Dashboard() {
                     api.get("/sprints"),
                     api.get("/users")
                 ]);
+
+                if (!mounted) {
+                    return;
+                }
 
                 setProjects(
                     Array.isArray(projectsResponse.data)
@@ -95,20 +97,27 @@ export default function Dashboard() {
                         ? usersResponse.data
                         : []
                 );
-
             } catch (err) {
                 console.error("Dashboard loading error:", err);
 
-                setError(
-                    err?.response?.data?.message ||
-                    "Unable to load workspace data."
-                );
+                if (mounted) {
+                    setError(
+                        err?.response?.data?.message ||
+                        "Unable to load workspace data."
+                    );
+                }
             } finally {
-                setLoading(false);
+                if (mounted) {
+                    setLoading(false);
+                }
             }
         };
 
         loadDashboardData();
+
+        return () => {
+            mounted = false;
+        };
     }, []);
 
     /* -----------------------------------------
@@ -121,32 +130,28 @@ export default function Dashboard() {
             .toUpperCase()
             .replace(/[\s-]+/g, "_");
 
-    /* -----------------------------------------
-       TASK COUNTS
-       ----------------------------------------- */
-
-    const completedTasks = tasks.filter((task) => {
-        const status = normalizeStatus(task.status);
+    const isCompleted = (task) => {
+        const status = normalizeStatus(task?.status);
 
         return (
             status === "DONE" ||
             status === "COMPLETED" ||
             status === "COMPLETE"
         );
-    }).length;
+    };
 
-    const activeTasks = tasks.filter((task) => {
-        const status = normalizeStatus(task.status);
+    const isActive = (task) => {
+        const status = normalizeStatus(task?.status);
 
         return (
             status === "IN_PROGRESS" ||
             status === "INPROGRESS" ||
             status === "PROGRESS"
         );
-    }).length;
+    };
 
-    const waitingTasks = tasks.filter((task) => {
-        const status = normalizeStatus(task.status);
+    const isWaiting = (task) => {
+        const status = normalizeStatus(task?.status);
 
         return (
             status === "TODO" ||
@@ -155,51 +160,67 @@ export default function Dashboard() {
             status === "OPEN" ||
             status === "BACKLOG"
         );
-    }).length;
+    };
+
+    /* -----------------------------------------
+       TASK METRICS
+       ----------------------------------------- */
+
+    const completedTasks = tasks.filter(isCompleted).length;
+    const activeTasks = tasks.filter(isActive).length;
+    const waitingTasks = tasks.filter(isWaiting).length;
 
     const totalTasks = tasks.length;
 
     const completionRate =
         totalTasks > 0
-            ? Math.round(
-                  (completedTasks / totalTasks) * 100
-              )
+            ? Math.round((completedTasks / totalTasks) * 100)
             : 0;
 
     /* -----------------------------------------
-       PROJECT DATA
+       PROJECT TASK RELATIONSHIP
        ----------------------------------------- */
 
     const getProjectTasks = (projectId) => {
         return tasks.filter((task) => {
-            const taskProjectId =
+            /*
+             * Some task responses may contain:
+             *
+             * task.project.id
+             * task.projectId
+             * task.sprint.project.id
+             * task.sprint.projectId
+             *
+             * We support all of them.
+             */
+
+            const directProjectId =
                 task?.project?.id ??
                 task?.projectId;
 
-            return String(taskProjectId) === String(projectId);
+            const sprintProjectId =
+                task?.sprint?.project?.id ??
+                task?.sprint?.projectId;
+
+            return (
+                String(directProjectId) === String(projectId) ||
+                String(sprintProjectId) === String(projectId)
+            );
         });
     };
 
+    /* -----------------------------------------
+       PROJECT PROGRESS
+       ----------------------------------------- */
+
     const getProjectProgress = (project) => {
-        const projectTasks =
-            getProjectTasks(project?.id);
+        const projectTasks = getProjectTasks(project?.id);
 
         if (projectTasks.length === 0) {
             return 0;
         }
 
-        const completed = projectTasks.filter(
-            (task) => {
-                const status =
-                    normalizeStatus(task.status);
-
-                return (
-                    status === "DONE" ||
-                    status === "COMPLETED" ||
-                    status === "COMPLETE"
-                );
-            }
-        ).length;
+        const completed = projectTasks.filter(isCompleted).length;
 
         return Math.round(
             (completed / projectTasks.length) * 100
@@ -212,17 +233,60 @@ export default function Dashboard() {
        ACTIVE SPRINT
        ----------------------------------------- */
 
-    const activeSprint =
-        sprints.find((sprint) => {
-            const status =
-                normalizeStatus(sprint.status);
+    const activeSprint = useMemo(() => {
+        const today = new Date();
+
+        return (
+            sprints.find((sprint) => {
+                if (!sprint?.startDate || !sprint?.endDate) {
+                    return false;
+                }
+
+                const start = new Date(
+                    `${sprint.startDate}T00:00:00`
+                );
+
+                const end = new Date(
+                    `${sprint.endDate}T23:59:59`
+                );
+
+                return today >= start && today <= end;
+            }) || null
+        );
+    }, [sprints]);
+
+    /* -----------------------------------------
+       ACTIVE SPRINT TASKS
+       ----------------------------------------- */
+
+    const activeSprintTasks = useMemo(() => {
+        if (!activeSprint?.id) {
+            return [];
+        }
+
+        return tasks.filter((task) => {
+            const taskSprintId =
+                task?.sprint?.id ??
+                task?.sprintId;
 
             return (
-                status === "ACTIVE" ||
-                status === "IN_PROGRESS" ||
-                status === "INPROGRESS"
+                String(taskSprintId) ===
+                String(activeSprint.id)
             );
-        }) || null;
+        });
+    }, [tasks, activeSprint]);
+
+    const activeSprintCompleted =
+        activeSprintTasks.filter(isCompleted).length;
+
+    const activeSprintProgress =
+        activeSprintTasks.length > 0
+            ? Math.round(
+                  (activeSprintCompleted /
+                      activeSprintTasks.length) *
+                      100
+              )
+            : 0;
 
     /* -----------------------------------------
        TEAM
@@ -245,6 +309,33 @@ export default function Dashboard() {
 
         return memberRole === "MEMBER";
     }).length;
+
+    /* -----------------------------------------
+       WORKSPACE PULSE
+       ----------------------------------------- */
+
+    const pulseItems = [
+        {
+            label: "Projects",
+            value: projects.length,
+            description: "workspace"
+        },
+        {
+            label: "Delivered",
+            value: completedTasks,
+            description: "completed"
+        },
+        {
+            label: "In motion",
+            value: activeTasks,
+            description: "active"
+        },
+        {
+            label: "Team",
+            value: users.length,
+            description: "people"
+        }
+    ];
 
     /* -----------------------------------------
        NAVIGATION
@@ -279,15 +370,20 @@ export default function Dashboard() {
         );
     }
 
+    /* -----------------------------------------
+       UI
+       ----------------------------------------- */
+
     return (
         <div className="overview-page">
 
-            {/* INTRO */}
+            {/* ---------------------------------
+                INTRO
+            --------------------------------- */}
 
             <section className="overview-intro">
 
                 <div>
-
                     <div className="overview-kicker">
                         TASKTIDE / WORKSPACE
                     </div>
@@ -300,9 +396,7 @@ export default function Dashboard() {
                         Here's what is happening across
                         your workspace right now.
                     </p>
-
                 </div>
-
 
                 {role === "ADMIN" && (
                     <button
@@ -318,7 +412,9 @@ export default function Dashboard() {
             </section>
 
 
-            {/* ERROR */}
+            {/* ---------------------------------
+                ERROR
+            --------------------------------- */}
 
             {error && (
                 <div className="overview-error">
@@ -327,87 +423,74 @@ export default function Dashboard() {
             )}
 
 
-            {/* WORKSPACE SIGNAL */}
+            {/* ---------------------------------
+                WORKSPACE PULSE
+            --------------------------------- */}
 
-            <section className="workspace-signal">
+            <section className="workspace-pulse">
 
-                <div className="signal-heading">
-                    <span>WORKSPACE SIGNAL</span>
-                    <small>LIVE OVERVIEW</small>
+                <div className="pulse-header">
+                    <div>
+                        <span className="pulse-kicker">
+                            LIVE WORKSPACE PULSE
+                        </span>
+
+                        <h2>
+                            Work is moving through TaskTide
+                        </h2>
+                    </div>
+
+                    <span className="pulse-status">
+                        LIVE
+                    </span>
                 </div>
 
 
-                <div className="signal-data">
+                <div className="pulse-flow">
 
-                    <div className="signal-item">
-                        <span className="signal-label">
-                            PROJECTS
-                        </span>
+                    <div className="pulse-line"></div>
 
-                        <strong>
-                            {String(projects.length).padStart(2, "0")}
-                        </strong>
+                    {pulseItems.map((item, index) => (
+                        <div
+                            className="pulse-node"
+                            key={item.label}
+                        >
 
-                        <small>
-                            active workspace
-                        </small>
-                    </div>
+                            <div className="pulse-node-top">
+                                <span className="pulse-index">
+                                    0{index + 1}
+                                </span>
 
+                                <span className="pulse-label">
+                                    {item.label}
+                                </span>
+                            </div>
 
-                    <div className="signal-item">
-                        <span className="signal-label">
-                            DELIVERED
-                        </span>
+                            <strong className="pulse-value">
+                                {String(item.value).padStart(2, "0")}
+                            </strong>
 
-                        <strong>
-                            {String(completedTasks).padStart(2, "0")}
-                        </strong>
+                            <span className="pulse-description">
+                                {item.description}
+                            </span>
 
-                        <small>
-                            completed tasks
-                        </small>
-                    </div>
-
-
-                    <div className="signal-item">
-                        <span className="signal-label">
-                            IN MOTION
-                        </span>
-
-                        <strong>
-                            {String(activeTasks).padStart(2, "0")}
-                        </strong>
-
-                        <small>
-                            active tasks
-                        </small>
-                    </div>
-
-
-                    <div className="signal-item">
-                        <span className="signal-label">
-                            TEAM
-                        </span>
-
-                        <strong>
-                            {String(users.length).padStart(2, "0")}
-                        </strong>
-
-                        <small>
-                            workspace members
-                        </small>
-                    </div>
+                        </div>
+                    ))}
 
                 </div>
 
             </section>
 
 
-            {/* MAIN */}
+            {/* ---------------------------------
+                MAIN GRID
+            --------------------------------- */}
 
             <section className="overview-grid">
 
-                {/* PROJECTS */}
+                {/* ---------------------------------
+                    PROJECTS
+                --------------------------------- */}
 
                 <div className="overview-projects">
 
@@ -547,7 +630,9 @@ export default function Dashboard() {
                 </div>
 
 
-                {/* RHYTHM */}
+                {/* ---------------------------------
+                    RHYTHM
+                --------------------------------- */}
 
                 <div className="overview-delivery">
 
@@ -621,17 +706,23 @@ export default function Dashboard() {
 
                         <div>
                             <span>Completed</span>
-                            <strong>{completedTasks}</strong>
+                            <strong>
+                                {completedTasks}
+                            </strong>
                         </div>
 
                         <div>
                             <span>Active</span>
-                            <strong>{activeTasks}</strong>
+                            <strong>
+                                {activeTasks}
+                            </strong>
                         </div>
 
                         <div>
                             <span>Waiting</span>
-                            <strong>{waitingTasks}</strong>
+                            <strong>
+                                {waitingTasks}
+                            </strong>
                         </div>
 
                     </div>
@@ -641,9 +732,13 @@ export default function Dashboard() {
             </section>
 
 
-            {/* LOWER */}
+            {/* ---------------------------------
+                LOWER SECTION
+            --------------------------------- */}
 
             <section className="overview-lower">
+
+                {/* CURRENT SPRINT */}
 
                 <div className="signal-card">
 
@@ -665,7 +760,11 @@ export default function Dashboard() {
 
                         <p>
                             {activeSprint
-                                ? "The current sprint is active and work is moving through the delivery cycle."
+                                ? `${activeSprintTasks.length} task${
+                                      activeSprintTasks.length === 1
+                                          ? ""
+                                          : "s"
+                                  } in this sprint · ${activeSprintProgress}% delivered.`
                                 : "There is no active sprint at the moment."}
                         </p>
 
@@ -673,6 +772,8 @@ export default function Dashboard() {
 
                 </div>
 
+
+                {/* TEAM */}
 
                 <div className="team-snapshot">
 
@@ -694,18 +795,33 @@ export default function Dashboard() {
                     <div className="team-counts">
 
                         <div>
-                            <strong>{managers}</strong>
-                            <span>Managers</span>
+                            <strong>
+                                {managers}
+                            </strong>
+
+                            <span>
+                                Managers
+                            </span>
                         </div>
 
                         <div>
-                            <strong>{members}</strong>
-                            <span>Members</span>
+                            <strong>
+                                {members}
+                            </strong>
+
+                            <span>
+                                Members
+                            </span>
                         </div>
 
                         <div>
-                            <strong>{users.length}</strong>
-                            <span>Total</span>
+                            <strong>
+                                {users.length}
+                            </strong>
+
+                            <span>
+                                Total
+                            </span>
                         </div>
 
                     </div>
@@ -715,7 +831,9 @@ export default function Dashboard() {
             </section>
 
 
-            {/* QUICK NAVIGATION */}
+            {/* ---------------------------------
+                QUICK NAVIGATION
+            --------------------------------- */}
 
             <section className="overview-simple">
 
@@ -723,9 +841,17 @@ export default function Dashboard() {
                     type="button"
                     onClick={openProjects}
                 >
-                    <span>PROJECTS</span>
-                    <strong>View workspace</strong>
-                    <b>→</b>
+                    <span>
+                        PROJECTS
+                    </span>
+
+                    <strong>
+                        View workspace
+                    </strong>
+
+                    <b>
+                        →
+                    </b>
                 </button>
 
 
@@ -734,9 +860,17 @@ export default function Dashboard() {
                         type="button"
                         onClick={openAdministration}
                     >
-                        <span>ADMINISTRATION</span>
-                        <strong>Manage system</strong>
-                        <b>→</b>
+                        <span>
+                            ADMINISTRATION
+                        </span>
+
+                        <strong>
+                            Manage system
+                        </strong>
+
+                        <b>
+                            →
+                        </b>
                     </button>
                 )}
 
