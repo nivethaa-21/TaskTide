@@ -57,9 +57,11 @@ export default function AdminDashboard() {
        ===================================================== */
 
     const normalizeRole = (role) => {
+
         return String(role || "")
             .replace("ROLE_", "")
             .toUpperCase();
+
     };
 
 
@@ -164,6 +166,7 @@ export default function AdminDashboard() {
 
         const activeTasks = tasks.filter(
             task => {
+
                 const status =
                     String(task?.status || "")
                         .toUpperCase();
@@ -172,6 +175,7 @@ export default function AdminDashboard() {
                     status === "IN_PROGRESS" ||
                     status === "REVIEW"
                 );
+
             }
         ).length;
 
@@ -237,6 +241,7 @@ export default function AdminDashboard() {
         });
 
         setModalOpen(true);
+
     };
 
 
@@ -259,6 +264,7 @@ export default function AdminDashboard() {
         });
 
         setModalOpen(true);
+
     };
 
 
@@ -309,6 +315,7 @@ export default function AdminDashboard() {
 
         event.preventDefault();
 
+
         if (
             !form.fullName.trim() ||
             !form.username.trim() ||
@@ -320,6 +327,7 @@ export default function AdminDashboard() {
             );
 
             return;
+
         }
 
 
@@ -328,9 +336,12 @@ export default function AdminDashboard() {
             !form.password.trim()
         ) {
 
-            alert("Please enter a password.");
+            alert(
+                "Please enter a password."
+            );
 
             return;
+
         }
 
 
@@ -338,16 +349,38 @@ export default function AdminDashboard() {
 
             setSaving(true);
 
+
+            /*
+             * IMPORTANT:
+             *
+             * UI value:
+             * ADMIN / MANAGER / MEMBER
+             *
+             * Backend enum:
+             * ROLE_ADMIN / ROLE_MANAGER / ROLE_MEMBER
+             */
+
             const payload = {
-                fullName: form.fullName.trim(),
-                username: form.username.trim(),
-                email: form.email.trim(),
-                role: normalizeRole(form.role)
+
+                fullName:
+                    form.fullName.trim(),
+
+                username:
+                    form.username.trim(),
+
+                email:
+                    form.email.trim(),
+
+                role:
+                    `ROLE_${normalizeRole(form.role)}`
             };
 
 
             if (form.password.trim()) {
-                payload.password = form.password;
+
+                payload.password =
+                    form.password;
+
             }
 
 
@@ -451,6 +484,7 @@ export default function AdminDashboard() {
         const parts =
             name.trim().split(/\s+/);
 
+
         if (parts.length >= 2) {
 
             return (
@@ -459,6 +493,7 @@ export default function AdminDashboard() {
             ).toUpperCase();
 
         }
+
 
         return name
             .slice(0, 2)
@@ -543,10 +578,7 @@ export default function AdminDashboard() {
 
         <div className="admin-page">
 
-
-            {/* =================================================
-               HEADER
-               ================================================= */}
+            {/* HEADER */}
 
             <section className="admin-header">
 
@@ -578,6 +610,7 @@ export default function AdminDashboard() {
                         Refresh
                     </button>
 
+
                     <button
                         className="admin-add"
                         onClick={openCreateModal}
@@ -591,9 +624,7 @@ export default function AdminDashboard() {
             </section>
 
 
-            {/* =================================================
-               CONTROL BANNER
-               ================================================= */}
+            {/* CONTROL BANNER */}
 
             <section className="admin-control-banner">
 
@@ -630,12 +661,9 @@ export default function AdminDashboard() {
             </section>
 
 
-            {/* =================================================
-               SYSTEM METRICS
-               ================================================= */}
+            {/* SYSTEM METRICS */}
 
             <section className="admin-metrics">
-
 
                 <div className="admin-metric">
 
@@ -742,9 +770,7 @@ export default function AdminDashboard() {
             </section>
 
 
-            {/* =================================================
-               USER ADMINISTRATION
-               ================================================= */}
+            {/* USER ADMINISTRATION */}
 
             <section className="admin-user-section">
 
@@ -768,8 +794,6 @@ export default function AdminDashboard() {
 
                 </div>
 
-
-                {/* TOOLBAR */}
 
                 <div className="admin-toolbar">
 
@@ -804,6 +828,7 @@ export default function AdminDashboard() {
                             All
                         </button>
 
+
                         <button
                             className={
                                 roleFilter === "ADMIN"
@@ -817,6 +842,7 @@ export default function AdminDashboard() {
                             Admin
                         </button>
 
+
                         <button
                             className={
                                 roleFilter === "MANAGER"
@@ -829,6 +855,7 @@ export default function AdminDashboard() {
                         >
                             Manager
                         </button>
+
 
                         <button
                             className={
@@ -847,8 +874,6 @@ export default function AdminDashboard() {
 
                 </div>
 
-
-                {/* USER LIST */}
 
                 {filteredUsers.length === 0 ? (
 
@@ -926,6 +951,7 @@ export default function AdminDashboard() {
                                         <EditOutlined />
                                     </button>
 
+
                                     <button
                                         className="delete-action"
                                         onClick={() =>
@@ -949,18 +975,16 @@ export default function AdminDashboard() {
             </section>
 
 
-            {/* =================================================
-               SYSTEM BREAKDOWN
-               ================================================= */}
+            {/* SYSTEM BREAKDOWN */}
 
             <section className="admin-bottom-grid">
-
 
                 <div className="admin-breakdown-panel">
 
                     <div className="panel-heading">
 
                         <div>
+
                             <span>
                                 ACCESS STRUCTURE
                             </span>
@@ -968,6 +992,7 @@ export default function AdminDashboard() {
                             <h3>
                                 Role distribution
                             </h3>
+
                         </div>
 
                         <TeamOutlined />
@@ -977,10 +1002,10 @@ export default function AdminDashboard() {
 
                     <div className="role-bars">
 
-
                         <div className="role-bar-row">
 
                             <div className="role-bar-label">
+
                                 <span>
                                     Administrators
                                 </span>
@@ -988,19 +1013,22 @@ export default function AdminDashboard() {
                                 <strong>
                                     {systemStats.admins}
                                 </strong>
+
                             </div>
+
 
                             <div className="role-bar-track">
 
                                 <div
                                     className="role-bar-fill admin-fill"
                                     style={{
-                                        width: systemStats.users
-                                            ? `${(
-                                                systemStats.admins /
-                                                systemStats.users
-                                            ) * 100}%`
-                                            : "0%"
+                                        width:
+                                            systemStats.users
+                                                ? `${(
+                                                    systemStats.admins /
+                                                    systemStats.users
+                                                ) * 100}%`
+                                                : "0%"
                                     }}
                                 />
 
@@ -1023,17 +1051,19 @@ export default function AdminDashboard() {
 
                             </div>
 
+
                             <div className="role-bar-track">
 
                                 <div
                                     className="role-bar-fill manager-fill"
                                     style={{
-                                        width: systemStats.users
-                                            ? `${(
-                                                systemStats.managers /
-                                                systemStats.users
-                                            ) * 100}%`
-                                            : "0%"
+                                        width:
+                                            systemStats.users
+                                                ? `${(
+                                                    systemStats.managers /
+                                                    systemStats.users
+                                                ) * 100}%`
+                                                : "0%"
                                     }}
                                 />
 
@@ -1056,17 +1086,19 @@ export default function AdminDashboard() {
 
                             </div>
 
+
                             <div className="role-bar-track">
 
                                 <div
                                     className="role-bar-fill member-fill"
                                     style={{
-                                        width: systemStats.users
-                                            ? `${(
-                                                systemStats.members /
-                                                systemStats.users
-                                            ) * 100}%`
-                                            : "0%"
+                                        width:
+                                            systemStats.users
+                                                ? `${(
+                                                    systemStats.members /
+                                                    systemStats.users
+                                                ) * 100}%`
+                                                : "0%"
                                     }}
                                 />
 
@@ -1160,9 +1192,7 @@ export default function AdminDashboard() {
             </section>
 
 
-            {/* =================================================
-               MODAL
-               ================================================= */}
+            {/* MODAL */}
 
             {modalOpen && (
 
@@ -1193,6 +1223,7 @@ export default function AdminDashboard() {
                                 </h2>
 
                             </div>
+
 
                             <button
                                 className="admin-modal-close"
@@ -1340,4 +1371,5 @@ export default function AdminDashboard() {
         </div>
 
     );
+
 }

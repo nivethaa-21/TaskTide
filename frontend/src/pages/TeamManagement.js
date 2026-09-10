@@ -47,26 +47,23 @@ export default function TeamManagement() {
 
     /* =====================================================
        NORMALIZE ROLE
-       Supports both:
-       ADMIN
-       ROLE_ADMIN
-
-       MANAGER
-       ROLE_MANAGER
-
-       MEMBER
-       ROLE_MEMBER
+       Supports:
+       ADMIN / ROLE_ADMIN
+       MANAGER / ROLE_MANAGER
+       MEMBER / ROLE_MEMBER
        ===================================================== */
 
     const normalizeRole = (role) => {
+
         return String(role || "")
             .replace("ROLE_", "")
             .toUpperCase();
+
     };
 
 
     /* =====================================================
-       LOAD TEAM MEMBERS
+       LOAD USERS
        ===================================================== */
 
     const loadUsers = useCallback(async () => {
@@ -115,7 +112,8 @@ export default function TeamManagement() {
 
     const filteredUsers = useMemo(() => {
 
-        const query = search.trim().toLowerCase();
+        const query =
+            search.trim().toLowerCase();
 
         return users.filter((user) => {
 
@@ -144,16 +142,6 @@ export default function TeamManagement() {
 
     /* =====================================================
        TEAM STATISTICS
-
-       This is the important corrected section.
-
-       Example:
-
-       ADMIN + MEMBER
-
-       Total   = 2
-       Admins  = 1
-       Members = 1
        ===================================================== */
 
     const teamStats = useMemo(() => {
@@ -198,6 +186,7 @@ export default function TeamManagement() {
         });
 
         setModalOpen(true);
+
     };
 
 
@@ -214,10 +203,13 @@ export default function TeamManagement() {
             username: user?.username || "",
             email: user?.email || "",
             password: "",
-            role: normalizeRole(user?.role) || "MEMBER"
+            role:
+                normalizeRole(user?.role) ||
+                "MEMBER"
         });
 
         setModalOpen(true);
+
     };
 
 
@@ -261,7 +253,7 @@ export default function TeamManagement() {
 
 
     /* =====================================================
-       CREATE / UPDATE MEMBER
+       CREATE / UPDATE USER
        ===================================================== */
 
     const handleSubmit = async (event) => {
@@ -280,6 +272,7 @@ export default function TeamManagement() {
             );
 
             return;
+
         }
 
 
@@ -288,9 +281,12 @@ export default function TeamManagement() {
             !form.password.trim()
         ) {
 
-            alert("Please enter a password.");
+            alert(
+                "Please enter a password."
+            );
 
             return;
+
         }
 
 
@@ -299,16 +295,37 @@ export default function TeamManagement() {
             setSaving(true);
 
 
+            /*
+             * IMPORTANT:
+             *
+             * React form uses:
+             * ADMIN / MANAGER / MEMBER
+             *
+             * Spring Boot enum expects:
+             * ROLE_ADMIN / ROLE_MANAGER / ROLE_MEMBER
+             */
+
             const payload = {
-                fullName: form.fullName.trim(),
-                username: form.username.trim(),
-                email: form.email.trim(),
-                role: normalizeRole(form.role)
+
+                fullName:
+                    form.fullName.trim(),
+
+                username:
+                    form.username.trim(),
+
+                email:
+                    form.email.trim(),
+
+                role:
+                    `ROLE_${normalizeRole(form.role)}`
             };
 
 
             if (form.password.trim()) {
-                payload.password = form.password;
+
+                payload.password =
+                    form.password;
+
             }
 
 
@@ -543,7 +560,6 @@ export default function TeamManagement() {
 
         <div className="team-page">
 
-
             {/* =================================================
                INTRO
                ================================================= */}
@@ -625,9 +641,6 @@ export default function TeamManagement() {
 
                 <div className="snapshot-breakdown">
 
-
-                    {/* ADMIN */}
-
                     <div className="snapshot-item">
 
                         <span className="snapshot-dot admin-dot" />
@@ -647,8 +660,6 @@ export default function TeamManagement() {
                     </div>
 
 
-                    {/* MANAGER */}
-
                     <div className="snapshot-item">
 
                         <span className="snapshot-dot manager-dot" />
@@ -667,8 +678,6 @@ export default function TeamManagement() {
 
                     </div>
 
-
-                    {/* MEMBER */}
 
                     <div className="snapshot-item">
 
@@ -842,9 +851,6 @@ export default function TeamManagement() {
                                 key={user.id}
                             >
 
-
-                                {/* AVATAR */}
-
                                 <div
                                     className={`person-avatar ${getRoleClass(
                                         user?.role
@@ -853,8 +859,6 @@ export default function TeamManagement() {
                                     {getInitials(user)}
                                 </div>
 
-
-                                {/* DETAILS */}
 
                                 <div className="person-main">
 
@@ -893,20 +897,15 @@ export default function TeamManagement() {
 
 
                                         <span>
-
                                             <MailOutlined />
-
                                             {user?.email ||
                                                 "No email"}
-
                                         </span>
 
                                     </div>
 
                                 </div>
 
-
-                                {/* ACTIONS */}
 
                                 <div className="person-actions">
 
@@ -962,9 +961,6 @@ export default function TeamManagement() {
                         }
                     >
 
-
-                        {/* MODAL HEADER */}
-
                         <div className="team-modal-header">
 
                             <div>
@@ -974,11 +970,9 @@ export default function TeamManagement() {
                                 </span>
 
                                 <h2>
-
                                     {editingUser
                                         ? "Edit member"
                                         : "Add a new member"}
-
                                 </h2>
 
                             </div>
@@ -994,15 +988,10 @@ export default function TeamManagement() {
                         </div>
 
 
-                        {/* FORM */}
-
                         <form
                             onSubmit={handleSubmit}
                             className="team-form"
                         >
-
-
-                            {/* FULL NAME */}
 
                             <label>
 
@@ -1018,8 +1007,6 @@ export default function TeamManagement() {
 
                             </label>
 
-
-                            {/* USERNAME + ROLE */}
 
                             <div className="team-form-grid">
 
@@ -1067,8 +1054,6 @@ export default function TeamManagement() {
                             </div>
 
 
-                            {/* EMAIL */}
-
                             <label>
 
                                 Email Address
@@ -1083,8 +1068,6 @@ export default function TeamManagement() {
 
                             </label>
 
-
-                            {/* PASSWORD */}
 
                             <label>
 
@@ -1107,8 +1090,6 @@ export default function TeamManagement() {
                             </label>
 
 
-                            {/* ACTIONS */}
-
                             <div className="team-form-actions">
 
                                 <button
@@ -1125,13 +1106,11 @@ export default function TeamManagement() {
                                     className="team-modal-save"
                                     disabled={saving}
                                 >
-
                                     {saving
                                         ? "Saving..."
                                         : editingUser
                                             ? "Save Changes"
                                             : "Add Member"}
-
                                 </button>
 
                             </div>
@@ -1147,4 +1126,5 @@ export default function TeamManagement() {
         </div>
 
     );
+
 }
