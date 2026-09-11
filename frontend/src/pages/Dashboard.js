@@ -18,6 +18,76 @@ import "../styles/Dashboard.css";
 
 const API = "http://localhost:8081/api";
 
+/* =========================================================
+   HELPER FUNCTIONS
+   ========================================================= */
+
+const normalizeId = (value) => {
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return null;
+    }
+
+    return String(value).trim();
+};
+
+const getProjectIdFromObject = (object) => {
+    if (!object) {
+        return null;
+    }
+
+    return (
+        object.projectId ??
+        object.project?.id ??
+        object.project?.projectId ??
+        object.project?.projectID ??
+        null
+    );
+};
+
+const getSprintIdFromObject = (object) => {
+    if (!object) {
+        return null;
+    }
+
+    return (
+        object.sprintId ??
+        object.sprint?.id ??
+        object.sprint?.sprintId ??
+        null
+    );
+};
+
+const isCompletedTask = (task) => {
+    const status = String(task?.status || "")
+        .trim()
+        .toUpperCase();
+
+    return (
+        status === "DONE" ||
+        status === "COMPLETED"
+    );
+};
+
+const isInProgressTask = (task) => {
+    const status = String(task?.status || "")
+        .trim()
+        .toUpperCase();
+
+    return (
+        status === "IN_PROGRESS" ||
+        status === "IN PROGRESS" ||
+        status === "PROGRESS"
+    );
+};
+
+/* =========================================================
+   MAIN DASHBOARD
+   ========================================================= */
+
 export default function Dashboard() {
     const navigate = useNavigate();
 
@@ -36,7 +106,8 @@ export default function Dashboard() {
 
     useEffect(() => {
         try {
-            const storedUser = localStorage.getItem("user");
+            const storedUser =
+                localStorage.getItem("user");
 
             if (storedUser) {
                 setUser(JSON.parse(storedUser));
@@ -68,8 +139,8 @@ export default function Dashboard() {
         }
 
         /*
-         * Manager and Member have their own
-         * dashboard components.
+         * Manager and Member dashboards are handled
+         * by their own components.
          */
         if (role !== "ADMIN") {
             setLoading(false);
@@ -157,9 +228,6 @@ export default function Dashboard() {
     const projectStats = useMemo(() => {
         const total = projects.length;
 
-        /*
-         * Completed projects
-         */
         const completed =
             projects.filter((project) => {
                 const status =
@@ -173,12 +241,6 @@ export default function Dashboard() {
                 );
             }).length;
 
-        /*
-         * Active projects
-         *
-         * Any project which is not completed
-         * is treated as active/current.
-         */
         const active =
             projects.filter((project) => {
                 const status =
@@ -211,31 +273,10 @@ export default function Dashboard() {
 
     const taskStats = useMemo(() => {
         const completed =
-            tasks.filter((task) => {
-                const status =
-                    String(task.status || "")
-                        .trim()
-                        .toUpperCase();
-
-                return (
-                    status === "DONE" ||
-                    status === "COMPLETED"
-                );
-            }).length;
+            tasks.filter(isCompletedTask).length;
 
         const inProgress =
-            tasks.filter((task) => {
-                const status =
-                    String(task.status || "")
-                        .trim()
-                        .toUpperCase();
-
-                return (
-                    status === "IN_PROGRESS" ||
-                    status === "IN PROGRESS" ||
-                    status === "PROGRESS"
-                );
-            }).length;
+            tasks.filter(isInProgressTask).length;
 
         const pending = Math.max(
             tasks.length -
@@ -288,64 +329,280 @@ export default function Dashboard() {
     }, [sprints]);
 
     /* =====================================================
+       CREATE SPRINT LOOKUP MAP
+       ===================================================== */
+
+    const sprintMap = useMemo(() => {
+        const map = new Map();
+
+        sprints.forEach((sprint) => {
+            const sprintId = normalizeId(
+                sprint.id ??
+                    sprint.sprintId
+            );
+
+            if (sprintId) {
+                map.set(
+                    sprintId,
+                    sprint
+                );
+            }
+        });
+
+        return map;
+    }, [sprints]);
+
+    /* =====================================================
+       GET PROJECT ID FOR A TASK
+       
+       This is the important fix.
+
+       A task can be connected to a project directly,
+       or indirectly through its sprint.
+       ===================================================== */
+
+    const getTaskProjectId = (
+        task,
+        projectList,
+        sprintLookup
+    ) => {
+        if (!task) {
+            return null;
+        }
+
+        /* -----------------------------------------------
+           1. DIRECT PROJECT ID
+           ----------------------------------------------- */
+
+        const directProjectId =
+            getProjectIdFromObject(task);
+
+        if (directProjectId !== null) {
+            return normalizeId(
+                directProjectId
+            );
+        }
+
+        /* -----------------------------------------------
+           2. PROJECT OBJECT
+           ----------------------------------------------- */
+
+        if (task.project) {
+            const nestedProjectId =
+                task.project.id ??
+                task.project.projectId ??
+                task.project.projectID;
+
+            if (
+                nestedProjectId !==
+                    null &&
+                nestedProjectId !==
+                    undefined
+            ) {
+                return normalizeId(
+                    nestedProjectId
+                );
+            }
+        }
+
+        /* -----------------------------------------------
+           3. SPRINT ID → SPRINT → PROJECT
+           ----------------------------------------------- */
+
+        const taskSprintId =
+            getSprintIdFromObject(task);
+
+        if (taskSprintId !== null) {
+            const sprint =
+                sprintLookup.get(
+                    normalizeId(
+                        taskSprintId
+                    )
+                );
+
+            if (sprint) {
+                const sprintProjectId =
+                    getProjectIdFromObject(
+                        sprint
+                    );
+
+                if (
+                    sprintProjectId !==
+                        null
+                ) {
+                    return normalizeId(
+                        sprintProjectId
+                    );
+                }
+
+                /*
+                 * Some APIs may return:
+                 *
+                 * sprint.project.id
+                 *
+                 * which is already handled above.
+                 */
+                if (sprint.project) {
+                    const nestedSprintProjectId =
+                        sprint.project.id ??
+                        sprint.project.projectId ??
+                        sprint.project.projectID;
+
+                    if (
+                        nestedSprintProjectId !==
+                            null &&
+                        nestedSprintProjectId !==
+                            undefined
+                    ) {
+                        return normalizeId(
+                            nestedSprintProjectId
+                        );
+                    }
+                }
+            }
+        }
+
+        /* -----------------------------------------------
+           4. SPRINT OBJECT → PROJECT
+           ----------------------------------------------- */
+
+        if (task.sprint) {
+            const sprintProjectId =
+                getProjectIdFromObject(
+                    task.sprint
+                );
+
+            if (
+                sprintProjectId !==
+                    null
+            ) {
+                return normalizeId(
+                    sprintProjectId
+                );
+            }
+
+            if (task.sprint.project) {
+                const nestedProjectId =
+                    task.sprint.project
+                        .id ??
+                    task.sprint.project
+                        .projectId ??
+                    task.sprint.project
+                        .projectID;
+
+                if (
+                    nestedProjectId !==
+                        null &&
+                    nestedProjectId !==
+                        undefined
+                ) {
+                    return normalizeId(
+                        nestedProjectId
+                    );
+                }
+            }
+        }
+
+        /* -----------------------------------------------
+           5. PROJECT NAME FALLBACK
+           ----------------------------------------------- */
+
+        const taskProjectName =
+            task.projectName ??
+            task.project?.name ??
+            task.project?.title ??
+            task.project?.projectName ??
+            null;
+
+        if (taskProjectName) {
+            const matchedProject =
+                projectList.find(
+                    (project) => {
+                        const projectName =
+                            project.name ??
+                            project.title ??
+                            project.projectName ??
+                            "";
+
+                        return (
+                            String(
+                                projectName
+                            )
+                                .trim()
+                                .toLowerCase() ===
+                            String(
+                                taskProjectName
+                            )
+                                .trim()
+                                .toLowerCase()
+                        );
+                    }
+                );
+
+            if (matchedProject) {
+                return normalizeId(
+                    matchedProject.id
+                );
+            }
+        }
+
+        /* -----------------------------------------------
+           NOTHING FOUND
+           ----------------------------------------------- */
+
+        return null;
+    };
+
+    /* =====================================================
        PROJECT PROGRESS
        ===================================================== */
 
     const projectProgress = useMemo(() => {
         return projects.map((project) => {
-            const projectId = project.id;
+            const projectId =
+                normalizeId(project.id);
 
             /*
-             * Find tasks belonging to this project.
+             * Find every task that belongs to this project.
              *
-             * The task project ID can come from either:
+             * We now support:
              *
-             * 1. task.projectId
-             * 2. task.project.id
+             * Task → Project
              *
-             * Convert both values to strings before comparing
-             * because backend/database IDs may be returned as
-             * numbers while nested/serialized IDs may be strings.
+             * OR
+             *
+             * Task → Sprint → Project
              */
             const projectTasks =
                 tasks.filter((task) => {
                     const taskProjectId =
-                        task.projectId ??
-                        task.project?.id;
+                        getTaskProjectId(
+                            task,
+                            projects,
+                            sprintMap
+                        );
 
                     return (
-                        taskProjectId !== null &&
-                        taskProjectId !== undefined &&
-                        String(taskProjectId) ===
-                            String(projectId)
+                        taskProjectId !==
+                            null &&
+                        taskProjectId ===
+                            projectId
                     );
                 });
 
-            /*
-             * Count completed tasks.
-             */
+            /* -------------------------------------------
+               COMPLETED TASKS
+               ------------------------------------------- */
+
             const completed =
                 projectTasks.filter(
-                    (task) => {
-                        const status =
-                            String(
-                                task.status ||
-                                    ""
-                            )
-                                .trim()
-                                .toUpperCase();
-
-                        return (
-                            status === "DONE" ||
-                            status ===
-                                "COMPLETED"
-                        );
-                    }
+                    isCompletedTask
                 ).length;
 
-            /*
-             * Calculate project progress.
-             */
+            /* -------------------------------------------
+               PROJECT PROGRESS
+               ------------------------------------------- */
+
             const progress =
                 projectTasks.length > 0
                     ? Math.round(
@@ -366,7 +623,11 @@ export default function Dashboard() {
                 progress,
             };
         });
-    }, [projects, tasks]);
+    }, [
+        projects,
+        tasks,
+        sprintMap,
+    ]);
 
     /* =====================================================
        FEATURED PROJECTS
@@ -631,6 +892,7 @@ export default function Dashboard() {
                             </p>
                         </div>
                     </div>
+
                 </div>
             </section>
 
@@ -738,12 +1000,14 @@ export default function Dashboard() {
                                                 />
                                             </div>
                                         </div>
+
                                     </div>
                                 )
                             )}
 
                         </div>
                     )}
+
                 </div>
 
                 {/* =================================================
@@ -836,6 +1100,7 @@ export default function Dashboard() {
                     </div>
 
                 </aside>
+
             </section>
 
             {/* =================================================
