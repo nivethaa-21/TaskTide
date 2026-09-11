@@ -139,8 +139,8 @@ export default function Dashboard() {
         }
 
         /*
-         * Manager and Member dashboards are handled
-         * by their own components.
+         * Manager and Member use their own
+         * dashboard components.
          */
         if (role !== "ADMIN") {
             setLoading(false);
@@ -171,12 +171,10 @@ export default function Dashboard() {
                         `${API}/projects`,
                         config
                     ),
-
                     axios.get(
                         `${API}/tasks`,
                         config
                     ),
-
                     axios.get(
                         `${API}/sprints`,
                         config
@@ -241,6 +239,9 @@ export default function Dashboard() {
                 );
             }).length;
 
+        /*
+         * Active = every project which is not completed.
+         */
         const active =
             projects.filter((project) => {
                 const status =
@@ -329,7 +330,7 @@ export default function Dashboard() {
     }, [sprints]);
 
     /* =====================================================
-       CREATE SPRINT LOOKUP MAP
+       SPRINT LOOKUP
        ===================================================== */
 
     const sprintMap = useMemo(() => {
@@ -353,12 +354,7 @@ export default function Dashboard() {
     }, [sprints]);
 
     /* =====================================================
-       GET PROJECT ID FOR A TASK
-       
-       This is the important fix.
-
-       A task can be connected to a project directly,
-       or indirectly through its sprint.
+       FIND PROJECT ID FOR TASK
        ===================================================== */
 
     const getTaskProjectId = (
@@ -370,10 +366,9 @@ export default function Dashboard() {
             return null;
         }
 
-        /* -----------------------------------------------
-           1. DIRECT PROJECT ID
-           ----------------------------------------------- */
-
+        /*
+         * 1. Direct project relationship
+         */
         const directProjectId =
             getProjectIdFromObject(task);
 
@@ -383,10 +378,9 @@ export default function Dashboard() {
             );
         }
 
-        /* -----------------------------------------------
-           2. PROJECT OBJECT
-           ----------------------------------------------- */
-
+        /*
+         * 2. Nested project relationship
+         */
         if (task.project) {
             const nestedProjectId =
                 task.project.id ??
@@ -394,10 +388,8 @@ export default function Dashboard() {
                 task.project.projectID;
 
             if (
-                nestedProjectId !==
-                    null &&
-                nestedProjectId !==
-                    undefined
+                nestedProjectId !== null &&
+                nestedProjectId !== undefined
             ) {
                 return normalizeId(
                     nestedProjectId
@@ -405,10 +397,9 @@ export default function Dashboard() {
             }
         }
 
-        /* -----------------------------------------------
-           3. SPRINT ID → SPRINT → PROJECT
-           ----------------------------------------------- */
-
+        /*
+         * 3. Task → Sprint → Project
+         */
         const taskSprintId =
             getSprintIdFromObject(task);
 
@@ -427,21 +418,13 @@ export default function Dashboard() {
                     );
 
                 if (
-                    sprintProjectId !==
-                        null
+                    sprintProjectId !== null
                 ) {
                     return normalizeId(
                         sprintProjectId
                     );
                 }
 
-                /*
-                 * Some APIs may return:
-                 *
-                 * sprint.project.id
-                 *
-                 * which is already handled above.
-                 */
                 if (sprint.project) {
                     const nestedSprintProjectId =
                         sprint.project.id ??
@@ -462,10 +445,9 @@ export default function Dashboard() {
             }
         }
 
-        /* -----------------------------------------------
-           4. SPRINT OBJECT → PROJECT
-           ----------------------------------------------- */
-
+        /*
+         * 4. Nested sprint → project
+         */
         if (task.sprint) {
             const sprintProjectId =
                 getProjectIdFromObject(
@@ -473,8 +455,7 @@ export default function Dashboard() {
                 );
 
             if (
-                sprintProjectId !==
-                    null
+                sprintProjectId !== null
             ) {
                 return normalizeId(
                     sprintProjectId
@@ -483,18 +464,13 @@ export default function Dashboard() {
 
             if (task.sprint.project) {
                 const nestedProjectId =
-                    task.sprint.project
-                        .id ??
-                    task.sprint.project
-                        .projectId ??
-                    task.sprint.project
-                        .projectID;
+                    task.sprint.project.id ??
+                    task.sprint.project.projectId ??
+                    task.sprint.project.projectID;
 
                 if (
-                    nestedProjectId !==
-                        null &&
-                    nestedProjectId !==
-                        undefined
+                    nestedProjectId !== null &&
+                    nestedProjectId !== undefined
                 ) {
                     return normalizeId(
                         nestedProjectId
@@ -503,10 +479,9 @@ export default function Dashboard() {
             }
         }
 
-        /* -----------------------------------------------
-           5. PROJECT NAME FALLBACK
-           ----------------------------------------------- */
-
+        /*
+         * 5. Project name fallback
+         */
         const taskProjectName =
             task.projectName ??
             task.project?.name ??
@@ -546,10 +521,6 @@ export default function Dashboard() {
             }
         }
 
-        /* -----------------------------------------------
-           NOTHING FOUND
-           ----------------------------------------------- */
-
         return null;
     };
 
@@ -562,17 +533,6 @@ export default function Dashboard() {
             const projectId =
                 normalizeId(project.id);
 
-            /*
-             * Find every task that belongs to this project.
-             *
-             * We now support:
-             *
-             * Task → Project
-             *
-             * OR
-             *
-             * Task → Sprint → Project
-             */
             const projectTasks =
                 tasks.filter((task) => {
                     const taskProjectId =
@@ -583,25 +543,16 @@ export default function Dashboard() {
                         );
 
                     return (
-                        taskProjectId !==
-                            null &&
+                        taskProjectId !== null &&
                         taskProjectId ===
                             projectId
                     );
                 });
 
-            /* -------------------------------------------
-               COMPLETED TASKS
-               ------------------------------------------- */
-
             const completed =
                 projectTasks.filter(
                     isCompletedTask
                 ).length;
-
-            /* -------------------------------------------
-               PROJECT PROGRESS
-               ------------------------------------------- */
 
             const progress =
                 projectTasks.length > 0
@@ -614,12 +565,9 @@ export default function Dashboard() {
 
             return {
                 ...project,
-
                 taskCount:
                     projectTasks.length,
-
                 completed,
-
                 progress,
             };
         });
@@ -630,11 +578,30 @@ export default function Dashboard() {
     ]);
 
     /* =====================================================
-       FEATURED PROJECTS
+       ACTIVE PROJECTS ONLY
+       
+       IMPORTANT:
+       Completed projects are removed from
+       "Where work stands".
+       
+       They are NOT removed from projectStats.
        ===================================================== */
 
     const featuredProjects = useMemo(() => {
-        return [...projectProgress]
+        return projectProgress
+            .filter((project) => {
+                const status =
+                    String(
+                        project.status || ""
+                    )
+                        .trim()
+                        .toUpperCase();
+
+                return (
+                    status !== "COMPLETED" &&
+                    status !== "DONE"
+                );
+            })
             .sort(
                 (a, b) =>
                     b.progress -
@@ -668,7 +635,7 @@ export default function Dashboard() {
     }
 
     /* =====================================================
-       USER / ROLE VALIDATION
+       USER VALIDATION
        ===================================================== */
 
     if (!user || !role) {
@@ -701,7 +668,7 @@ export default function Dashboard() {
     }
 
     /* =====================================================
-       ADMIN LOADING
+       LOADING
        ===================================================== */
 
     if (loading) {
@@ -717,7 +684,7 @@ export default function Dashboard() {
     }
 
     /* =====================================================
-       ADMIN ERROR
+       ERROR
        ===================================================== */
 
     if (error) {
@@ -749,18 +716,18 @@ export default function Dashboard() {
     }
 
     /* =====================================================
-       ADMIN MAIN DASHBOARD
+       ADMIN DASHBOARD
        ===================================================== */
 
     return (
         <div className="dashboard-page">
 
-            {/* =================================================
-                HEADER
-                ================================================= */}
+            {/* HEADER */}
 
             <section className="dashboard-header">
+
                 <div>
+
                     <div className="dashboard-eyebrow">
                         ADMIN WORKSPACE
                     </div>
@@ -779,6 +746,7 @@ export default function Dashboard() {
                         what is finished, and what needs
                         attention.
                     </p>
+
                 </div>
 
                 <Button
@@ -792,15 +760,15 @@ export default function Dashboard() {
                 >
                     Refresh
                 </Button>
+
             </section>
 
-            {/* =================================================
-                WORKSPACE FLOW
-                ================================================= */}
+            {/* WORKSPACE FLOW */}
 
             <section className="dashboard-flow">
 
                 <div className="dashboard-flow-intro">
+
                     <span>
                         WORKSPACE FLOW
                     </span>
@@ -808,6 +776,7 @@ export default function Dashboard() {
                     <strong>
                         Delivery at a glance
                     </strong>
+
                 </div>
 
                 <div className="dashboard-flow-line">
@@ -815,11 +784,13 @@ export default function Dashboard() {
                     {/* PROJECTS */}
 
                     <div className="dashboard-flow-item">
+
                         <span className="dashboard-flow-number">
                             01
                         </span>
 
                         <div>
+
                             <small>
                                 PROJECTS
                             </small>
@@ -836,7 +807,9 @@ export default function Dashboard() {
                                 }{" "}
                                 active
                             </p>
+
                         </div>
+
                     </div>
 
                     <div className="dashboard-flow-divider" />
@@ -844,11 +817,13 @@ export default function Dashboard() {
                     {/* WORK */}
 
                     <div className="dashboard-flow-item">
+
                         <span className="dashboard-flow-number">
                             02
                         </span>
 
                         <div>
+
                             <small>
                                 WORK
                             </small>
@@ -863,7 +838,9 @@ export default function Dashboard() {
                                 }{" "}
                                 completed
                             </p>
+
                         </div>
+
                     </div>
 
                     <div className="dashboard-flow-divider" />
@@ -871,11 +848,13 @@ export default function Dashboard() {
                     {/* SPRINT */}
 
                     <div className="dashboard-flow-item">
+
                         <span className="dashboard-flow-number">
                             03
                         </span>
 
                         <div>
+
                             <small>
                                 SPRINT
                             </small>
@@ -890,26 +869,27 @@ export default function Dashboard() {
                                 {activeSprint?.name ||
                                     "No active sprint"}
                             </p>
+
                         </div>
+
                     </div>
 
                 </div>
+
             </section>
 
-            {/* =================================================
-                MAIN WORKSPACE
-                ================================================= */}
+            {/* MAIN WORKSPACE */}
 
             <section className="dashboard-workspace">
 
-                {/* =================================================
-                    PROJECT JOURNEY
-                    ================================================= */}
+                {/* PROJECT JOURNEY */}
 
                 <div className="dashboard-main-column">
 
                     <div className="dashboard-section-heading">
+
                         <div>
+
                             <span>
                                 PROJECT JOURNEY
                             </span>
@@ -917,6 +897,7 @@ export default function Dashboard() {
                             <h2>
                                 Where work stands
                             </h2>
+
                         </div>
 
                         <button
@@ -930,22 +911,29 @@ export default function Dashboard() {
 
                             <ArrowRightOutlined />
                         </button>
+
                     </div>
 
                     {featuredProjects.length ===
                     0 ? (
+
                         <div className="dashboard-empty">
+
                             <Empty
                                 description={
-                                    "No projects available"
+                                    "No active projects available"
                                 }
                             />
+
                         </div>
+
                     ) : (
+
                         <div className="dashboard-project-list">
 
                             {featuredProjects.map(
                                 (project) => (
+
                                     <div
                                         className="dashboard-project-row"
                                         key={
@@ -958,6 +946,7 @@ export default function Dashboard() {
                                         </div>
 
                                         <div className="dashboard-project-info">
+
                                             <strong>
                                                 {project.name ||
                                                     project.title ||
@@ -974,11 +963,13 @@ export default function Dashboard() {
                                                 }{" "}
                                                 completed
                                             </span>
+
                                         </div>
 
                                         <div className="dashboard-project-progress">
 
                                             <div>
+
                                                 <span>
                                                     Progress
                                                 </span>
@@ -989,34 +980,39 @@ export default function Dashboard() {
                                                     }
                                                     %
                                                 </strong>
+
                                             </div>
 
                                             <div className="dashboard-progress-track">
+
                                                 <div
                                                     className="dashboard-progress-fill"
                                                     style={{
                                                         width: `${project.progress}%`,
                                                     }}
                                                 />
+
                                             </div>
+
                                         </div>
 
                                     </div>
+
                                 )
                             )}
 
                         </div>
+
                     )}
 
                 </div>
 
-                {/* =================================================
-                    DELIVERY SIGNAL
-                    ================================================= */}
+                {/* DELIVERY SIGNAL */}
 
                 <aside className="dashboard-side-column">
 
                     <div className="dashboard-side-heading">
+
                         <span>
                             DELIVERY SIGNAL
                         </span>
@@ -1024,16 +1020,19 @@ export default function Dashboard() {
                         <h2>
                             Current rhythm
                         </h2>
+
                     </div>
 
                     {/* COMPLETION */}
 
                     <div className="dashboard-signal">
+
                         <div className="dashboard-signal-icon">
                             <CheckCircleOutlined />
                         </div>
 
                         <div>
+
                             <span>
                                 COMPLETION
                             </span>
@@ -1048,17 +1047,21 @@ export default function Dashboard() {
                             <p>
                                 Overall task completion
                             </p>
+
                         </div>
+
                     </div>
 
                     {/* IN PROGRESS */}
 
                     <div className="dashboard-signal">
+
                         <div className="dashboard-signal-icon">
                             <ClockCircleOutlined />
                         </div>
 
                         <div>
+
                             <span>
                                 IN PROGRESS
                             </span>
@@ -1072,17 +1075,21 @@ export default function Dashboard() {
                             <p>
                                 Tasks currently moving
                             </p>
+
                         </div>
+
                     </div>
 
                     {/* SPRINT */}
 
                     <div className="dashboard-signal">
+
                         <div className="dashboard-signal-icon">
                             <RocketOutlined />
                         </div>
 
                         <div>
+
                             <span>
                                 SPRINT
                             </span>
@@ -1096,20 +1103,21 @@ export default function Dashboard() {
                             <p>
                                 Current delivery cycle
                             </p>
+
                         </div>
+
                     </div>
 
                 </aside>
 
             </section>
 
-            {/* =================================================
-                ADMINISTRATION
-                ================================================= */}
+            {/* ADMINISTRATION */}
 
             <section className="dashboard-admin-link">
 
                 <div>
+
                     <span>
                         ADMINISTRATION
                     </span>
@@ -1117,6 +1125,7 @@ export default function Dashboard() {
                     <strong>
                         Manage users and workspace resources
                     </strong>
+
                 </div>
 
                 <Button
